@@ -4,56 +4,77 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amethyst Music — Исполнители</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236a0dad'/%3E%3Cstop offset='100%25' stop-color='%23da70d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2312071a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38' fill='url(%23g)'%3E%E2%99%AB%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <style>
         .page-header {
-            text-align: center;
-            padding: 60px 40px 30px;
-            animation: fadeIn 0.8s ease;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 52px 32px 24px;
+            animation: fadeIn 0.7s var(--ease-out);
         }
 
         .page-header h1 {
-            font-size: 2.5em;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--primary), var(--accent-bright));
+            font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 20%, #ddd6fe 65%, #c084fc 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .page-header p {
             color: var(--text-secondary);
-            font-size: 1.1em;
+            font-size: 1.05em;
         }
 
+        /* Filters Glass Bar */
         .filters {
-            max-width: 1200px;
+            max-width: 1220px;
             margin: 0 auto;
-            padding: 20px 40px;
+            padding: 8px 32px 26px;
             display: flex;
             flex-wrap: wrap;
-            gap: 15px;
-            animation: fadeIn 0.8s ease 0.2s both;
+            gap: 12px;
+            animation: fadeIn 0.7s var(--ease-out) 0.1s both;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
         }
 
         .filter-input {
-            flex: 1;
-            min-width: 220px;
-            padding: 10px 20px;
+            width: 100%;
+            padding: 11px 18px 11px 44px;
             background: var(--surface);
-            border: 1px solid rgba(106, 13, 173, 0.3);
-            border-radius: 25px;
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
             color: var(--text);
-            font-size: 0.95em;
+            font-size: 0.94em;
             font-family: inherit;
             outline: none;
-            transition: border-color 0.3s ease;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
         .filter-input:focus {
             border-color: var(--accent-bright);
+            box-shadow: 0 0 0 3px rgba(157, 92, 255, 0.18);
         }
 
         .filter-input::placeholder {
@@ -61,19 +82,20 @@
         }
 
         .filter-select {
-            padding: 10px 38px 10px 20px;
+            padding: 11px 38px 11px 18px;
             background: var(--surface);
-            border: 1px solid rgba(106, 13, 173, 0.3);
-            border-radius: 25px;
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
             color: var(--text);
-            font-size: 0.95em;
+            font-size: 0.92em;
             font-family: inherit;
             outline: none;
             cursor: pointer;
-            transition: border-color 0.3s ease;
+            transition: border-color 0.25s ease;
             -webkit-appearance: none;
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23b19cd9' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23b6aec9' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: right 15px center;
         }
@@ -88,80 +110,108 @@
         }
 
         .content-container {
-            max-width: 1200px;
+            max-width: 1220px;
             margin: 0 auto;
-            padding: 30px 40px 60px;
+            padding: 6px 32px 60px;
         }
 
+        /* Artists Grid */
         .artists-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 25px;
-            animation: fadeIn 0.8s ease 0.3s both;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 22px;
+            animation: fadeIn 0.7s var(--ease-out) 0.15s both;
         }
 
         .artist-card {
             background: var(--surface);
+            backdrop-filter: blur(20px);
             border: 1px solid var(--border);
-            border-radius: 15px;
+            border-radius: var(--radius-lg);
             overflow: hidden;
             cursor: pointer;
-            transition: all 0.35s ease;
+            transition: transform 0.35s var(--ease-out), border-color 0.3s ease, box-shadow 0.35s ease;
+            box-shadow: var(--shadow-glass);
         }
 
         .artist-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-6px);
             border-color: var(--border-strong);
-            box-shadow: 0 10px 30px rgba(106, 13, 173, 0.3);
+            box-shadow: 0 24px 50px rgba(124, 58, 237, 0.26);
+        }
+
+        .artist-card-media {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            background: var(--surface-alt);
         }
 
         .artist-card-image {
             width: 100%;
-            height: 220px;
+            height: 100%;
             object-fit: cover;
             display: block;
-            background: var(--surface-alt);
+            transition: transform 0.55s var(--ease-out);
+        }
+
+        .artist-card:hover .artist-card-image {
+            transform: scale(1.06);
+        }
+
+        .artist-card-media::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 45%, rgba(12, 9, 20, 0.85) 100%);
+            pointer-events: none;
         }
 
         .artist-card-image-placeholder {
             width: 100%;
-            height: 220px;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 4em;
-            background: linear-gradient(135deg, rgba(106, 13, 173, 0.3), rgba(40, 10, 50, 0.5));
+            color: var(--accent-bright);
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(17, 12, 28, 0.85));
+        }
+
+        .artist-genre-chip {
+            position: absolute;
+            left: 14px;
+            bottom: 12px;
+            z-index: 1;
+            padding: 4px 11px;
+            background: rgba(17, 12, 28, 0.72);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(192, 132, 252, 0.35);
+            border-radius: 999px;
+            font-size: 0.75em;
+            font-weight: 600;
+            color: var(--text-soft);
         }
 
         .artist-card-body {
-            padding: 20px;
+            padding: 18px 20px 20px;
         }
 
         .artist-card-body h3 {
-            font-size: 1.15em;
+            font-size: 1.18em;
             color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .artist-card-body .artist-genre {
-            display: inline-block;
-            padding: 3px 12px;
-            background: rgba(106, 13, 173, 0.22);
-            border-radius: 15px;
-            font-size: 0.8em;
-            color: var(--accent-bright);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .artist-card-body .artist-meta {
             font-size: 0.85em;
-            color: var(--text-muted);
+            color: var(--text-secondary);
             line-height: 1.55;
         }
 
+        /* Artist Detail Hero */
         .artist-detail {
             display: none;
-            animation: fadeIn 0.5s ease;
+            animation: fadeIn 0.45s var(--ease-out);
         }
 
         .artist-detail.active {
@@ -172,142 +222,202 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 10px 20px;
-            background: rgba(106, 13, 173, 0.2);
-            border: 1px solid rgba(106, 13, 173, 0.3);
-            border-radius: 25px;
-            color: var(--accent-bright);
+            padding: 9px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--text);
             cursor: pointer;
-            font-size: 0.95em;
+            font-size: 0.9em;
             font-family: inherit;
-            transition: all 0.25s ease;
-            margin-bottom: 30px;
+            font-weight: 500;
+            transition: all 0.25s var(--ease-out);
+            margin-bottom: 24px;
         }
 
         .back-btn:hover {
-            background: rgba(106, 13, 173, 0.4);
-            transform: translateY(-2px);
+            background: rgba(157, 92, 255, 0.2);
+            border-color: var(--border-strong);
+            transform: translateX(-2px);
+        }
+
+        .artist-hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-xl);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-glass);
+            padding: 34px;
+            margin-bottom: 38px;
+        }
+
+        .artist-hero-bg {
+            position: absolute;
+            inset: -30px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(55px) saturate(1.35);
+            opacity: 0.28;
+            z-index: 0;
+            pointer-events: none;
         }
 
         .artist-detail-header {
+            position: relative;
+            z-index: 1;
             display: flex;
-            gap: 30px;
-            margin-bottom: 40px;
+            gap: 32px;
+            align-items: center;
         }
 
         .artist-detail-photo {
-            width: 280px;
-            height: 280px;
-            border-radius: 15px;
+            width: 240px;
+            height: 240px;
+            border-radius: var(--radius-lg);
             object-fit: cover;
-            border: 2px solid rgba(106, 13, 173, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
             flex-shrink: 0;
             background: var(--surface-alt);
         }
 
         .artist-detail-photo-placeholder {
-            width: 280px;
-            height: 280px;
-            border-radius: 15px;
-            border: 2px solid rgba(106, 13, 173, 0.3);
+            width: 240px;
+            height: 240px;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 6em;
-            background: linear-gradient(135deg, rgba(106, 13, 173, 0.3), rgba(40, 10, 50, 0.5));
+            color: var(--accent-bright);
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(17, 12, 28, 0.8));
             flex-shrink: 0;
         }
 
         .artist-detail-info h2 {
-            font-size: 2em;
-            background: linear-gradient(135deg, var(--primary), var(--accent-bright));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 15px;
+            font-size: clamp(1.7rem, 3vw, 2.4rem);
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 14px;
         }
 
         .artist-detail-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 20px;
+            gap: 10px;
+            margin-bottom: 18px;
         }
 
         .meta-tag {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 14px;
-            background: rgba(106, 13, 173, 0.15);
-            border: 1px solid rgba(106, 13, 173, 0.25);
-            border-radius: 25px;
-            font-size: 0.9em;
+            padding: 5px 13px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            font-size: 0.85em;
             color: var(--text-soft);
         }
 
         .artist-detail-bio {
-            line-height: 1.8;
+            line-height: 1.75;
             color: var(--text-secondary);
-            font-size: 1em;
+            font-size: 0.98em;
+            max-width: 70ch;
         }
 
+        /* Discography (Square Apple Music style) */
         .discography-title {
-            font-size: 1.5em;
-            background: linear-gradient(135deg, var(--accent), var(--accent-bright));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-size: 1.45em;
+            font-weight: 700;
+            color: var(--text);
             margin-bottom: 20px;
         }
 
         .albums-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 22px;
         }
 
         .album-card {
             background: var(--surface);
+            backdrop-filter: blur(18px);
             border: 1px solid var(--border);
-            border-radius: 15px;
-            overflow: hidden;
+            border-radius: var(--radius-md);
+            padding: 12px;
             cursor: pointer;
-            transition: all 0.35s ease;
+            transition: transform 0.3s var(--ease-out), border-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: var(--shadow-glass);
         }
 
         .album-card:hover {
             transform: translateY(-5px);
-            border-color: rgba(218, 112, 214, 0.5);
-            box-shadow: 0 10px 25px rgba(106, 13, 173, 0.3);
+            border-color: var(--border-strong);
+            box-shadow: 0 20px 44px rgba(124, 58, 237, 0.25);
+        }
+
+        .album-cover-wrap {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--surface-alt);
+            margin-bottom: 12px;
         }
 
         .album-card-image {
             width: 100%;
-            height: 190px;
+            height: 100%;
             object-fit: cover;
             display: block;
-            background: var(--surface-alt);
+            transition: transform 0.45s var(--ease-out);
+        }
+
+        .album-card:hover .album-card-image {
+            transform: scale(1.05);
         }
 
         .album-card-image-placeholder {
             width: 100%;
-            height: 190px;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3.5em;
-            background: linear-gradient(135deg, rgba(106, 13, 173, 0.2), rgba(40, 10, 50, 0.4));
+            color: var(--accent-bright);
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(17, 12, 28, 0.7));
         }
 
-        .album-card-body {
-            padding: 15px;
+        .album-play-fab {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-grad);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 22px rgba(124, 58, 237, 0.65);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s var(--ease-out);
+        }
+
+        .album-card:hover .album-play-fab {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         .album-card-body h4 {
-            font-size: 1em;
+            font-size: 0.96em;
+            font-weight: 600;
             color: var(--text);
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -316,8 +426,9 @@
         .album-card-body .album-meta-row {
             display: flex;
             justify-content: space-between;
-            font-size: 0.84em;
+            font-size: 0.82em;
             color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
         }
 
         /* Album Modal */
@@ -325,9 +436,9 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(4, 2, 8, 0.82);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
+            background: rgba(4, 3, 8, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             z-index: 2000;
             align-items: center;
             justify-content: center;
@@ -339,120 +450,158 @@
         }
 
         .modal {
-            background: linear-gradient(135deg, #1a0a1a, #0c0c0c);
-            border: 1px solid rgba(106, 13, 173, 0.35);
-            border-radius: 16px;
-            max-width: 740px;
+            background: linear-gradient(165deg, rgba(24, 18, 38, 0.97), rgba(10, 8, 16, 0.99));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 22px;
+            max-width: 760px;
             width: 100%;
             max-height: 88vh;
             overflow-y: auto;
-            animation: fadeInScale 0.3s ease;
+            animation: fadeInScale 0.28s var(--ease-out);
             position: relative;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
         }
 
         .modal-close {
             position: absolute;
-            top: 15px;
-            right: 20px;
-            background: none;
-            border: none;
+            top: 16px;
+            right: 16px;
+            background: rgba(17, 13, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             color: var(--text-secondary);
-            font-size: 1.8em;
+            font-size: 1.4em;
             cursor: pointer;
-            transition: color 0.25s ease;
-            z-index: 1;
+            transition: all 0.2s ease;
+            z-index: 3;
             line-height: 1;
-            padding: 4px 8px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .modal-close:hover {
-            color: var(--accent-bright);
+            color: #fff;
+            background: rgba(157, 92, 255, 0.35);
+            border-color: var(--border-strong);
+        }
+
+        .modal-header-wrap {
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .modal-header-bg {
+            position: absolute;
+            inset: -30px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(55px) saturate(1.4);
+            opacity: 0.3;
+            z-index: 0;
+            pointer-events: none;
         }
 
         .modal-header {
+            position: relative;
+            z-index: 1;
             display: flex;
-            gap: 25px;
+            gap: 26px;
             padding: 30px;
-            align-items: flex-start;
+            align-items: flex-end;
         }
 
         .modal-cover {
-            width: 220px;
-            height: 220px;
-            border-radius: 12px;
+            width: 200px;
+            height: 200px;
+            border-radius: 14px;
             object-fit: cover;
             flex-shrink: 0;
-            border: 1px solid rgba(106, 13, 173, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
             background: var(--surface-alt);
         }
 
         .modal-cover-placeholder {
-            width: 220px;
-            height: 220px;
-            border-radius: 12px;
-            border: 1px solid rgba(106, 13, 173, 0.3);
+            width: 200px;
+            height: 200px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 5em;
-            background: linear-gradient(135deg, rgba(106, 13, 173, 0.2), rgba(40, 10, 50, 0.4));
+            color: var(--accent-bright);
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(17, 12, 28, 0.8));
             flex-shrink: 0;
         }
 
         .modal-info {
             flex: 1;
             min-width: 0;
-            padding-right: 24px;
+            padding-right: 26px;
         }
 
         .modal-info .album-modal-artist {
             color: var(--accent-bright);
-            font-size: 0.95em;
+            font-size: 0.92em;
             margin-bottom: 6px;
-            font-weight: 500;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         .modal-info h2 {
-            font-size: 1.6em;
-            background: linear-gradient(135deg, var(--primary), var(--accent-bright));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 8px;
-        }
-
-        .modal-info .album-modal-year {
-            color: var(--text-muted);
-            font-size: 0.95em;
+            font-size: 1.7em;
+            font-weight: 800;
+            color: #fff;
             margin-bottom: 10px;
+            line-height: 1.15;
         }
 
-        .modal-info .album-rating {
-            font-size: 1.15em;
+        .album-modal-meta-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 18px;
+        }
+
+        .album-rating-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             color: var(--accent-bright);
-            margin-bottom: 14px;
-        }
-
-        .modal-info .album-rating .star-empty {
-            color: #4a3a5a;
+            font-weight: 600;
+            font-size: 0.9em;
         }
 
         .modal-body {
-            padding: 0 30px 30px;
+            padding: 24px 30px 30px;
         }
 
         .modal-body h3 {
-            font-size: 1.15em;
-            color: var(--accent-bright);
-            margin-bottom: 12px;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 10px;
         }
 
         .album-history {
             color: var(--text-secondary);
             line-height: 1.7;
             margin-bottom: 24px;
-            font-size: 0.95em;
+            font-size: 0.94em;
         }
 
         .tracklist {
@@ -462,99 +611,131 @@
         .tracklist li {
             display: flex;
             align-items: center;
-            padding: 10px 14px;
-            border-radius: 10px;
-            transition: background 0.2s ease, border-color 0.2s ease;
+            padding: 10px 12px;
+            border-radius: 11px;
+            transition: background 0.18s ease, border-color 0.18s ease;
             gap: 12px;
             cursor: pointer;
             border: 1px solid transparent;
         }
 
         .tracklist li:hover {
-            background: rgba(106, 13, 173, 0.16);
-            border-color: rgba(218, 112, 214, 0.35);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.08);
         }
 
         .tracklist li.playing {
-            background: rgba(138, 43, 226, 0.24);
-            border-color: rgba(218, 112, 214, 0.6);
+            background: rgba(157, 92, 255, 0.18);
+            border-color: rgba(192, 132, 252, 0.42);
         }
 
-        .tracklist .track-number {
-            color: var(--accent-bright);
-            font-size: 0.9em;
+        .tracklist .track-num-col {
             width: 26px;
-            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
+            color: var(--text-muted);
+            font-size: 0.86em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tracklist .track-hover-play {
+            display: none;
+            color: #fff;
+        }
+
+        .tracklist li:hover .track-num-text {
+            display: none;
+        }
+
+        .tracklist li:hover .track-hover-play {
+            display: inline-flex;
+        }
+
+        .tracklist li.playing .track-num-text,
+        .tracklist li.playing:hover .track-num-text {
+            display: inline-flex;
+            color: var(--accent-bright);
+        }
+
+        .tracklist li.playing:hover .track-hover-play {
+            display: none;
         }
 
         .tracklist .track-title {
             flex: 1;
             color: var(--text);
-            font-size: 0.95em;
+            font-size: 0.94em;
+            font-weight: 500;
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
 
+        .tracklist li.playing .track-title {
+            color: #fff;
+        }
+
         .tracklist .track-badge {
-            font-size: 0.74em;
+            font-size: 0.72em;
+            font-weight: 500;
             padding: 2px 9px;
-            border-radius: 12px;
+            border-radius: 999px;
             flex-shrink: 0;
         }
 
         .tracklist .track-badge.in-lib {
-            background: rgba(80, 200, 120, 0.16);
-            color: #7ee2a0;
-            border: 1px solid rgba(80, 200, 120, 0.35);
+            background: rgba(52, 211, 153, 0.14);
+            color: #6ee7b7;
+            border: 1px solid rgba(52, 211, 153, 0.28);
         }
 
         .tracklist .track-badge.preview {
-            background: rgba(138, 43, 226, 0.16);
-            color: var(--text-soft);
-            border: 1px solid rgba(138, 43, 226, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .tracklist .track-duration {
             color: var(--text-muted);
-            font-size: 0.85em;
+            font-size: 0.84em;
             flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
         }
 
         @media (max-width: 768px) {
             .page-header {
-                padding: 40px 20px 20px;
-            }
-
-            .page-header h1 {
-                font-size: 1.8em;
+                padding: 36px 18px 18px;
             }
 
             .filters {
-                padding: 15px 20px;
+                padding: 6px 18px 20px;
                 flex-direction: column;
             }
 
             .content-container {
-                padding: 20px 20px 40px;
+                padding: 4px 18px 40px;
             }
 
             .artists-grid {
                 grid-template-columns: 1fr;
             }
 
+            .artist-hero {
+                padding: 24px 20px;
+            }
+
             .artist-detail-header {
                 flex-direction: column;
-                align-items: center;
                 text-align: center;
             }
 
             .artist-detail-photo,
             .artist-detail-photo-placeholder {
-                width: 200px;
-                height: 200px;
+                width: 190px;
+                height: 190px;
             }
 
             .artist-detail-meta {
@@ -562,18 +743,23 @@
             }
 
             .albums-grid {
-                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+                gap: 14px;
             }
 
             .modal-header {
                 flex-direction: column;
                 align-items: center;
                 text-align: center;
-                padding: 24px 20px 18px;
+                padding: 24px 20px 20px;
             }
 
             .modal-info {
                 padding-right: 0;
+            }
+
+            .album-modal-meta-line {
+                justify-content: center;
             }
 
             .modal-cover,
@@ -583,7 +769,7 @@
             }
 
             .modal-body {
-                padding: 0 20px 24px;
+                padding: 20px;
             }
 
             .tracklist .track-badge {
@@ -596,8 +782,18 @@
     <!-- Navigation -->
     <nav class="navbar">
         <a href="index.html" class="navbar-brand">
-            <span class="logo-icon">♫</span>
-            <span>Amethyst Music</span>
+            <span class="brand-gem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <defs>
+                        <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#e9d5ff"/>
+                            <stop offset="100%" stop-color="#9d5cff"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)"/>
+                </svg>
+            </span>
+            <span class="brand-text">Amethyst Music</span>
         </a>
         <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false">
             <span></span><span></span><span></span>
@@ -612,12 +808,15 @@
     <!-- Page Header -->
     <section class="page-header">
         <h1>Исполнители и альбомы</h1>
-        <p>Откройте дискографии и слушайте треки прямо в плеере</p>
+        <p>Дискографии, истории создания релизов и прослушивание треков</p>
     </section>
 
     <!-- Filters -->
     <div class="filters">
-        <input type="text" class="filter-input" id="searchInput" placeholder="Поиск по имени, жанру или стране...">
+        <div class="search-wrap">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="filter-input" id="searchInput" placeholder="Поиск по имени, жанру или стране...">
+        </div>
         <select class="filter-select" id="genreFilter" aria-label="Фильтр по жанру">
             <option value="">Все жанры</option>
         </select>
@@ -652,8 +851,8 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="footer-brand">♫ Amethyst Music</div>
-        <p>© 2024–2026 Amethyst Music. Все права защищены.</p>
+        <div class="footer-brand">Amethyst Music</div>
+        <p>© 2024–2026 Amethyst Music. Персональный музыкальный портал.</p>
     </footer>
 
     <script src="player.js"></script>
@@ -675,6 +874,17 @@
             '90s': '90-е',
             '80s': '80-е',
             'legend': 'Легенды'
+        };
+
+        const MIC_ICON = '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>';
+        const DISC_ICON = '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>';
+        const PLAY_SM_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:1px"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
+
+        window.handleImgFallback = function (img, cls, kind) {
+            const el = document.createElement('div');
+            el.className = cls;
+            el.innerHTML = kind === 'mic' ? MIC_ICON : DISC_ICON;
+            img.replaceWith(el);
         };
 
         let allArtists = [];
@@ -744,7 +954,7 @@
                 console.error('Ошибка загрузки исполнителей:', err);
                 grid.innerHTML = `
                     <div class="empty-state" style="grid-column: 1 / -1;">
-                        <span class="empty-icon">⚠️</span>
+                        <span class="empty-icon">!</span>
                         <p>Ошибка загрузки исполнителей</p>
                     </div>
                 `;
@@ -768,7 +978,7 @@
                 );
                 grid.innerHTML = `
                     <div class="empty-state" style="grid-column: 1 / -1;">
-                        <span class="empty-icon">🎤</span>
+                        <span class="empty-icon">${MIC_ICON}</span>
                         <p>Исполнители не найдены</p>
                         ${hasFilter ? '<button type="button" class="btn btn-secondary" id="resetFiltersBtn">Сбросить фильтры</button>' : ''}
                     </div>
@@ -782,21 +992,20 @@
                 const imageUrl = getImageSrc(artist.image || artist.photo);
                 const albumCount = Number(artist.albumCount) || 0;
                 const trackCount = Number(artist.trackCount) || 0;
+                const metaParts = [artist.country, `${albumCount} альб.`, trackCount ? `${trackCount} треков` : ''].filter(Boolean);
 
                 return `
                     <div class="artist-card" data-artist-id="${Number(artist.id)}" tabindex="0" role="button">
-                        ${imageUrl
-                            ? `<img class="artist-card-image" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(artist.name)}" onerror="this.outerHTML='<div class=\\'artist-card-image-placeholder\\'>🎤</div>'">`
-                            : '<div class="artist-card-image-placeholder">🎤</div>'
-                        }
+                        <div class="artist-card-media">
+                            ${imageUrl
+                                ? `<img class="artist-card-image" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(artist.name)}" onerror="handleImgFallback(this, 'artist-card-image-placeholder', 'mic')">`
+                                : `<div class="artist-card-image-placeholder">${MIC_ICON}</div>`
+                            }
+                            ${genreDisplay ? `<span class="artist-genre-chip">${escapeHtml(genreDisplay)}</span>` : ''}
+                        </div>
                         <div class="artist-card-body">
                             <h3>${escapeHtml(artist.name)}</h3>
-                            ${genreDisplay ? `<span class="artist-genre">${escapeHtml(genreDisplay)}</span>` : ''}
-                            <div class="artist-meta">
-                                ${artist.country ? `🌍 ${escapeHtml(artist.country)}` : ''}
-                                ${artist.yearsActive ? `<br>📅 ${escapeHtml(artist.yearsActive)}` : ''}
-                                ${albumCount ? `<br>💿 Альбомов: ${albumCount}${trackCount ? ` · 🎵 ${trackCount}` : ''}` : ''}
-                            </div>
+                            <div class="artist-meta">${escapeHtml(metaParts.join(' · '))}</div>
                         </div>
                     </div>
                 `;
@@ -869,33 +1078,39 @@
                 const imageUrl = getImageSrc(artist.image || artist.photo);
 
                 detailContent.innerHTML = `
-                    <div class="artist-detail-header">
-                        ${imageUrl
-                            ? `<img class="artist-detail-photo" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(artist.name)}" onerror="this.outerHTML='<div class=\\'artist-detail-photo-placeholder\\'>🎤</div>'">`
-                            : '<div class="artist-detail-photo-placeholder">🎤</div>'
-                        }
-                        <div class="artist-detail-info">
-                            <h2>${escapeHtml(artist.name)}</h2>
-                            <div class="artist-detail-meta">
-                                ${genreDisplay ? `<span class="meta-tag">🎵 ${escapeHtml(genreDisplay)}</span>` : ''}
-                                ${artist.country ? `<span class="meta-tag">🌍 ${escapeHtml(artist.country)}</span>` : ''}
-                                ${artist.yearsActive ? `<span class="meta-tag">📅 ${escapeHtml(artist.yearsActive)}</span>` : ''}
+                    <div class="artist-hero">
+                        ${imageUrl ? `<div class="artist-hero-bg" style="background-image: url('${escapeHtml(imageUrl)}')"></div>` : ''}
+                        <div class="artist-detail-header">
+                            ${imageUrl
+                                ? `<img class="artist-detail-photo" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(artist.name)}" onerror="handleImgFallback(this, 'artist-detail-photo-placeholder', 'mic')">`
+                                : `<div class="artist-detail-photo-placeholder">${MIC_ICON}</div>`
+                            }
+                            <div class="artist-detail-info">
+                                <h2>${escapeHtml(artist.name)}</h2>
+                                <div class="artist-detail-meta">
+                                    ${genreDisplay ? `<span class="meta-tag">${escapeHtml(genreDisplay)}</span>` : ''}
+                                    ${artist.country ? `<span class="meta-tag">${escapeHtml(artist.country)}</span>` : ''}
+                                    ${artist.yearsActive ? `<span class="meta-tag">${escapeHtml(artist.yearsActive)}</span>` : ''}
+                                </div>
+                                <p class="artist-detail-bio">${escapeHtml(artist.bio || 'Биография отсутствует.')}</p>
                             </div>
-                            <p class="artist-detail-bio">${escapeHtml(artist.bio || 'Биография отсутствует.')}</p>
                         </div>
                     </div>
 
                     ${artist.albums && artist.albums.length > 0 ? `
-                        <h3 class="discography-title">💿 Дискография</h3>
+                        <h3 class="discography-title">Дискография</h3>
                         <div class="albums-grid">
                             ${artist.albums.map(album => {
                                 const albumImage = getImageSrc(album.image || album.cover);
                                 return `
                                     <div class="album-card" data-album-id="${Number(album.id)}" tabindex="0" role="button">
-                                        ${albumImage
-                                            ? `<img class="album-card-image" src="${escapeHtml(albumImage)}" alt="${escapeHtml(album.title)}" onerror="this.outerHTML='<div class=\\'album-card-image-placeholder\\'>💿</div>'">`
-                                            : '<div class="album-card-image-placeholder">💿</div>'
-                                        }
+                                        <div class="album-cover-wrap">
+                                            ${albumImage
+                                                ? `<img class="album-card-image" src="${escapeHtml(albumImage)}" alt="${escapeHtml(album.title)}" onerror="handleImgFallback(this, 'album-card-image-placeholder', 'disc')">`
+                                                : `<div class="album-card-image-placeholder">${DISC_ICON}</div>`
+                                            }
+                                            <span class="album-play-fab" aria-hidden="true">${PLAY_SM_ICON}</span>
+                                        </div>
                                         <div class="album-card-body">
                                             <h4>${escapeHtml(album.title)}</h4>
                                             <div class="album-meta-row">
@@ -913,7 +1128,7 @@
                 console.error('Ошибка загрузки деталей:', err);
                 detailContent.innerHTML = `
                     <div class="empty-state">
-                        <span class="empty-icon">⚠️</span>
+                        <span class="empty-icon">!</span>
                         <p>Не удалось загрузить данные исполнителя</p>
                     </div>
                 `;
@@ -971,6 +1186,7 @@
             document.querySelectorAll('#albumModalContent .tracklist li[data-queue-idx]').forEach(li => {
                 const idx = Number(li.getAttribute('data-queue-idx'));
                 const item = currentAlbumQueue[idx];
+                const rawNum = li.getAttribute('data-track-num') || String(idx + 1);
                 let isCurrent = false;
                 if (current && item) {
                     isCurrent = String(current.id) === String(item.id) &&
@@ -980,11 +1196,15 @@
                     }
                 }
                 li.classList.toggle('playing', isCurrent);
-                const iconEl = li.querySelector('.track-number');
-                if (iconEl) {
-                    if (isCurrent && isLoading) iconEl.textContent = '⏳';
-                    else if (isCurrent && isPlaying) iconEl.textContent = '❚❚';
-                    else iconEl.textContent = '▶';
+                const numEl = li.querySelector('.track-num-text');
+                if (numEl) {
+                    if (isCurrent && isLoading) {
+                        numEl.innerHTML = '<span class="amethyst-spinner" style="width:13px;height:13px;border-width:2px;"></span>';
+                    } else if (isCurrent && isPlaying) {
+                        numEl.innerHTML = '<span class="amethyst-eq"><span></span><span></span><span></span></span>';
+                    } else {
+                        numEl.textContent = rawNum;
+                    }
                 }
             });
         }
@@ -1007,11 +1227,6 @@
                 const userTracks = tracksRes && tracksRes.ok ? await tracksRes.json() : [];
 
                 const albumImage = getImageSrc(album.image || album.cover);
-                const rating = Number(album.rating) || 0;
-                const fullStars = Math.round(rating);
-                const starsHtml = Array.from({ length: 5 }, (_, i) =>
-                    i < fullStars ? '<span>★</span>' : '<span class="star-empty">★</span>'
-                ).join('');
 
                 currentAlbumQueue = (album.tracks || []).map(track => {
                     const userMatch = findMatchingUserTrack(track.title, album.artist_name, userTracks);
@@ -1035,37 +1250,47 @@
                 });
 
                 content.innerHTML = `
-                    <div class="modal-header">
-                        ${albumImage
-                            ? `<img class="modal-cover" src="${escapeHtml(albumImage)}" alt="${escapeHtml(album.title)}" onerror="this.outerHTML='<div class=\\'modal-cover-placeholder\\'>💿</div>'">`
-                            : '<div class="modal-cover-placeholder">💿</div>'
-                        }
-                        <div class="modal-info">
-                            ${album.artist_name ? `<div class="album-modal-artist">${escapeHtml(album.artist_name)}</div>` : ''}
-                            <h2 id="albumModalTitle">${escapeHtml(album.title)}</h2>
-                            <div class="album-modal-year">${album.year ? `Год выпуска: ${album.year}` : ''}</div>
-                            ${rating ? `<div class="album-rating">${starsHtml} <span style="color: var(--text-muted); font-size: 0.72em;">${escapeHtml(album.rating)}/5</span></div>` : ''}
-                            ${currentAlbumQueue.length > 0
-                                ? `<button type="button" class="btn btn-primary" id="playAlbumBtn">▶ Слушать альбом (${currentAlbumQueue.length})</button>`
-                                : ''
+                    <div class="modal-header-wrap">
+                        ${albumImage ? `<div class="modal-header-bg" style="background-image: url('${escapeHtml(albumImage)}')"></div>` : ''}
+                        <div class="modal-header">
+                            ${albumImage
+                                ? `<img class="modal-cover" src="${escapeHtml(albumImage)}" alt="${escapeHtml(album.title)}" onerror="handleImgFallback(this, 'modal-cover-placeholder', 'disc')">`
+                                : `<div class="modal-cover-placeholder">${DISC_ICON}</div>`
                             }
+                            <div class="modal-info">
+                                ${album.artist_name ? `<div class="album-modal-artist">${escapeHtml(album.artist_name)}</div>` : ''}
+                                <h2 id="albumModalTitle">${escapeHtml(album.title)}</h2>
+                                <div class="album-modal-meta-line">
+                                    ${album.year ? `<span>${album.year}</span>` : ''}
+                                    ${album.tracks ? `<span>${album.tracks.length} треков</span>` : ''}
+                                    ${album.rating ? `<span class="album-rating-pill">★ ${escapeHtml(album.rating)}</span>` : ''}
+                                </div>
+                                ${currentAlbumQueue.length > 0
+                                    ? `<button type="button" class="btn btn-primary" id="playAlbumBtn">${PLAY_SM_ICON} Слушать альбом</button>`
+                                    : ''
+                                }
+                            </div>
                         </div>
                     </div>
                     <div class="modal-body">
                         ${album.history ? `
-                            <h3>📖 История создания</h3>
+                            <h3>О релизе</h3>
                             <p class="album-history">${escapeHtml(album.history)}</p>
                         ` : ''}
 
                         ${album.tracks && album.tracks.length > 0 ? `
-                            <h3>🎵 Треклист</h3>
+                            <h3>Треклист</h3>
                             <ul class="tracklist">
                                 ${album.tracks.map((track, idx) => {
                                     const qItem = currentAlbumQueue[idx];
                                     const isLocal = qItem && qItem.source === 'user';
+                                    const num = Number(track.number) || (idx + 1);
                                     return `
-                                        <li data-queue-idx="${idx}" title="Нажмите для воспроизведения">
-                                            <span class="track-number">▶</span>
+                                        <li data-queue-idx="${idx}" data-track-num="${num}" title="Нажмите для воспроизведения">
+                                            <span class="track-num-col">
+                                                <span class="track-num-text">${num}</span>
+                                                <span class="track-hover-play">${PLAY_SM_ICON}</span>
+                                            </span>
                                             <span class="track-title">${escapeHtml(track.title)}</span>
                                             <span class="track-badge ${isLocal ? 'in-lib' : 'preview'}">${isLocal ? 'Полный трек' : 'Превью 30с'}</span>
                                             <span class="track-duration">${escapeHtml(track.duration || '')}</span>
@@ -1082,7 +1307,7 @@
                 console.error('Ошибка загрузки альбома:', err);
                 content.innerHTML = `
                     <div class="empty-state" style="padding: 40px;">
-                        <span class="empty-icon">⚠️</span>
+                        <span class="empty-icon">!</span>
                         <p>Ошибка загрузки данных альбома</p>
                     </div>
                 `;

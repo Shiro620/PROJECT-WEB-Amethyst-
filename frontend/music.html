@@ -4,128 +4,76 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amethyst Music — Моя музыка</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236a0dad'/%3E%3Cstop offset='100%25' stop-color='%23da70d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2312071a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38' fill='url(%23g)'%3E%E2%99%AB%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <style>
         .main-content {
-            max-width: 1200px;
+            max-width: 1220px;
             margin: 0 auto;
-            padding: 30px 40px 60px;
+            padding: 32px 32px 60px;
         }
 
-        /* Upload Section */
-        .upload-section {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            animation: fadeIn 0.6s ease;
-        }
-
-        .upload-section h2 {
-            font-size: 1.4em;
-            color: var(--accent-bright);
-            margin-bottom: 20px;
-        }
-
-        .upload-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 15px;
-        }
-
-        .formats-note {
-            font-size: 0.85em;
-            color: var(--text-muted);
-        }
-
-        .drop-zone {
-            border: 2px dashed rgba(106, 13, 173, 0.35);
-            border-radius: 15px;
-            padding: 26px;
-            text-align: center;
-            margin-top: 15px;
-            transition: all 0.25s ease;
-            color: var(--text-secondary);
-            cursor: pointer;
-        }
-
-        .drop-zone:hover,
-        .drop-zone.drag-over {
-            border-color: var(--accent-bright);
-            background: rgba(106, 13, 173, 0.14);
-        }
-
-        .upload-progress {
-            display: none;
-            margin-top: 16px;
-        }
-
-        .upload-progress.active {
-            display: block;
-        }
-
-        .upload-progress-track {
-            width: 100%;
-            height: 8px;
-            background: rgba(106, 13, 173, 0.25);
-            border-radius: 4px;
-            overflow: hidden;
-            margin-bottom: 8px;
-        }
-
-        .upload-progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--primary), var(--accent-bright));
-            transition: width 0.2s ease;
-        }
-
-        .upload-progress-text {
-            font-size: 0.85em;
-            color: var(--text-soft);
-        }
-
-        /* Player Section */
+        /* Cinematic Main Player */
         .player-section {
+            position: relative;
+            overflow: hidden;
             background: var(--surface);
+            backdrop-filter: blur(24px) saturate(1.3);
+            -webkit-backdrop-filter: blur(24px) saturate(1.3);
             border: 1px solid var(--border);
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            animation: fadeIn 0.6s ease 0.15s both;
+            border-radius: var(--radius-xl);
+            padding: 30px 32px;
+            margin-bottom: 26px;
+            box-shadow: var(--shadow-glass);
+            animation: fadeIn 0.65s var(--ease-out);
+        }
+
+        .player-ambient-bg {
+            position: absolute;
+            inset: -40px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(60px) saturate(1.45);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .player-ambient-bg.active {
+            opacity: 0.34;
         }
 
         .player-content {
+            position: relative;
+            z-index: 1;
             display: flex;
             gap: 30px;
             align-items: center;
         }
 
         .player-cover {
-            width: 150px;
-            height: 150px;
+            width: 168px;
+            height: 168px;
             border-radius: 16px;
-            background: var(--surface-alt);
-            border: 1px solid rgba(106, 13, 173, 0.35);
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(17, 12, 28, 0.85));
+            border: 1px solid rgba(255, 255, 255, 0.14);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3em;
-            color: var(--primary);
+            color: var(--accent-bright);
             flex-shrink: 0;
             overflow: hidden;
-            animation: spin 12s linear infinite;
-            animation-play-state: paused;
-            transition: border-radius 0.4s ease, box-shadow 0.4s ease;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+            transition: box-shadow 0.4s ease, transform 0.35s var(--ease-out);
         }
 
         .player-cover.playing {
-            animation-play-state: running;
-            border-radius: 50%;
-            box-shadow: 0 0 28px rgba(218, 112, 214, 0.35);
+            animation: pulseGlow 3.2s ease-in-out infinite;
+            box-shadow: 0 22px 54px rgba(124, 58, 237, 0.45);
         }
 
         .player-cover img {
@@ -139,19 +87,44 @@
             min-width: 0;
         }
 
-        .player-title {
-            font-size: 1.35em;
-            font-weight: 600;
-            color: var(--text);
+        .player-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             margin-bottom: 5px;
+            min-width: 0;
+        }
+
+        .player-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #fff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
+        .player-preview-pill {
+            display: none;
+            font-size: 0.72em;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(157, 92, 255, 0.25);
+            border: 1px solid rgba(192, 132, 252, 0.4);
+            color: var(--text-soft);
+            flex-shrink: 0;
+        }
+
+        .player-preview-pill.show {
+            display: inline-block;
+        }
+
         .player-artist {
             color: var(--accent-bright);
-            font-size: 0.96em;
+            font-size: 1em;
+            font-weight: 500;
             margin-bottom: 3px;
             white-space: nowrap;
             overflow: hidden;
@@ -160,8 +133,8 @@
 
         .player-album {
             color: var(--text-muted);
-            font-size: 0.85em;
-            margin-bottom: 18px;
+            font-size: 0.86em;
+            margin-bottom: 20px;
             min-height: 1.2em;
             white-space: nowrap;
             overflow: hidden;
@@ -170,14 +143,14 @@
 
         .progress-container {
             width: 100%;
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
 
         .progress-bar {
             width: 100%;
-            height: 7px;
-            background: rgba(106, 13, 173, 0.25);
-            border-radius: 4px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
             cursor: pointer;
             position: relative;
             overflow: hidden;
@@ -187,14 +160,15 @@
 
         .progress-bar:hover,
         .progress-bar.dragging {
-            height: 10px;
+            height: 9px;
         }
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--accent-bright));
-            border-radius: 4px;
+            background: linear-gradient(90deg, #7c3aed, #c084fc, #e879f9);
+            border-radius: 999px;
             width: 0%;
+            box-shadow: 0 0 12px rgba(192, 132, 252, 0.65);
             transition: width 0.08s linear;
         }
 
@@ -205,9 +179,10 @@
         .time-display {
             display: flex;
             justify-content: space-between;
-            font-size: 0.8em;
+            font-size: 0.78em;
             color: var(--text-muted);
-            margin-top: 6px;
+            margin-top: 7px;
+            font-variant-numeric: tabular-nums;
         }
 
         .player-controls-row {
@@ -215,52 +190,54 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: 16px;
         }
 
         .player-controls {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .control-btn {
-            background: none;
-            border: none;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             color: var(--text-secondary);
-            font-size: 1.25em;
             cursor: pointer;
-            padding: 8px;
             border-radius: 50%;
-            transition: all 0.25s ease;
-            width: 42px;
-            height: 42px;
-            display: flex;
+            transition: all 0.2s var(--ease-out);
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
         }
 
         .control-btn:hover {
-            color: var(--accent-bright);
-            background: rgba(106, 13, 173, 0.22);
+            color: #fff;
+            background: rgba(157, 92, 255, 0.2);
+            border-color: var(--border-strong);
+            transform: scale(1.06);
         }
 
         .control-btn.play-btn {
-            font-size: 1.45em;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background: var(--accent-grad);
+            border: none;
             color: #fff;
-            width: 50px;
-            height: 50px;
+            width: 52px;
+            height: 52px;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
 
         .control-btn.play-btn:hover {
             transform: scale(1.08);
-            box-shadow: 0 0 20px rgba(106, 13, 173, 0.5);
+            box-shadow: 0 10px 30px rgba(192, 132, 252, 0.68);
         }
 
         .control-btn.active {
             color: var(--accent-bright);
-            background: rgba(138, 43, 226, 0.22);
+            background: rgba(157, 92, 255, 0.2);
+            border-color: var(--border-strong);
         }
 
         .volume-control {
@@ -272,45 +249,146 @@
         .volume-icon {
             background: none;
             border: none;
-            font-size: 1.2em;
             color: var(--text-secondary);
             cursor: pointer;
-            padding: 4px;
+            padding: 6px;
             border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .volume-icon:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
         }
 
         .volume-slider {
             -webkit-appearance: none;
             appearance: none;
-            width: 110px;
+            width: 112px;
             height: 4px;
-            background: rgba(106, 13, 173, 0.35);
-            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
             outline: none;
             cursor: pointer;
         }
 
         .volume-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 14px;
-            height: 14px;
-            background: var(--accent-bright);
+            width: 13px;
+            height: 13px;
+            background: #fff;
             border-radius: 50%;
             cursor: pointer;
+            box-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
         }
 
         .volume-slider::-moz-range-thumb {
-            width: 14px;
-            height: 14px;
-            background: var(--accent-bright);
+            width: 13px;
+            height: 13px;
+            background: #fff;
             border-radius: 50%;
             cursor: pointer;
             border: none;
+            box-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
+        }
+
+        /* Upload Panel */
+        .upload-section {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px 26px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-glass);
+            animation: fadeIn 0.65s var(--ease-out) 0.08s both;
+        }
+
+        .upload-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .upload-top h2 {
+            font-size: 1.2em;
+            color: var(--text);
+        }
+
+        .formats-note {
+            font-size: 0.8em;
+            color: var(--text-muted);
+        }
+
+        .upload-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .drop-zone {
+            border: 1.5px dashed rgba(192, 132, 252, 0.3);
+            border-radius: var(--radius-md);
+            padding: 22px 20px;
+            text-align: center;
+            transition: all 0.25s var(--ease-out);
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 0.92em;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent-bright);
+            background: rgba(157, 92, 255, 0.12);
+            color: #fff;
+        }
+
+        .upload-progress {
+            display: none;
+            margin-top: 14px;
+        }
+
+        .upload-progress.active {
+            display: block;
+        }
+
+        .upload-progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 7px;
+        }
+
+        .upload-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7c3aed, #c084fc);
+            transition: width 0.2s ease;
+        }
+
+        .upload-progress-text {
+            font-size: 0.83em;
+            color: var(--text-soft);
         }
 
         /* Library & Playlists */
         .library-section {
-            animation: fadeIn 0.6s ease 0.25s both;
+            animation: fadeIn 0.65s var(--ease-out) 0.16s both;
         }
 
         .library-header {
@@ -323,14 +401,15 @@
         }
 
         .library-header h2 {
-            font-size: 1.4em;
-            color: var(--accent-bright);
+            font-size: 1.45em;
+            color: var(--text);
         }
 
         .library-count {
-            font-size: 0.7em;
+            font-size: 0.65em;
             color: var(--text-muted);
-            font-weight: normal;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
         }
 
         .library-actions {
@@ -349,32 +428,36 @@
 
         .tab-pill {
             padding: 8px 16px;
-            border-radius: 20px;
-            background: var(--surface);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border);
             color: var(--text-secondary);
-            font-size: 0.88em;
+            font-size: 0.86em;
+            font-weight: 500;
             font-family: inherit;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.2s var(--ease-out);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
         }
 
         .tab-pill:hover {
             border-color: var(--border-strong);
-            color: var(--text);
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
         }
 
         .tab-pill.active {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background: var(--accent-grad);
             border-color: transparent;
             color: #fff;
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
 
         .tab-pill.new-playlist {
             border-style: dashed;
+            border-color: rgba(192, 132, 252, 0.35);
             color: var(--accent-bright);
         }
 
@@ -382,13 +465,15 @@
             display: none;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            gap: 16px;
             flex-wrap: wrap;
-            background: var(--surface-alt);
+            background: var(--surface);
+            backdrop-filter: blur(18px);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            padding: 18px 22px;
             margin-bottom: 18px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
         }
 
         .playlist-banner.active {
@@ -397,12 +482,12 @@
 
         .playlist-banner h3 {
             font-size: 1.15em;
-            color: var(--accent-bright);
-            margin-bottom: 4px;
+            color: #fff;
+            margin-bottom: 3px;
         }
 
         .playlist-banner p {
-            font-size: 0.86em;
+            font-size: 0.85em;
             color: var(--text-secondary);
         }
 
@@ -413,37 +498,54 @@
             flex-wrap: wrap;
         }
 
-        .library-search {
+        .search-wrap {
+            position: relative;
             flex: 1;
-            min-width: 220px;
-            padding: 12px 22px;
+            min-width: 240px;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .library-search {
+            width: 100%;
+            padding: 11px 18px 11px 44px;
             background: var(--surface);
-            border: 1px solid rgba(106, 13, 173, 0.3);
-            border-radius: 25px;
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
             color: var(--text);
-            font-size: 0.95em;
+            font-size: 0.94em;
             outline: none;
             font-family: inherit;
-            transition: border-color 0.25s ease;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
         .library-search:focus {
             border-color: var(--accent-bright);
+            box-shadow: 0 0 0 3px rgba(157, 92, 255, 0.18);
         }
 
         .library-sort {
-            padding: 12px 38px 12px 18px;
+            padding: 11px 38px 11px 18px;
             background: var(--surface);
-            border: 1px solid rgba(106, 13, 173, 0.3);
-            border-radius: 25px;
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
             color: var(--text);
-            font-size: 0.92em;
+            font-size: 0.9em;
             font-family: inherit;
             outline: none;
             cursor: pointer;
             -webkit-appearance: none;
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23b19cd9' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23b6aec9' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: right 15px center;
         }
@@ -455,51 +557,72 @@
 
         .tracks-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+            gap: 14px;
         }
 
         .track-card {
             background: var(--surface);
+            backdrop-filter: blur(18px);
             border: 1px solid var(--border);
-            border-radius: 15px;
-            padding: 14px 15px;
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
             display: flex;
             align-items: center;
             gap: 13px;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.25s var(--ease-out);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         .track-card:hover {
-            transform: translateY(-3px);
+            transform: translateY(-2px);
             border-color: var(--border-strong);
-            box-shadow: 0 5px 20px rgba(106, 13, 173, 0.22);
+            background: var(--surface-hover);
         }
 
         .track-card.active {
             border-color: var(--accent-bright);
-            background: rgba(106, 13, 173, 0.18);
+            background: rgba(124, 58, 237, 0.2);
+            box-shadow: 0 10px 28px rgba(124, 58, 237, 0.22);
         }
 
         .track-cover {
-            width: 52px;
-            height: 52px;
+            position: relative;
+            width: 54px;
+            height: 54px;
             border-radius: 10px;
             background: var(--surface-alt);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3em;
-            color: var(--primary);
+            color: var(--accent-bright);
             flex-shrink: 0;
             overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .track-cover img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+        }
+
+        .track-cover-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 6, 11, 0.62);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            opacity: 0;
+            transition: opacity 0.18s ease;
+        }
+
+        .track-card:hover .track-cover-overlay,
+        .track-card.active .track-cover-overlay {
+            opacity: 1;
         }
 
         .track-info {
@@ -509,7 +632,7 @@
 
         .track-info .track-name {
             font-weight: 600;
-            font-size: 0.95em;
+            font-size: 0.94em;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -531,6 +654,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums;
         }
 
         .track-card-actions {
@@ -544,33 +668,35 @@
             background: none;
             border: none;
             color: var(--text-muted);
-            font-size: 1em;
             cursor: pointer;
-            padding: 6px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             transition: all 0.2s ease;
-            line-height: 1;
         }
 
         .track-action-btn:hover {
-            color: var(--accent-bright);
-            background: rgba(138, 43, 226, 0.2);
+            color: #fff;
+            background: rgba(157, 92, 255, 0.22);
         }
 
         .track-action-btn.fav-active {
-            color: #ff6ea8;
+            color: var(--fav);
         }
 
         .track-action-btn.delete:hover {
             color: var(--danger);
-            background: rgba(180, 40, 40, 0.22);
+            background: rgba(251, 113, 133, 0.18);
         }
 
         .playlist-pick-list {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            max-height: 240px;
+            max-height: 250px;
             overflow-y: auto;
         }
 
@@ -578,37 +704,48 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 14px;
-            background: rgba(40, 10, 50, 0.55);
+            padding: 11px 14px;
+            background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border);
             border-radius: 12px;
             color: var(--text);
             cursor: pointer;
             font-family: inherit;
-            font-size: 0.95em;
+            font-size: 0.92em;
             transition: all 0.2s ease;
         }
 
         .playlist-pick-item:hover {
-            border-color: var(--accent-bright);
-            background: rgba(106, 13, 173, 0.25);
+            border-color: var(--border-strong);
+            background: rgba(157, 92, 255, 0.16);
         }
 
         .empty-library {
             text-align: center;
-            padding: 60px 20px;
+            padding: 58px 20px;
             color: var(--text-secondary);
         }
 
         .empty-library .empty-icon {
-            font-size: 3em;
-            margin-bottom: 15px;
-            display: block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            background: rgba(157, 92, 255, 0.12);
+            border: 1px solid rgba(192, 132, 252, 0.22);
+            color: var(--accent-bright);
+            margin-bottom: 14px;
         }
 
         @media (max-width: 768px) {
             .main-content {
-                padding: 20px 15px 40px;
+                padding: 20px 16px 40px;
+            }
+
+            .player-section {
+                padding: 24px 20px;
             }
 
             .player-content {
@@ -616,9 +753,13 @@
                 text-align: center;
             }
 
+            .player-title-row {
+                justify-content: center;
+            }
+
             .player-cover {
-                width: 120px;
-                height: 120px;
+                width: 140px;
+                height: 140px;
             }
 
             .player-controls-row,
@@ -650,8 +791,18 @@
     <!-- Navigation -->
     <nav class="navbar">
         <a href="index.html" class="navbar-brand">
-            <span class="logo-icon">♫</span>
-            <span>Amethyst Music</span>
+            <span class="brand-gem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <defs>
+                        <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#e9d5ff"/>
+                            <stop offset="100%" stop-color="#9d5cff"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)"/>
+                </svg>
+            </span>
+            <span class="brand-text">Amethyst Music</span>
         </a>
         <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false">
             <span></span><span></span><span></span>
@@ -664,37 +815,18 @@
     </nav>
 
     <div class="main-content">
-        <!-- Upload Section -->
-        <div class="upload-section">
-            <h2>🎵 Управление музыкой</h2>
-            <div class="upload-actions">
-                <button type="button" class="btn btn-primary" id="uploadFilesBtn">📁 Загрузить музыку</button>
-                <button type="button" class="btn btn-secondary" id="uploadFolderBtn">📂 Добавить папку</button>
-                <button type="button" class="btn btn-secondary" id="randomTrackBtn">🎲 Случайный трек</button>
-                <button type="button" class="btn btn-secondary" id="randomPlaylistBtn">🔀 Случайный плейлист</button>
-            </div>
-            <p class="formats-note">Поддерживаемые форматы: MP3, WAV, OGG, FLAC, AAC, M4A, OPUS, WEBM, WMA (до 100 МБ)</p>
-            <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.flac,.aac,.m4a,.opus,.webm,.wma,audio/*" multiple hidden>
-            <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
-
-            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Перетащите или выберите аудиофайлы">
-                <p>📥 Перетащите аудиофайлы или целые папки сюда — либо нажмите для выбора</p>
-            </div>
-
-            <div class="upload-progress" id="uploadProgress">
-                <div class="upload-progress-track">
-                    <div class="upload-progress-fill" id="uploadProgressFill"></div>
-                </div>
-                <div class="upload-progress-text" id="uploadProgressText">Подготовка загрузки...</div>
-            </div>
-        </div>
-
-        <!-- Player Section -->
+        <!-- Cinematic Main Player -->
         <div class="player-section">
+            <div class="player-ambient-bg" id="playerAmbientBg"></div>
             <div class="player-content">
-                <div class="player-cover" id="playerCover">♪</div>
+                <div class="player-cover" id="playerCover">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </div>
                 <div class="player-info">
-                    <div class="player-title" id="playerTitle">Выберите трек</div>
+                    <div class="player-title-row">
+                        <div class="player-title" id="playerTitle">Выберите трек</div>
+                        <span class="player-preview-pill" id="playerPreviewPill">Превью 30с</span>
+                    </div>
                     <div class="player-artist" id="playerArtist">—</div>
                     <div class="player-album" id="playerAlbum"></div>
 
@@ -710,15 +842,15 @@
 
                     <div class="player-controls-row">
                         <div class="player-controls">
-                            <button type="button" class="control-btn" id="prevBtn" title="Предыдущий (Shift+←)">⏮</button>
-                            <button type="button" class="control-btn play-btn" id="playBtn" title="Воспроизвести (Space)">▶</button>
-                            <button type="button" class="control-btn" id="nextBtn" title="Следующий (Shift+→)">⏭</button>
-                            <button type="button" class="control-btn" id="shuffleBtn" title="Перемешивание">🔀</button>
-                            <button type="button" class="control-btn" id="repeatBtn" title="Повтор выключен">🔁</button>
+                            <button type="button" class="control-btn" id="prevBtn" title="Предыдущий (Shift+←)" aria-label="Предыдущий трек"></button>
+                            <button type="button" class="control-btn play-btn" id="playBtn" title="Воспроизвести (Space)" aria-label="Воспроизвести"></button>
+                            <button type="button" class="control-btn" id="nextBtn" title="Следующий (Shift+→)" aria-label="Следующий трек"></button>
+                            <button type="button" class="control-btn" id="shuffleBtn" title="Перемешивание" aria-label="Перемешивание"></button>
+                            <button type="button" class="control-btn" id="repeatBtn" title="Повтор выключен" aria-label="Повтор"></button>
                         </div>
 
                         <div class="volume-control">
-                            <button type="button" class="volume-icon" id="volumeIconBtn" title="Звук (M)">🔊</button>
+                            <button type="button" class="volume-icon" id="volumeIconBtn" title="Звук (M)" aria-label="Звук"></button>
                             <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" aria-label="Громкость">
                         </div>
                     </div>
@@ -726,33 +858,80 @@
             </div>
         </div>
 
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-top">
+                <h2>Загрузка и быстрое управление</h2>
+                <span class="formats-note">MP3, WAV, OGG, FLAC, AAC, M4A, OPUS, WEBM, WMA · до 100 МБ</span>
+            </div>
+            <div class="upload-actions">
+                <button type="button" class="btn btn-primary" id="uploadFilesBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Загрузить музыку
+                </button>
+                <button type="button" class="btn btn-secondary" id="uploadFolderBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    Добавить папку
+                </button>
+                <button type="button" class="btn btn-secondary" id="randomTrackBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Случайный трек
+                </button>
+                <button type="button" class="btn btn-secondary" id="randomPlaylistBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+                    Случайный микс
+                </button>
+            </div>
+            <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.flac,.aac,.m4a,.opus,.webm,.wma,audio/*" multiple hidden>
+            <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+
+            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Перетащите или выберите аудиофайлы">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Перетащите аудиофайлы или папки сюда — либо нажмите для выбора</span>
+            </div>
+
+            <div class="upload-progress" id="uploadProgress">
+                <div class="upload-progress-track">
+                    <div class="upload-progress-fill" id="uploadProgressFill"></div>
+                </div>
+                <div class="upload-progress-text" id="uploadProgressText">Подготовка загрузки...</div>
+            </div>
+        </div>
+
         <!-- Library Section -->
         <div class="library-section">
             <div class="library-header">
-                <h2>📚 Моя музыкальная библиотека <span id="libraryCount" class="library-count"></span></h2>
+                <h2>Моя медиатека <span id="libraryCount" class="library-count"></span></h2>
                 <div class="library-actions">
-                    <button type="button" class="btn btn-secondary" id="rescanBtn" title="Пересканировать теги всех треков">🔄 Обновить теги</button>
-                    <button type="button" class="btn btn-danger" id="clearAllBtn">🗑️ Очистить всё</button>
+                    <button type="button" class="btn btn-secondary" id="rescanBtn" title="Пересканировать теги всех треков">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        Обновить теги
+                    </button>
+                    <button type="button" class="btn btn-danger" id="clearAllBtn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        Очистить всё
+                    </button>
                 </div>
             </div>
 
-            <!-- Вкладки: Все / Избранное / Плейлисты -->
             <div class="library-tabs" id="libraryTabs"></div>
 
-            <!-- Баннер активного плейлиста -->
             <div class="playlist-banner" id="playlistBanner">
                 <div>
                     <h3 id="playlistBannerTitle"></h3>
                     <p id="playlistBannerDesc"></p>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button type="button" class="btn btn-primary" id="playPlaylistBtn">▶ Слушать плейлист</button>
-                    <button type="button" class="btn btn-danger" id="deletePlaylistBtn">🗑️ Удалить плейлист</button>
+                    <button type="button" class="btn btn-primary" id="playPlaylistBtn">Слушать плейлист</button>
+                    <button type="button" class="btn btn-danger" id="deletePlaylistBtn">Удалить плейлист</button>
                 </div>
             </div>
 
             <div class="library-toolbar">
-                <input type="text" id="trackSearchInput" class="library-search" placeholder="🔍 Поиск по названию трека, исполнителю или альбому...">
+                <div class="search-wrap">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="trackSearchInput" class="library-search" placeholder="Поиск по названию трека, исполнителю или альбому...">
+                </div>
                 <select id="sortSelect" class="library-sort" aria-label="Сортировка треков">
                     <option value="newest">Сначала новые</option>
                     <option value="title">По названию (А–Я)</option>
@@ -763,7 +942,9 @@
 
             <div id="tracksContainer">
                 <div class="empty-library">
-                    <span class="empty-icon">🎵</span>
+                    <span class="empty-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    </span>
                     <p>Загрузка библиотеки...</p>
                 </div>
             </div>
@@ -774,7 +955,7 @@
     <div class="amethyst-modal-overlay" id="editTrackModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
         <div class="amethyst-modal">
             <div class="amethyst-modal-header">
-                <h3 id="editModalTitle">✏️ Редактировать трек</h3>
+                <h3 id="editModalTitle">Редактировать теги</h3>
                 <button type="button" class="amethyst-modal-close" id="closeEditModalBtn" aria-label="Закрыть">×</button>
             </div>
             <form id="editTrackForm">
@@ -805,7 +986,7 @@
     <div class="amethyst-modal-overlay" id="createPlaylistModal" role="dialog" aria-modal="true" aria-labelledby="createPlaylistTitle">
         <div class="amethyst-modal">
             <div class="amethyst-modal-header">
-                <h3 id="createPlaylistTitle">➕ Новый плейлист</h3>
+                <h3 id="createPlaylistTitle">Новый плейлист</h3>
                 <button type="button" class="amethyst-modal-close" id="closeCreatePlaylistBtn" aria-label="Закрыть">×</button>
             </div>
             <form id="createPlaylistForm">
@@ -831,7 +1012,7 @@
     <div class="amethyst-modal-overlay" id="addToPlaylistModal" role="dialog" aria-modal="true" aria-labelledby="addToPlaylistTitle">
         <div class="amethyst-modal">
             <div class="amethyst-modal-header">
-                <h3 id="addToPlaylistTitle">➕ Добавить в плейлист</h3>
+                <h3 id="addToPlaylistTitle">Добавить в плейлист</h3>
                 <button type="button" class="amethyst-modal-close" id="closeAddToPlaylistBtn" aria-label="Закрыть">×</button>
             </div>
             <div class="amethyst-modal-body">
@@ -848,7 +1029,7 @@
     <div class="amethyst-modal-overlay" id="confirmClearModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
         <div class="amethyst-modal">
             <div class="amethyst-modal-header">
-                <h3 id="clearModalTitle">🗑️ Очистить библиотеку?</h3>
+                <h3 id="clearModalTitle">Очистить библиотеку?</h3>
                 <button type="button" class="amethyst-modal-close" id="closeClearModalBtn" aria-label="Закрыть">×</button>
             </div>
             <div class="amethyst-modal-body">
@@ -863,17 +1044,27 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="footer-brand">♫ Amethyst Music</div>
-        <p>© 2024–2026 Amethyst Music. Все права защищены.</p>
+        <div class="footer-brand">Amethyst Music</div>
+        <p>© 2024–2026 Amethyst Music. Персональный музыкальный портал.</p>
     </footer>
 
     <script src="player.js"></script>
     <script>
         const player = window.AmethystPlayer;
+        const ICONS = player.icons;
+
+        const CARD_SVGS = {
+            heartOutline: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+            heartFilled: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+            plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+            minus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+            edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+            trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>'
+        };
 
         let tracks = [];
         let playlists = [];
-        let activeTab = 'all'; // 'all' | 'favorites' | 'playlist:<id>'
+        let activeTab = 'all';
         let filteredTracks = [];
         let isUploading = false;
         let isMainProgressDragging = false;
@@ -881,10 +1072,14 @@
         let pendingTrackForPlaylist = null;
 
         const playerTitle = document.getElementById('playerTitle');
+        const playerPreviewPill = document.getElementById('playerPreviewPill');
         const playerArtist = document.getElementById('playerArtist');
         const playerAlbum = document.getElementById('playerAlbum');
         const playerCover = document.getElementById('playerCover');
+        const playerAmbientBg = document.getElementById('playerAmbientBg');
         const playBtn = document.getElementById('playBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
         const shuffleBtn = document.getElementById('shuffleBtn');
         const repeatBtn = document.getElementById('repeatBtn');
         const progressBar = document.getElementById('progressBar');
@@ -895,6 +1090,13 @@
         const volumeIconBtn = document.getElementById('volumeIconBtn');
         const tracksContainer = document.getElementById('tracksContainer');
         const dropZone = document.getElementById('dropZone');
+
+        prevBtn.innerHTML = ICONS.prev;
+        nextBtn.innerHTML = ICONS.next;
+        shuffleBtn.innerHTML = ICONS.shuffle;
+        repeatBtn.innerHTML = ICONS.repeat;
+        playBtn.innerHTML = ICONS.play;
+        volumeIconBtn.innerHTML = ICONS.volumeHigh;
 
         function escapeHtml(text) {
             if (text === null || text === undefined) return '';
@@ -923,16 +1125,24 @@
             const url = player.getCoverUrl(cover);
             if (url === lastRenderedCover) return;
             lastRenderedCover = url;
-            playerCover.textContent = '';
+            playerCover.innerHTML = '';
+
             if (!url) {
-                playerCover.textContent = '♪';
+                playerCover.innerHTML = '<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+                playerAmbientBg.classList.remove('active');
+                playerAmbientBg.style.backgroundImage = '';
                 return;
             }
+
+            playerAmbientBg.style.backgroundImage = `url('${url.replace(/'/g, "\\'")}')`;
+            playerAmbientBg.classList.add('active');
+
             const img = document.createElement('img');
             img.src = url;
             img.alt = 'Обложка трека';
             img.addEventListener('error', () => {
-                playerCover.textContent = '♪';
+                playerCover.innerHTML = ICONS.note;
+                playerAmbientBg.classList.remove('active');
             });
             playerCover.appendChild(img);
         }
@@ -945,37 +1155,45 @@
                 playerTitle.textContent = track.title || track.filename || 'Без названия';
                 playerArtist.textContent = track.artist || 'Неизвестный исполнитель';
                 playerAlbum.textContent = track.album || '';
+                playerPreviewPill.classList.toggle('show', track.source === 'preview');
                 renderMainCover(track.cover);
             } else {
                 playerTitle.textContent = 'Выберите трек';
                 playerArtist.textContent = '—';
                 playerAlbum.textContent = '';
+                playerPreviewPill.classList.remove('show');
                 renderMainCover('');
             }
 
-            playBtn.textContent = state.isPlaying ? '❚❚' : '▶';
+            if (state.isLoading) {
+                playBtn.innerHTML = ICONS.spinner;
+            } else {
+                playBtn.innerHTML = state.isPlaying ? ICONS.pause : ICONS.play;
+            }
             playerCover.classList.toggle('playing', state.isPlaying);
 
             shuffleBtn.classList.toggle('active', state.isShuffle);
             repeatBtn.classList.toggle('active', state.repeatMode !== 'none');
             if (state.repeatMode === 'one') {
-                repeatBtn.textContent = '🔂';
+                repeatBtn.innerHTML = ICONS.repeatOne;
                 repeatBtn.title = 'Повтор одного трека';
             } else if (state.repeatMode === 'all') {
-                repeatBtn.textContent = '🔁';
+                repeatBtn.innerHTML = ICONS.repeat;
                 repeatBtn.title = 'Повтор всей очереди';
             } else {
-                repeatBtn.textContent = '🔁';
+                repeatBtn.innerHTML = ICONS.repeat;
                 repeatBtn.title = 'Повтор выключен';
             }
 
             volumeSlider.value = String(state.volume);
-            if (state.volume <= 0.01) volumeIconBtn.textContent = '🔇';
-            else if (state.volume < 0.5) volumeIconBtn.textContent = '🔉';
-            else volumeIconBtn.textContent = '🔊';
+            const pct = Math.round(state.volume * 100);
+            volumeSlider.style.background = `linear-gradient(to right, #a855f7 ${pct}%, rgba(255,255,255,0.14) ${pct}%)`;
+            if (state.volume <= 0.01) volumeIconBtn.innerHTML = ICONS.volumeMute;
+            else if (state.volume < 0.5) volumeIconBtn.innerHTML = ICONS.volumeLow;
+            else volumeIconBtn.innerHTML = ICONS.volumeHigh;
 
             syncMainProgressUI();
-            updateActiveTrackCard(track && (track.source || 'user') === 'user' ? track.id : null);
+            updateActiveTrackCard(track && (track.source || 'user') === 'user' ? track.id : null, state.isPlaying);
         }
 
         function syncMainProgressUI() {
@@ -987,10 +1205,19 @@
             progressFill.style.width = `${pct}%`;
         }
 
-        function updateActiveTrackCard(activeId) {
+        function updateActiveTrackCard(activeId, isPlaying) {
             document.querySelectorAll('#tracksContainer .track-card[data-track-id]').forEach(card => {
                 const cardId = Number(card.getAttribute('data-track-id'));
-                card.classList.toggle('active', Boolean(activeId && cardId === Number(activeId)));
+                const isActive = Boolean(activeId && cardId === Number(activeId));
+                card.classList.toggle('active', isActive);
+                const overlay = card.querySelector('.track-cover-overlay');
+                if (overlay) {
+                    if (isActive && isPlaying) {
+                        overlay.innerHTML = '<span class="amethyst-eq"><span></span><span></span><span></span></span>';
+                    } else {
+                        overlay.innerHTML = ICONS.play;
+                    }
+                }
             });
         }
 
@@ -999,14 +1226,14 @@
             const favCount = tracks.filter(t => t.is_favorite).length;
 
             const pills = [
-                `<button type="button" class="tab-pill ${activeTab === 'all' ? 'active' : ''}" data-tab="all">📚 Все треки (${tracks.length})</button>`,
-                `<button type="button" class="tab-pill ${activeTab === 'favorites' ? 'active' : ''}" data-tab="favorites">❤️ Избранное (${favCount})</button>`
+                `<button type="button" class="tab-pill ${activeTab === 'all' ? 'active' : ''}" data-tab="all">Все треки (${tracks.length})</button>`,
+                `<button type="button" class="tab-pill ${activeTab === 'favorites' ? 'active' : ''}" data-tab="favorites">${CARD_SVGS.heartFilled} Избранное (${favCount})</button>`
             ];
 
             for (const p of playlists) {
                 const key = `playlist:${p.id}`;
                 pills.push(
-                    `<button type="button" class="tab-pill ${activeTab === key ? 'active' : ''}" data-tab="${key}">🎶 ${escapeHtml(p.name)} (${Number(p.trackCount) || 0})</button>`
+                    `<button type="button" class="tab-pill ${activeTab === key ? 'active' : ''}" data-tab="${key}">${ICONS.queue} ${escapeHtml(p.name)} (${Number(p.trackCount) || 0})</button>`
                 );
             }
 
@@ -1045,7 +1272,7 @@
                 console.error('Ошибка загрузки библиотеки:', err);
                 tracksContainer.innerHTML = `
                     <div class="empty-library">
-                        <span class="empty-icon">⚠️</span>
+                        <span class="empty-icon">!</span>
                         <p>Ошибка загрузки библиотеки</p>
                     </div>
                 `;
@@ -1098,28 +1325,32 @@
 
             if (!filteredTracks || filteredTracks.length === 0) {
                 let emptyMsg = 'Ваша библиотека пуста. Загрузите музыку с компьютера.';
-                if (activeTab === 'favorites') emptyMsg = 'В избранном пока нет треков. Нажмите ♡ на любой карточке.';
-                else if (activePl) emptyMsg = `Плейлист «${escapeHtml(activePl.name)}» пуст. Добавьте треки кнопкой ➕ на карточках.`;
+                if (activeTab === 'favorites') emptyMsg = 'В избранном пока нет треков. Нажмите сердечко на карточке.';
+                else if (activePl) emptyMsg = `Плейлист «${escapeHtml(activePl.name)}» пуст. Добавьте треки кнопкой + на карточках.`;
                 else if (tracks.length > 0) emptyMsg = 'Ничего не найдено по вашему запросу.';
 
                 tracksContainer.innerHTML = `
                     <div class="empty-library">
-                        <span class="empty-icon">🎵</span>
+                        <span class="empty-icon">${ICONS.note}</span>
                         <p>${emptyMsg}</p>
                     </div>
                 `;
                 return;
             }
 
-            const current = player.getCurrentTrack();
+            const state = player.getState();
+            const current = state.track;
             const currentId = current && (current.source || 'user') === 'user' ? Number(current.id) : null;
 
             tracksContainer.innerHTML = `<div class="tracks-grid">${filteredTracks.map(track => {
                 const coverUrl = player.getCoverUrl(track.cover);
                 const coverHtml = coverUrl
-                    ? `<img src="${escapeHtml(coverUrl)}" alt="Обложка" onerror="this.outerHTML='♪'">`
-                    : '♪';
+                    ? `<img src="${escapeHtml(coverUrl)}" alt="Обложка" onerror="this.remove()">`
+                    : ICONS.note;
                 const isCurrent = currentId !== null && currentId === Number(track.id);
+                const overlayContent = isCurrent && state.isPlaying
+                    ? '<span class="amethyst-eq"><span></span><span></span><span></span></span>'
+                    : ICONS.play;
                 const albumText = track.album && track.album !== 'Локальный файл'
                     ? `<span style="color: var(--text-soft)">${escapeHtml(track.album)}</span> · `
                     : '';
@@ -1128,22 +1359,25 @@
                     : (track.size ? formatSize(track.size) : '');
 
                 const plActionBtn = activePl
-                    ? `<button type="button" class="track-action-btn" data-action="remove-from-playlist" data-id="${Number(track.id)}" title="Убрать из плейлиста" aria-label="Убрать из плейлиста">➖</button>`
-                    : `<button type="button" class="track-action-btn" data-action="playlist" data-id="${Number(track.id)}" title="Добавить в плейлист" aria-label="Добавить в плейлист">➕</button>`;
+                    ? `<button type="button" class="track-action-btn" data-action="remove-from-playlist" data-id="${Number(track.id)}" title="Убрать из плейлиста" aria-label="Убрать из плейлиста">${CARD_SVGS.minus}</button>`
+                    : `<button type="button" class="track-action-btn" data-action="playlist" data-id="${Number(track.id)}" title="Добавить в плейлист" aria-label="Добавить в плейлист">${CARD_SVGS.plus}</button>`;
 
                 return `
                     <div class="track-card ${isCurrent ? 'active' : ''}" data-track-id="${Number(track.id)}">
-                        <div class="track-cover">${coverHtml}</div>
+                        <div class="track-cover">
+                            ${coverHtml}
+                            <span class="track-cover-overlay">${overlayContent}</span>
+                        </div>
                         <div class="track-info">
                             <div class="track-name">${escapeHtml(track.title || track.filename || 'Неизвестный трек')}</div>
                             <div class="track-artist">${escapeHtml(track.artist || 'Неизвестный исполнитель')}</div>
                             <div class="track-meta">${albumText}${escapeHtml(durationOrSize)}</div>
                         </div>
                         <div class="track-card-actions">
-                            <button type="button" class="track-action-btn ${track.is_favorite ? 'fav-active' : ''}" data-action="favorite" data-id="${Number(track.id)}" title="${track.is_favorite ? 'Убрать из избранного' : 'В избранное'}" aria-label="Избранное">${track.is_favorite ? '❤️' : '♡'}</button>
+                            <button type="button" class="track-action-btn ${track.is_favorite ? 'fav-active' : ''}" data-action="favorite" data-id="${Number(track.id)}" title="${track.is_favorite ? 'Убрать из избранного' : 'В избранное'}" aria-label="Избранное">${track.is_favorite ? CARD_SVGS.heartFilled : CARD_SVGS.heartOutline}</button>
                             ${plActionBtn}
-                            <button type="button" class="track-action-btn edit" data-action="edit" data-id="${Number(track.id)}" title="Редактировать теги" aria-label="Редактировать теги">✏️</button>
-                            <button type="button" class="track-action-btn delete" data-action="delete" data-id="${Number(track.id)}" title="Удалить трек" aria-label="Удалить трек">✕</button>
+                            <button type="button" class="track-action-btn edit" data-action="edit" data-id="${Number(track.id)}" title="Редактировать теги" aria-label="Редактировать теги">${CARD_SVGS.edit}</button>
+                            <button type="button" class="track-action-btn delete" data-action="delete" data-id="${Number(track.id)}" title="Удалить трек" aria-label="Удалить трек">${CARD_SVGS.trash}</button>
                         </div>
                     </div>
                 `;
@@ -1282,7 +1516,7 @@
                 track.is_favorite = nextVal;
                 renderTabs();
                 filterLibrary();
-                player.showToast(nextVal ? 'Добавлено в избранное ❤️' : 'Удалено из избранного', 'info');
+                player.showToast(nextVal ? 'Добавлено в избранное' : 'Удалено из избранного', 'info');
             } catch (err) {
                 player.showToast(err.message || 'Не удалось обновить избранное', 'error');
             }
@@ -1309,8 +1543,8 @@
                 const alreadyIn = (p.trackIds || []).map(Number).includes(Number(pendingTrackForPlaylist));
                 return `
                     <button type="button" class="playlist-pick-item" data-pick-playlist-id="${Number(p.id)}">
-                        <span>🎶 ${escapeHtml(p.name)}</span>
-                        <span style="font-size: 0.82em; color: ${alreadyIn ? '#7ee2a0' : 'var(--text-muted)'};">
+                        <span>${escapeHtml(p.name)}</span>
+                        <span style="font-size: 0.82em; color: ${alreadyIn ? '#6ee7b7' : 'var(--text-muted)'};">
                             ${alreadyIn ? '✓ В плейлисте' : `+ Добавить (${Number(p.trackCount) || 0})`}
                         </span>
                     </button>
@@ -1495,7 +1729,7 @@
             player.setShuffle(true);
             const idx = Math.floor(Math.random() * pool.length);
             player.playTrack(pool[idx], pool);
-            player.showToast('Случайный плейлист запущен!', 'success');
+            player.showToast('Случайный микс запущен!', 'success');
         }
 
         // ==================== Обработчики событий ====================
@@ -1554,15 +1788,19 @@
                 const id = Number(card.getAttribute('data-track-id'));
                 const track = filteredTracks.find(t => Number(t.id) === id) || tracks.find(t => Number(t.id) === id);
                 if (track) {
-                    player.playTrack(track, filteredTracks.length ? filteredTracks : tracks);
+                    const current = player.getCurrentTrack();
+                    if (current && (current.source || 'user') === 'user' && Number(current.id) === id) {
+                        player.togglePlay();
+                    } else {
+                        player.playTrack(track, filteredTracks.length ? filteredTracks : tracks);
+                    }
                 }
             }
         });
 
-        // Главный плеер
         playBtn.addEventListener('click', () => { playBtn.blur(); player.togglePlay(); });
-        document.getElementById('prevBtn').addEventListener('click', (e) => { e.currentTarget.blur(); player.prev(); });
-        document.getElementById('nextBtn').addEventListener('click', (e) => { e.currentTarget.blur(); player.next(); });
+        prevBtn.addEventListener('click', () => { prevBtn.blur(); player.prev(); });
+        nextBtn.addEventListener('click', () => { nextBtn.blur(); player.next(); });
         shuffleBtn.addEventListener('click', () => {
             shuffleBtn.blur();
             const enabled = player.toggleShuffle();
@@ -1614,7 +1852,6 @@
         progressBar.addEventListener('pointerup', (e) => finishMainSeek(e, true));
         progressBar.addEventListener('pointercancel', (e) => finishMainSeek(e, false));
 
-        // Модалка редактирования трека
         document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
         document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
         document.getElementById('editTrackModal').addEventListener('click', (e) => {
@@ -1656,7 +1893,6 @@
             }
         });
 
-        // Модалка создания плейлиста
         document.getElementById('closeCreatePlaylistBtn').addEventListener('click', closeCreatePlaylistModal);
         document.getElementById('cancelCreatePlaylistBtn').addEventListener('click', closeCreatePlaylistModal);
         document.getElementById('createPlaylistModal').addEventListener('click', (e) => {
@@ -1699,7 +1935,6 @@
             }
         });
 
-        // Модалка добавления трека в плейлист
         document.getElementById('closeAddToPlaylistBtn').addEventListener('click', closeAddToPlaylistModal);
         document.getElementById('doneAddToPlaylistBtn').addEventListener('click', closeAddToPlaylistModal);
         document.getElementById('addToPlaylistModal').addEventListener('click', (e) => {
@@ -1714,7 +1949,6 @@
             addTrackToPlaylist(Number(btn.getAttribute('data-pick-playlist-id')), pendingTrackForPlaylist);
         });
 
-        // Модалка очистки библиотеки
         document.getElementById('closeClearModalBtn').addEventListener('click', closeClearModal);
         document.getElementById('cancelClearBtn').addEventListener('click', closeClearModal);
         document.getElementById('confirmClearBtn').addEventListener('click', confirmClearAllTracks);
@@ -1731,7 +1965,6 @@
             }
         });
 
-        // Загрузка файлов и Drag & Drop
         document.getElementById('fileInput').addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
                 uploadFiles(e.target.files);

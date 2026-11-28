@@ -1,120 +1,87 @@
 /**
- * Amethyst Music — Универсальный глобальный аудио-движок, мини-плеер и очередь
+ * Amethyst Music — Универсальный глобальный аудио-движок, парящий Liquid-Glass док и очередь
  * Автоматически встраивается внизу экрана на всех страницах.
  */
 (function () {
     const STORAGE_KEY = 'amethyst_player_state';
     const LEGACY_STORAGE_KEY = 'burmalda_player_state';
 
+    // Единый набор чётких SVG-иконок (в стиле Lucide)
+    const ICONS = {
+        shuffle: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
+        prev: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>',
+        next: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>',
+        play: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>',
+        pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+        repeat: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+        repeatOne: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>',
+        volumeHigh: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        volumeLow: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+        volumeMute: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        queue: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+        library: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+        note: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+        spinner: '<span class="amethyst-spinner"></span>'
+    };
+
     const playerStyles = `
         body {
-            padding-bottom: 95px !important;
+            padding-bottom: 116px !important;
         }
 
         .amethyst-bottom-player {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 85px;
-            background: rgba(18, 7, 26, 0.96);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-top: 1px solid rgba(138, 43, 226, 0.35);
-            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.7);
+            bottom: 14px;
+            left: 16px;
+            right: 16px;
+            max-width: 1240px;
+            margin: 0 auto;
+            height: 82px;
+            background: rgba(15, 12, 24, 0.88);
+            backdrop-filter: blur(26px) saturate(1.4);
+            -webkit-backdrop-filter: blur(26px) saturate(1.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
             z-index: 99999;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #e0e0e0;
+            align-items: center;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            color: #f5f3ff;
             user-select: none;
-            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s ease;
-        }
-
-        .bbp-progress-wrap {
-            position: absolute;
-            top: -4px;
-            left: 0;
-            right: 0;
-            height: 6px;
-            background: rgba(106, 13, 173, 0.28);
-            cursor: pointer;
-            touch-action: none;
-            transition: height 0.15s ease, top 0.15s ease;
-        }
-
-        .bbp-progress-wrap:hover,
-        .bbp-progress-wrap.dragging {
-            height: 9px;
-            top: -8px;
-        }
-
-        .bbp-progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #8a2be2, #da70d6);
-            box-shadow: 0 0 10px rgba(218, 112, 214, 0.7);
-            position: relative;
-            transition: width 0.08s linear;
-        }
-
-        .bbp-progress-wrap.dragging .bbp-progress-fill {
-            transition: none;
-        }
-
-        .bbp-progress-handle {
-            position: absolute;
-            right: -6px;
-            top: 50%;
-            transform: translateY(-50%) scale(0);
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 0 8px rgba(218, 112, 214, 0.9);
-            transition: transform 0.15s ease;
-        }
-
-        .bbp-progress-wrap:hover .bbp-progress-handle,
-        .bbp-progress-wrap.dragging .bbp-progress-handle {
-            transform: translateY(-50%) scale(1);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
         }
 
         .bbp-container {
-            max-width: 1350px;
             width: 100%;
-            margin: 0 auto;
-            padding: 0 25px;
-            display: flex;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 480px) minmax(0, 1fr);
             align-items: center;
-            justify-content: space-between;
-            gap: 20px;
+            gap: 16px;
         }
 
         .bbp-track-box {
             display: flex;
             align-items: center;
-            gap: 15px;
-            width: 28%;
-            min-width: 180px;
+            gap: 13px;
+            min-width: 0;
         }
 
         .bbp-cover {
-            width: 52px;
-            height: 52px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, rgba(106, 13, 173, 0.4), rgba(40, 10, 50, 0.8));
-            border: 1px solid rgba(138, 43, 226, 0.4);
+            width: 50px;
+            height: 50px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.32), rgba(26, 20, 42, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.6em;
-            color: #da70d6;
+            color: #c084fc;
             flex-shrink: 0;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-            transition: transform 0.3s ease;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            transition: box-shadow 0.3s ease;
         }
 
         .bbp-cover.playing {
@@ -122,8 +89,8 @@
         }
 
         @keyframes bbpPulseCover {
-            0% { box-shadow: 0 0 10px rgba(138, 43, 226, 0.4); }
-            100% { box-shadow: 0 0 20px rgba(218, 112, 214, 0.8); }
+            0% { box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35); }
+            100% { box-shadow: 0 6px 24px rgba(192, 132, 252, 0.65); }
         }
 
         .bbp-cover img {
@@ -138,9 +105,9 @@
         }
 
         .bbp-title {
-            font-size: 0.95em;
+            font-size: 0.92em;
             font-weight: 600;
-            color: #f0f0f0;
+            color: #f5f3ff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -156,20 +123,21 @@
         }
 
         .bbp-artist {
-            font-size: 0.82em;
-            color: #da70d6;
+            font-size: 0.8em;
+            color: #b6aec9;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .bbp-source-badge {
-            font-size: 0.68em;
-            padding: 1px 6px;
-            border-radius: 8px;
-            background: rgba(138, 43, 226, 0.25);
-            border: 1px solid rgba(218, 112, 214, 0.4);
-            color: #f2ccf0;
+            font-size: 0.67em;
+            font-weight: 500;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(157, 92, 255, 0.22);
+            border: 1px solid rgba(192, 132, 252, 0.35);
+            color: #ddd6fe;
             flex-shrink: 0;
             display: none;
         }
@@ -182,61 +150,134 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 6px;
-            flex: 1;
-            max-width: 480px;
+            width: 100%;
+            min-width: 0;
         }
 
         .bbp-controls {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 10px;
         }
 
         .bbp-btn {
             background: none;
             border: none;
-            color: #b19cd9;
+            color: #b6aec9;
             cursor: pointer;
             padding: 6px;
             border-radius: 50%;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15em;
-            transition: all 0.2s ease;
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 32px;
+            height: 32px;
         }
 
         .bbp-btn:hover {
             color: #fff;
-            transform: scale(1.15);
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.06);
         }
 
         .bbp-btn.active {
-            color: #da70d6;
-            text-shadow: 0 0 8px rgba(218, 112, 214, 0.6);
+            color: #c084fc;
+            background: rgba(157, 92, 255, 0.16);
         }
 
         .bbp-btn-play {
-            width: 42px;
-            height: 42px;
-            background: linear-gradient(135deg, #8a2be2, #da70d6);
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%);
             color: #fff;
-            font-size: 1.2em;
-            box-shadow: 0 4px 18px rgba(138, 43, 226, 0.5);
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
 
         .bbp-btn-play:hover {
-            transform: scale(1.12);
-            box-shadow: 0 4px 24px rgba(218, 112, 214, 0.7);
+            transform: scale(1.07);
+            color: #fff;
+            background: linear-gradient(135deg, #8b5cf6 0%, #d8b4fe 100%);
+            box-shadow: 0 6px 22px rgba(192, 132, 252, 0.6);
         }
 
-        .bbp-time-row {
-            font-size: 0.76em;
-            color: #8a7a9a;
+        .bbp-progress-row {
+            width: 100%;
             display: flex;
-            gap: 6px;
-            letter-spacing: 0.5px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bbp-time {
+            font-size: 0.72em;
+            color: #8c82a8;
+            font-variant-numeric: tabular-nums;
+            min-width: 32px;
+            line-height: 1;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .bbp-time-right {
+            text-align: left;
+        }
+
+        .bbp-progress-wrap {
+            position: relative;
+            flex: 1;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .bbp-progress-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            position: relative;
+            transition: height 0.15s ease;
+        }
+
+        .bbp-progress-wrap:hover .bbp-progress-track,
+        .bbp-progress-wrap.dragging .bbp-progress-track {
+            height: 5px;
+        }
+
+        .bbp-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #8b5cf6, #c084fc);
+            border-radius: 999px;
+            box-shadow: 0 0 8px rgba(192, 132, 252, 0.45);
+            position: relative;
+            transition: width 0.08s linear;
+        }
+
+        .bbp-progress-wrap.dragging .bbp-progress-fill {
+            transition: none;
+        }
+
+        .bbp-progress-handle {
+            position: absolute;
+            right: -5.5px;
+            top: 50%;
+            transform: translateY(-50%) scale(0);
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
+            transition: transform 0.15s ease;
+        }
+
+        .bbp-progress-wrap:hover .bbp-progress-handle,
+        .bbp-progress-wrap.dragging .bbp-progress-handle {
+            transform: translateY(-50%) scale(1);
         }
 
         .bbp-right-box {
@@ -244,14 +285,13 @@
             align-items: center;
             justify-content: flex-end;
             gap: 10px;
-            width: 30%;
-            min-width: 210px;
+            min-width: 0;
         }
 
         .bbp-volume-wrap {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .bbp-vol-slider {
@@ -259,56 +299,52 @@
             appearance: none;
             width: 80px;
             height: 4px;
-            background: rgba(106, 13, 173, 0.35);
-            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
             outline: none;
             cursor: pointer;
-            transition: background 0.2s ease;
-        }
-
-        .bbp-vol-slider:hover {
-            background: rgba(138, 43, 226, 0.6);
         }
 
         .bbp-vol-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 12px;
-            height: 12px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
-            background: #da70d6;
+            background: #fff;
             cursor: pointer;
-            box-shadow: 0 0 6px rgba(218, 112, 214, 0.8);
+            box-shadow: 0 0 6px rgba(192, 132, 252, 0.7);
             transition: transform 0.15s ease;
         }
 
         .bbp-vol-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.3);
+            transform: scale(1.2);
         }
 
         .bbp-vol-slider::-moz-range-thumb {
-            width: 12px;
-            height: 12px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
-            background: #da70d6;
+            background: #fff;
             border: none;
             cursor: pointer;
-            box-shadow: 0 0 6px rgba(218, 112, 214, 0.8);
+            box-shadow: 0 0 6px rgba(192, 132, 252, 0.7);
         }
 
         .bbp-link-btn,
         .bbp-queue-toggle {
-            color: #b19cd9;
+            color: #ddd6fe;
             text-decoration: none;
-            padding: 6px 11px;
-            border-radius: 15px;
-            background: rgba(106, 13, 173, 0.2);
-            border: 1px solid rgba(106, 13, 173, 0.35);
-            font-size: 0.82em;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            font-size: 0.8em;
+            font-weight: 500;
             font-family: inherit;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             transition: all 0.2s ease;
             white-space: nowrap;
         }
@@ -316,25 +352,31 @@
         .bbp-link-btn:hover,
         .bbp-queue-toggle:hover,
         .bbp-queue-toggle.active {
-            background: rgba(138, 43, 226, 0.4);
+            background: rgba(157, 92, 255, 0.22);
+            border-color: rgba(192, 132, 252, 0.45);
             color: #fff;
-            transform: translateY(-1px);
         }
 
-        /* Поповер очереди воспроизведения */
+        .bbp-queue-count {
+            font-size: 0.85em;
+            color: #c084fc;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Поповер очереди */
         .bbp-queue-popover {
             position: fixed;
-            bottom: 98px;
+            bottom: 108px;
             right: 24px;
-            width: 340px;
+            width: 360px;
             max-width: calc(100vw - 24px);
-            max-height: 380px;
-            background: rgba(20, 8, 28, 0.97);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(138, 43, 226, 0.45);
-            border-radius: 16px;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+            max-height: 400px;
+            background: rgba(17, 13, 27, 0.94);
+            backdrop-filter: blur(26px) saturate(1.4);
+            -webkit-backdrop-filter: blur(26px) saturate(1.4);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             z-index: 100000;
             display: none;
             flex-direction: column;
@@ -343,33 +385,44 @@
 
         .bbp-queue-popover.open {
             display: flex;
+            animation: fadeInScale 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .bbp-queue-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 16px;
-            border-bottom: 1px solid rgba(106, 13, 173, 0.25);
-            font-size: 0.92em;
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.9em;
             font-weight: 600;
-            color: #da70d6;
+            color: #f5f3ff;
         }
 
         .bbp-queue-close {
-            background: none;
-            border: none;
-            color: #b19cd9;
-            font-size: 1.3em;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #b6aec9;
+            font-size: 1.15em;
             cursor: pointer;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             line-height: 1;
-            padding: 2px 6px;
+        }
+
+        .bbp-queue-close:hover {
+            color: #fff;
+            background: rgba(157, 92, 255, 0.25);
         }
 
         .bbp-queue-list {
             overflow-y: auto;
             padding: 8px;
-            max-height: 320px;
+            max-height: 330px;
         }
 
         .bbp-queue-item {
@@ -377,30 +430,49 @@
             align-items: center;
             gap: 10px;
             padding: 8px 10px;
-            border-radius: 10px;
+            border-radius: 11px;
             cursor: pointer;
             transition: background 0.15s ease;
+            border: 1px solid transparent;
         }
 
         .bbp-queue-item:hover {
-            background: rgba(138, 43, 226, 0.16);
+            background: rgba(255, 255, 255, 0.06);
         }
 
         .bbp-queue-item.active {
-            background: rgba(138, 43, 226, 0.28);
-            border: 1px solid rgba(218, 112, 214, 0.4);
+            background: rgba(157, 92, 255, 0.18);
+            border-color: rgba(192, 132, 252, 0.38);
         }
 
         .bbp-queue-num {
-            width: 20px;
-            text-align: center;
-            font-size: 0.8em;
-            color: #8a7a9a;
+            width: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78em;
+            color: #7a7191;
             flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
         }
 
-        .bbp-queue-item.active .bbp-queue-num {
-            color: #da70d6;
+        .bbp-queue-thumb {
+            width: 34px;
+            height: 34px;
+            border-radius: 7px;
+            background: rgba(124, 58, 237, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c084fc;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .bbp-queue-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .bbp-queue-meta {
@@ -410,7 +482,8 @@
 
         .bbp-queue-title {
             font-size: 0.86em;
-            color: #f0f0f0;
+            font-weight: 500;
+            color: #f5f3ff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -418,54 +491,81 @@
 
         .bbp-queue-artist {
             font-size: 0.75em;
-            color: #9e8cb8;
+            color: #9e94b8;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .bbp-queue-empty {
-            padding: 26px 16px;
+            padding: 28px 16px;
             text-align: center;
             font-size: 0.88em;
-            color: #8a7a9a;
+            color: #7a7191;
+        }
+
+        @media (max-width: 1024px) {
+            .bbp-container {
+                grid-template-columns: minmax(0, 1fr) minmax(240px, 380px) auto;
+            }
+            .bbp-link-btn span,
+            .bbp-queue-toggle > span:first-of-type {
+                display: none;
+            }
+            .bbp-vol-slider {
+                width: 64px;
+            }
         }
 
         @media (max-width: 768px) {
             body {
-                padding-bottom: 80px !important;
+                padding-bottom: 108px !important;
             }
             .amethyst-bottom-player {
-                height: 72px;
+                bottom: 8px;
+                left: 8px;
+                right: 8px;
+                height: auto;
+                padding: 10px 0 8px;
+                border-radius: 16px;
             }
             .bbp-container {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
                 padding: 0 12px;
-                gap: 10px;
+                gap: 6px 10px;
             }
             .bbp-right-box {
                 display: none;
             }
             .bbp-track-box {
-                width: 50%;
-                min-width: 120px;
+                flex: 1;
+                min-width: 0;
+                order: 1;
             }
             .bbp-cover {
-                width: 44px;
-                height: 44px;
+                width: 40px;
+                height: 40px;
+                border-radius: 9px;
             }
             .bbp-center-box {
-                max-width: none;
+                display: contents;
             }
             .bbp-controls {
-                gap: 10px;
+                order: 2;
+                gap: 6px;
             }
-            .bbp-btn {
-                font-size: 1em;
+            .bbp-progress-row {
+                order: 3;
+                flex-basis: 100%;
+                width: 100%;
+                gap: 8px;
             }
             .bbp-btn-play {
                 width: 36px;
                 height: 36px;
-                font-size: 1.1em;
             }
             .bbp-btn-extra,
             .bbp-source-badge {
@@ -482,7 +582,7 @@
         document.head.appendChild(styleEl);
     }
 
-    // ==================== Вспомогательные утилиты ====================
+    // ==================== Утилиты ====================
 
     function formatTime(sec) {
         if (typeof sec !== 'number' || !Number.isFinite(sec) || sec < 0) return '0:00';
@@ -559,7 +659,7 @@
             toast.classList.add('hiding');
             toastClearTimer = setTimeout(() => {
                 toast.className = 'amethyst-toast';
-            }, 280);
+            }, 250);
         }, 3200);
     }
 
@@ -608,7 +708,7 @@
     let isPlayingState = false;
     let isLoadingPreview = false;
     let isShuffle = false;
-    let repeatMode = 'none'; // 'none' | 'all' | 'one'
+    let repeatMode = 'none';
     let volumeState = 0.7;
     let prevVolume = 0.7;
     let isMuted = false;
@@ -731,28 +831,40 @@
 
     function renderCover(el, cover) {
         if (!el) return;
-        el.textContent = '';
+        el.innerHTML = '';
         const src = getCoverUrl(cover);
         if (!src) {
-            el.textContent = '♪';
+            el.innerHTML = ICONS.note;
             return;
         }
         const img = document.createElement('img');
         img.src = src;
         img.alt = 'Обложка трека';
         img.addEventListener('error', () => {
-            el.textContent = '♪';
+            el.innerHTML = ICONS.note;
         });
         el.appendChild(img);
+    }
+
+    function updatePlayButtonIcon() {
+        if (!dom.playBtn) return;
+        if (isLoadingPreview) {
+            dom.playBtn.innerHTML = ICONS.spinner;
+        } else {
+            dom.playBtn.innerHTML = isPlayingState ? ICONS.pause : ICONS.play;
+        }
     }
 
     function updateVolumeUI() {
         if (!dom.volSlider || !dom.volIcon) return;
         const effective = isMuted ? 0 : volumeState;
         dom.volSlider.value = String(effective);
-        if (effective <= 0.01) dom.volIcon.textContent = '🔇';
-        else if (effective < 0.5) dom.volIcon.textContent = '🔉';
-        else dom.volIcon.textContent = '🔊';
+        const pct = Math.round(effective * 100);
+        dom.volSlider.style.background = `linear-gradient(to right, #a855f7 ${pct}%, rgba(255,255,255,0.14) ${pct}%)`;
+
+        if (effective <= 0.01) dom.volIcon.innerHTML = ICONS.volumeMute;
+        else if (effective < 0.5) dom.volIcon.innerHTML = ICONS.volumeLow;
+        else dom.volIcon.innerHTML = ICONS.volumeHigh;
     }
 
     function updateModeButtonsUI() {
@@ -763,14 +875,14 @@
         if (dom.repeatBtn) {
             dom.repeatBtn.classList.toggle('active', repeatMode !== 'none');
             if (repeatMode === 'one') {
-                dom.repeatBtn.textContent = '🔂';
-                dom.repeatBtn.title = 'Повтор одного трека (🔂)';
+                dom.repeatBtn.innerHTML = ICONS.repeatOne;
+                dom.repeatBtn.title = 'Повтор одного трека';
             } else if (repeatMode === 'all') {
-                dom.repeatBtn.textContent = '🔁';
-                dom.repeatBtn.title = 'Повтор всей очереди (🔁)';
+                dom.repeatBtn.innerHTML = ICONS.repeat;
+                dom.repeatBtn.title = 'Повтор всей очереди';
             } else {
-                dom.repeatBtn.textContent = '🔁';
-                dom.repeatBtn.title = 'Повтор выключен (🔁)';
+                dom.repeatBtn.innerHTML = ICONS.repeat;
+                dom.repeatBtn.title = 'Повтор выключен';
             }
         }
     }
@@ -788,8 +900,12 @@
     }
 
     function renderQueueList() {
+        if (dom.queueCount) {
+            dom.queueCount.textContent = queue.length > 0 ? String(queue.length) : '';
+        }
         if (!dom.queueList) return;
         dom.queueList.textContent = '';
+
         if (!queue || queue.length === 0) {
             const empty = document.createElement('div');
             empty.className = 'bbp-queue-empty';
@@ -806,7 +922,15 @@
 
             const num = document.createElement('span');
             num.className = 'bbp-queue-num';
-            num.textContent = active && isPlayingState ? '▶' : String(idx + 1);
+            if (active && isPlayingState) {
+                num.innerHTML = '<span class="amethyst-eq"><span></span><span></span><span></span></span>';
+            } else {
+                num.textContent = String(idx + 1);
+            }
+
+            const thumb = document.createElement('div');
+            thumb.className = 'bbp-queue-thumb';
+            renderCover(thumb, item.cover);
 
             const meta = document.createElement('div');
             meta.className = 'bbp-queue-meta';
@@ -822,6 +946,7 @@
             meta.appendChild(title);
             meta.appendChild(artist);
             row.appendChild(num);
+            row.appendChild(thumb);
             row.appendChild(meta);
             dom.queueList.appendChild(row);
         });
@@ -837,7 +962,7 @@
                 dom.sourceBadge.classList.remove('show');
             }
             renderCover(dom.coverEl, '');
-            if (dom.playBtn) dom.playBtn.textContent = '▶';
+            updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
             updateProgressUI();
             renderQueueList();
@@ -858,6 +983,7 @@
             }
         }
         renderCover(dom.coverEl, track.cover);
+        updatePlayButtonIcon();
         updateProgressUI();
         updateMediaSession(track);
         renderQueueList();
@@ -918,19 +1044,13 @@
         }
     }
 
-    // ==================== Внедрение DOM мини-плеера и очереди ====================
+    // ==================== DOM парящего мини-плеера и очереди ====================
 
     const playerHtml = `
         <div id="amethystBottomPlayer" class="amethyst-bottom-player">
-            <div class="bbp-progress-wrap" id="bbpProgressWrap" title="Перемотка">
-                <div class="bbp-progress-fill" id="bbpProgressFill">
-                    <div class="bbp-progress-handle"></div>
-                </div>
-            </div>
-
             <div class="bbp-container">
                 <div class="bbp-track-box">
-                    <div class="bbp-cover" id="bbpCover">♪</div>
+                    <div class="bbp-cover" id="bbpCover">${ICONS.note}</div>
                     <div class="bbp-meta">
                         <div class="bbp-title" id="bbpTitle">Выберите трек</div>
                         <div class="bbp-artist-row">
@@ -942,29 +1062,35 @@
 
                 <div class="bbp-center-box">
                     <div class="bbp-controls">
-                        <button type="button" class="bbp-btn bbp-btn-extra" id="bbpShuffle" title="Случайный порядок">🔀</button>
-                        <button type="button" class="bbp-btn" id="bbpPrev" title="Предыдущий (Shift+←)">⏮</button>
-                        <button type="button" class="bbp-btn bbp-btn-play" id="bbpPlay" title="Воспроизведение (Space)">▶</button>
-                        <button type="button" class="bbp-btn" id="bbpNext" title="Следующий (Shift+→)">⏭</button>
-                        <button type="button" class="bbp-btn bbp-btn-extra" id="bbpRepeat" title="Повтор выключен">🔁</button>
+                        <button type="button" class="bbp-btn bbp-btn-extra" id="bbpShuffle" title="Случайный порядок" aria-label="Перемешивание">${ICONS.shuffle}</button>
+                        <button type="button" class="bbp-btn" id="bbpPrev" title="Предыдущий (Shift+←)" aria-label="Предыдущий трек">${ICONS.prev}</button>
+                        <button type="button" class="bbp-btn bbp-btn-play" id="bbpPlay" title="Воспроизведение (Space)" aria-label="Воспроизведение">${ICONS.play}</button>
+                        <button type="button" class="bbp-btn" id="bbpNext" title="Следующий (Shift+→)" aria-label="Следующий трек">${ICONS.next}</button>
+                        <button type="button" class="bbp-btn bbp-btn-extra" id="bbpRepeat" title="Повтор выключен" aria-label="Повтор">${ICONS.repeat}</button>
                     </div>
-                    <div class="bbp-time-row">
-                        <span id="bbpCurrentTime">0:00</span>
-                        <span>/</span>
-                        <span id="bbpTotalTime">0:00</span>
+                    <div class="bbp-progress-row">
+                        <span class="bbp-time" id="bbpCurrentTime">0:00</span>
+                        <div class="bbp-progress-wrap" id="bbpProgressWrap" title="Перемотка">
+                            <div class="bbp-progress-track">
+                                <div class="bbp-progress-fill" id="bbpProgressFill">
+                                    <div class="bbp-progress-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <span class="bbp-time bbp-time-right" id="bbpTotalTime">0:00</span>
                     </div>
                 </div>
 
                 <div class="bbp-right-box">
                     <div class="bbp-volume-wrap">
-                        <button type="button" class="bbp-btn" id="bbpVolIcon" title="Звук (M)">🔊</button>
+                        <button type="button" class="bbp-btn" id="bbpVolIcon" title="Звук (M)" aria-label="Громкость">${ICONS.volumeHigh}</button>
                         <input type="range" class="bbp-vol-slider" id="bbpVolSlider" min="0" max="1" step="0.01" value="0.7" title="Громкость" aria-label="Громкость">
                     </div>
                     <button type="button" class="bbp-queue-toggle" id="bbpQueueBtn" title="Очередь воспроизведения">
-                        ☰ Очередь
+                        ${ICONS.queue} <span>Очередь</span> <span class="bbp-queue-count" id="bbpQueueCount"></span>
                     </button>
                     <a href="music.html" class="bbp-link-btn" title="Перейти в библиотеку">
-                        📚 Библиотека
+                        ${ICONS.library} <span>Медиатека</span>
                     </a>
                 </div>
             </div>
@@ -1002,6 +1128,7 @@
             volSlider: document.getElementById('bbpVolSlider'),
             volIcon: document.getElementById('bbpVolIcon'),
             queueBtn: document.getElementById('bbpQueueBtn'),
+            queueCount: document.getElementById('bbpQueueCount'),
             queuePopover: document.getElementById('bbpQueuePopover'),
             queueClose: document.getElementById('bbpQueueClose'),
             queueList: document.getElementById('bbpQueueList')
@@ -1035,7 +1162,7 @@
 
         audio.addEventListener('play', () => {
             isPlayingState = true;
-            if (dom.playBtn) dom.playBtn.textContent = '❚❚';
+            updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.add('playing');
             if ('mediaSession' in navigator) {
                 try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
@@ -1048,7 +1175,7 @@
 
         audio.addEventListener('pause', () => {
             isPlayingState = false;
-            if (dom.playBtn) dom.playBtn.textContent = '▶';
+            updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
             if ('mediaSession' in navigator) {
                 try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
@@ -1063,14 +1190,13 @@
         audio.addEventListener('error', () => {
             isPlayingState = false;
             isLoadingPreview = false;
-            if (dom.playBtn) dom.playBtn.textContent = '▶';
+            updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
             showToast('Не удалось воспроизвести аудиофайл', 'error');
             emit('amethyst:error');
             emit('amethyst:statechange');
         });
 
-        // Плавная перемотка перетаскиванием (Pointer Events)
         function calcRatioFromEvent(e) {
             const rect = dom.progressWrap.getBoundingClientRect();
             if (!rect.width) return 0;
@@ -1113,7 +1239,6 @@
         dom.progressWrap.addEventListener('pointerup', (e) => finishSeek(e, true));
         dom.progressWrap.addEventListener('pointercancel', (e) => finishSeek(e, false));
 
-        // Кнопки управления плеером
         dom.playBtn.addEventListener('click', () => { dom.playBtn.blur(); playerAPI.togglePlay(); });
         dom.prevBtn.addEventListener('click', () => { dom.prevBtn.blur(); playerAPI.prev(); });
         dom.nextBtn.addEventListener('click', () => { dom.nextBtn.blur(); playerAPI.next(); });
@@ -1122,7 +1247,6 @@
         dom.volSlider.addEventListener('input', (e) => playerAPI.setVolume(parseFloat(e.target.value)));
         dom.volIcon.addEventListener('click', () => { dom.volIcon.blur(); playerAPI.toggleMute(); });
 
-        // Поповер очереди
         function setQueueOpen(open) {
             dom.queuePopover.classList.toggle('open', open);
             dom.queueBtn.classList.toggle('active', open);
@@ -1154,7 +1278,6 @@
             }
         });
 
-        // Глобальные горячие клавиши
         window.addEventListener('keydown', (e) => {
             const target = e.target;
             const tag = (target && target.tagName ? target.tagName : '').toLowerCase();
@@ -1204,7 +1327,6 @@
         window.addEventListener('pagehide', saveState);
         window.addEventListener('beforeunload', saveState);
 
-        // Восстановление состояния
         const saved = restoreState();
         if (saved) {
             if (typeof saved.volume === 'number' && Number.isFinite(saved.volume)) {
@@ -1276,8 +1398,6 @@
         return nextIdx;
     }
 
-    // ==================== Публичный API ====================
-
     const playerAPI = {
         playTrack: async function (track, trackList = null, _internal = {}) {
             if (!audio || !track) return;
@@ -1305,7 +1425,6 @@
                 shufflePlayedIds.add(getTrackKey(currentTrack, currentIndex));
             }
 
-            // Ленивая загрузка превью каталога (или файла из библиотеки)
             if (!currentTrack.url && !currentTrack.filename && currentTrack.previewEndpoint) {
                 audio.pause();
                 isPlayingState = false;
@@ -1394,9 +1513,7 @@
         },
 
         pause: function () {
-            if (audio && !audio.paused) {
-                audio.pause();
-            }
+            if (audio && !audio.paused) audio.pause();
         },
 
         stop: function () {
@@ -1421,11 +1538,8 @@
         next: function () {
             if (!queue || queue.length === 0) return;
             let nextIdx;
-            if (isShuffle) {
-                nextIdx = pickShuffleIndex(true);
-            } else {
-                nextIdx = (currentIndex + 1) % queue.length;
-            }
+            if (isShuffle) nextIdx = pickShuffleIndex(true);
+            else nextIdx = (currentIndex + 1) % queue.length;
             if (nextIdx >= 0 && queue[nextIdx]) {
                 this.playTrack(queue[nextIdx], null, { isAutoAdvance: true, skipCount: 0 });
             }
@@ -1434,7 +1548,7 @@
         _advanceOnEnd: function (skipCount = 0) {
             if (!queue || queue.length === 0) {
                 isPlayingState = false;
-                if (dom.playBtn) dom.playBtn.textContent = '▶';
+                updatePlayButtonIcon();
                 if (dom.coverEl) dom.coverEl.classList.remove('playing');
                 emit('amethyst:statechange');
                 return;
@@ -1461,7 +1575,7 @@
             isPlayingState = false;
             if (audio) audio.currentTime = 0;
             pendingSeekTime = 0;
-            if (dom.playBtn) dom.playBtn.textContent = '▶';
+            updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
             updateProgressUI();
             saveState();
@@ -1485,9 +1599,7 @@
         seek: function (ratio) {
             const clamped = Math.max(0, Math.min(1, Number(ratio) || 0));
             const dur = getDurationSeconds();
-            if (dur > 0) {
-                this.seekToTime(clamped * dur);
-            }
+            if (dur > 0) this.seekToTime(clamped * dur);
         },
 
         seekToTime: function (sec) {
@@ -1539,9 +1651,7 @@
         setShuffle: function (enabled) {
             isShuffle = Boolean(enabled);
             shufflePlayedIds.clear();
-            if (currentTrack) {
-                shufflePlayedIds.add(getTrackKey(currentTrack, currentIndex));
-            }
+            if (currentTrack) shufflePlayedIds.add(getTrackKey(currentTrack, currentIndex));
             updateModeButtonsUI();
             saveState();
             emit('amethyst:statechange');
@@ -1553,9 +1663,7 @@
         },
 
         setRepeat: function (mode) {
-            if (mode === 'none' || mode === 'all' || mode === 'one') {
-                repeatMode = mode;
-            }
+            if (mode === 'none' || mode === 'all' || mode === 'one') repeatMode = mode;
             updateModeButtonsUI();
             saveState();
             emit('amethyst:statechange');
@@ -1569,11 +1677,8 @@
 
         setQueue: function (tracks) {
             queue = Array.isArray(tracks) ? tracks.slice() : [];
-            if (currentTrack) {
-                currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
-            } else {
-                currentIndex = -1;
-            }
+            if (currentTrack) currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
+            else currentIndex = -1;
             renderQueueList();
             emit('amethyst:statechange');
         },
@@ -1581,7 +1686,6 @@
         syncTracks: function (tracks) {
             const list = Array.isArray(tracks) ? tracks.slice() : [];
 
-            // Не сбрасываем активную каталожную очередь при фоновом обновлении /api/user-tracks
             if (isCatalogLikeTrack(currentTrack)) {
                 if (!queue.length) queue = list;
                 renderQueueList();
@@ -1615,19 +1719,13 @@
         },
 
         getState: getPublicState,
-
-        getCurrentTrack: function () {
-            return currentTrack;
-        },
-
-        isPlaying: function () {
-            return isPlayingState;
-        },
-
+        getCurrentTrack: () => currentTrack,
+        isPlaying: () => isPlayingState,
         getCoverUrl,
         formatTime,
         showToast,
-        initNavbar
+        initNavbar,
+        icons: ICONS
     };
 
     window.AmethystPlayer = playerAPI;
