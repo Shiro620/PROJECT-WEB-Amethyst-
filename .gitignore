@@ -4,6 +4,8 @@ node_modules/
 # База данных SQLite
 *.db
 *.db-journal
+*.db-wal
+*.db-shm
 amethyst.db
 burmalda.db
 

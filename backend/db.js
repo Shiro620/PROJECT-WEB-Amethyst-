@@ -4,11 +4,18 @@ const path = require('path');
 const dbPath = path.join(__dirname, '..', 'amethyst.db');
 const db = new sqlite3.Database(dbPath);
 
-// Промисифицированные обертки для SQLite
+// Промисифицированные обёртки для SQLite
 db.runAsync = (sql, params = []) => new Promise((resolve, reject) => {
     db.run(sql, params, function (err) {
         if (err) reject(err);
         else resolve(this);
+    });
+});
+
+db.getAsync = (sql, params = []) => new Promise((resolve, reject) => {
+    db.get(sql, params, (err, row) => {
+        if (err) reject(err);
+        else resolve(row);
     });
 });
 
@@ -19,8 +26,18 @@ db.allAsync = (sql, params = []) => new Promise((resolve, reject) => {
     });
 });
 
-// Инициализация структуры базы данных
+db.closeAsync = () => new Promise((resolve, reject) => {
+    db.close((err) => {
+        if (err) reject(err);
+        else resolve();
+    });
+});
+
+// Инициализация структуры базы данных и автомиграций
 db.init = async () => {
+    await db.runAsync('PRAGMA foreign_keys = ON');
+    await db.runAsync('PRAGMA busy_timeout = 5000');
+
     await db.runAsync(`
         CREATE TABLE IF NOT EXISTS artists (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -43,7 +60,7 @@ db.init = async () => {
             cover TEXT,
             rating TEXT,
             story TEXT,
-            FOREIGN KEY(artist_id) REFERENCES artists(id)
+            FOREIGN KEY(artist_id) REFERENCES artists(id) ON DELETE CASCADE
         )
     `);
 
@@ -54,7 +71,7 @@ db.init = async () => {
             number INTEGER,
             title TEXT NOT NULL,
             duration TEXT,
-            FOREIGN KEY(album_id) REFERENCES albums(id)
+            FOREIGN KEY(album_id) REFERENCES albums(id) ON DELETE CASCADE
         )
     `);
 
@@ -66,18 +83,53 @@ db.init = async () => {
             album TEXT DEFAULT 'Локальный файл',
             filename TEXT,
             filepath TEXT,
+            original_name TEXT,
             size INTEGER,
             type TEXT,
             duration REAL,
             cover TEXT,
+            is_favorite INTEGER DEFAULT 0,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     `);
 
-    // Проверка колонки cover для существующих БД
-    const cols = await db.allAsync(`PRAGMA table_info(user_tracks)`);
+    await db.runAsync(`
+        CREATE TABLE IF NOT EXISTS playlists (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            description TEXT DEFAULT '',
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
+    await db.runAsync(`
+        CREATE TABLE IF NOT EXISTS playlist_tracks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            playlist_id INTEGER NOT NULL,
+            track_id INTEGER NOT NULL,
+            position INTEGER DEFAULT 0,
+            added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(playlist_id, track_id),
+            FOREIGN KEY(playlist_id) REFERENCES playlists(id) ON DELETE CASCADE,
+            FOREIGN KEY(track_id) REFERENCES user_tracks(id) ON DELETE CASCADE
+        )
+    `);
+
+    await db.runAsync('CREATE INDEX IF NOT EXISTS idx_albums_artist_id ON albums(artist_id)');
+    await db.runAsync('CREATE INDEX IF NOT EXISTS idx_tracks_album_id ON tracks(album_id)');
+    await db.runAsync('CREATE INDEX IF NOT EXISTS idx_user_tracks_created_at ON user_tracks(created_at DESC)');
+    await db.runAsync('CREATE INDEX IF NOT EXISTS idx_playlist_tracks_playlist_id ON playlist_tracks(playlist_id)');
+
+    // Автомиграции недостающих колонок для существующих БД
+    const cols = await db.allAsync('PRAGMA table_info(user_tracks)');
     if (!cols.some(c => c.name === 'cover')) {
-        await db.runAsync(`ALTER TABLE user_tracks ADD COLUMN cover TEXT`);
+        await db.runAsync('ALTER TABLE user_tracks ADD COLUMN cover TEXT');
+    }
+    if (!cols.some(c => c.name === 'original_name')) {
+        await db.runAsync('ALTER TABLE user_tracks ADD COLUMN original_name TEXT');
+    }
+    if (!cols.some(c => c.name === 'is_favorite')) {
+        await db.runAsync('ALTER TABLE user_tracks ADD COLUMN is_favorite INTEGER DEFAULT 0');
     }
 };
 
