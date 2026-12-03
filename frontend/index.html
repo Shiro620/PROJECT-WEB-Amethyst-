@@ -1,833 +1,1265 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Amethyst Music — Музыкальный портал</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
     <style>
-        /* Hero */
+      /* Hero */
+      .hero {
+        position: relative;
+        max-width: 920px;
+        margin: 0 auto;
+        text-align: center;
+        padding: 84px 24px 36px;
+      }
+
+      .hero-pill {
+        animation: fadeIn 0.75s var(--ease-silk) 0.04s both;
+      }
+
+      .hero h1 {
+        animation: fadeIn 0.85s var(--ease-silk) 0.12s both;
+      }
+
+      .hero-lead {
+        animation: fadeIn 0.85s var(--ease-silk) 0.2s both;
+      }
+
+      .hero-cta {
+        animation: fadeIn 0.85s var(--ease-silk) 0.28s both;
+      }
+
+      .hero-wave-wrap {
+        animation: fadeIn 1s var(--ease-silk) 0.34s both;
+      }
+
+      .hero-halo {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(640px, 92vw);
+        height: 260px;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(139, 92, 246, 0.22) 0%,
+          rgba(192, 132, 252, 0.08) 42%,
+          transparent 72%
+        );
+        filter: blur(28px);
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 15px;
+        border-radius: 999px;
+        background: rgba(157, 92, 255, 0.1);
+        border: 1px solid rgba(216, 180, 254, 0.26);
+        color: var(--text-soft);
+        font-size: 0.8em;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        margin-bottom: 24px;
+        box-shadow:
+          0 4px 20px rgba(124, 58, 237, 0.14),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+
+      .hero-pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent-bright);
+        box-shadow: 0 0 10px var(--accent-bright);
+      }
+
+      .hero h1 {
+        font-size: clamp(2.4rem, 5.2vw, 3.9rem);
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+        color: #ffffff;
+        margin-bottom: 18px;
+      }
+
+      .hero-title-accent {
+        display: block;
+        background: linear-gradient(
+          130deg,
+          #ffffff 8%,
+          #e9d5ff 48%,
+          #c084fc 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero-lead {
+        font-size: 1.06em;
+        color: var(--text-secondary);
+        max-width: 480px;
+        margin: 0 auto 30px;
+        line-height: 1.6;
+      }
+
+      .hero-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .hero-cta .btn {
+        padding: 13px 28px;
+        font-size: 0.94em;
+      }
+
+      .hero-wave-wrap {
+        position: relative;
+        max-width: 780px;
+        height: 94px;
+        margin: 38px auto 0;
+        -webkit-mask-image: linear-gradient(
+          90deg,
+          transparent 0%,
+          #000 16%,
+          #000 84%,
+          transparent 100%
+        );
+        mask-image: linear-gradient(
+          90deg,
+          transparent 0%,
+          #000 16%,
+          #000 84%,
+          transparent 100%
+        );
+        pointer-events: none;
+      }
+
+      .hero-wave-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Sections */
+      .section {
+        padding: 36px 32px;
+        max-width: 1220px;
+        margin: 0 auto;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+
+      .section-title {
+        font-size: 1.55em;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.025em;
+      }
+
+      .section-link {
+        color: var(--text-soft);
+        text-decoration: none;
+        font-size: 0.88em;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 15px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid var(--border);
+        transition: all 0.22s var(--ease-out);
+      }
+
+      .section-link:hover {
+        background: rgba(157, 92, 255, 0.16);
+        border-color: var(--border-strong);
+        color: #fff;
+        transform: translateX(2px);
+      }
+
+      /* Unified Bento Stats Dock */
+      .stats-dock {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--surface);
+        backdrop-filter: blur(24px) saturate(1.3);
+        -webkit-backdrop-filter: blur(24px) saturate(1.3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-glass);
+        overflow: hidden;
+      }
+
+      .stat-cell {
+        position: relative;
+        padding: 24px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition: background 0.25s ease;
+      }
+
+      .stat-cell:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 18%;
+        bottom: 18%;
+        right: 0;
+        width: 1px;
+        background: linear-gradient(
+          180deg,
+          transparent,
+          rgba(255, 255, 255, 0.09),
+          transparent
+        );
+      }
+
+      .stat-cell:hover {
+        background: rgba(157, 92, 255, 0.07);
+      }
+
+      .stat-icon-box {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: linear-gradient(
+          145deg,
+          rgba(124, 58, 237, 0.28),
+          rgba(192, 132, 252, 0.08)
+        );
+        border: 1px solid rgba(216, 180, 254, 0.22);
+        color: var(--accent-bright);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
+      }
+
+      .stat-cell:hover .stat-icon-box {
+        transform: scale(1.06);
+        border-color: var(--border-strong);
+      }
+
+      .stat-number {
+        font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+        font-size: 1.9em;
+        font-weight: 700;
+        line-height: 1.05;
+        color: #fff;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.84em;
+        margin-top: 4px;
+      }
+
+      /* Editorial 4-Column Artist Gallery */
+      .home-artists-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+      }
+
+      .home-artist-card {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        text-decoration: none;
+        color: inherit;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: #eceef2;
+        box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55);
+        transition:
+          transform 0.52s var(--ease-silk),
+          border-color 0.38s ease,
+          box-shadow 0.52s var(--ease-silk),
+          opacity 0.78s var(--ease-silk);
+      }
+
+      .home-artist-card:hover {
+        transform: translateY(-7px);
+        border-color: rgba(216, 180, 254, 0.52);
+        box-shadow:
+          0 28px 60px rgba(124, 58, 237, 0.28),
+          0 10px 26px rgba(0, 0, 0, 0.55);
+      }
+
+      .home-artist-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 15%;
+        display: block;
+        transition: transform 0.75s var(--ease-silk);
+      }
+
+      .home-artist-card:hover img {
+        transform: scale(1.055);
+      }
+
+      .home-artist-arrow {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 2;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(12, 9, 20, 0.58);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: translate(-4px, 4px);
+        transition: opacity 0.26s ease, transform 0.3s var(--ease-out);
+      }
+
+      .home-artist-card:hover .home-artist-arrow {
+        opacity: 1;
+        transform: translate(0, 0);
+      }
+
+      .home-artist-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(8, 6, 15, 0) 46%,
+          rgba(8, 6, 15, 0.56) 72%,
+          rgba(8, 6, 15, 0.94) 100%
+        );
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 20px;
+      }
+
+      .home-artist-badge {
+        align-self: flex-start;
+        font-size: 0.7em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(18, 13, 30, 0.68);
+        border: 1px solid rgba(216, 180, 254, 0.36);
+        color: var(--text-soft);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        margin-bottom: 9px;
+      }
+
+      .home-artist-overlay h3 {
+        font-size: 1.24em;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 3px;
+        line-height: 1.2;
+      }
+
+      .home-artist-meta {
+        font-size: 0.82em;
+        color: rgba(226, 218, 252, 0.78);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Recent Tracks */
+      .recent-tracks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+        gap: 14px;
+      }
+
+      .recent-track-card {
+        background: var(--surface);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        transition: all 0.25s var(--ease-out);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+
+      .recent-track-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-strong);
+        background: var(--surface-hover);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+      }
+
+      .recent-track-card.active {
+        border-color: var(--accent-bright);
+        background: rgba(124, 58, 237, 0.18);
+        box-shadow: 0 12px 30px rgba(124, 58, 237, 0.22);
+      }
+
+      .recent-track-cover {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        border-radius: 11px;
+        background: var(--surface-alt);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent-bright);
+        flex-shrink: 0;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .recent-track-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .recent-track-play-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(6, 5, 11, 0.56);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .recent-track-card:hover .recent-track-play-overlay,
+      .recent-track-card.active .recent-track-play-overlay {
+        opacity: 1;
+      }
+
+      .recent-track-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .recent-track-title {
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.94em;
+      }
+
+      .recent-track-artist {
+        font-size: 0.82em;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 2px;
+      }
+
+      /* Features Bento */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+
+      .feature-card {
+        position: relative;
+        overflow: hidden;
+        background: var(--surface);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 26px 24px;
+        transition:
+          transform 0.3s var(--ease-out),
+          border-color 0.3s ease,
+          box-shadow 0.3s ease;
+        box-shadow: var(--shadow-glass);
+      }
+
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 20%;
+        right: 20%;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(216, 180, 254, 0.7),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--border-strong);
+        box-shadow: 0 22px 46px rgba(124, 58, 237, 0.18);
+      }
+
+      .feature-card:hover::before {
+        opacity: 1;
+      }
+
+      .feature-icon-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: linear-gradient(
+          145deg,
+          rgba(124, 58, 237, 0.28),
+          rgba(192, 132, 252, 0.09)
+        );
+        border: 1px solid rgba(216, 180, 254, 0.24);
+        color: var(--accent-bright);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+
+      .feature-card h3 {
+        font-size: 1.06em;
+        color: #fff;
+        margin-bottom: 7px;
+      }
+
+      .feature-card p {
+        color: var(--text-secondary);
+        line-height: 1.55;
+        font-size: 0.89em;
+      }
+
+      @media (max-width: 1024px) {
+        .stats-dock,
+        .home-artists-grid,
+        .features-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .stat-cell:nth-child(2)::after {
+          display: none;
+        }
+
+        .stat-cell:nth-child(1),
+        .stat-cell:nth-child(2) {
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+      }
+
+      @media (max-width: 768px) {
         .hero {
-            max-width: 820px;
-            margin: 0 auto;
-            text-align: center;
-            padding: 72px 24px 40px;
-            animation: fadeIn 0.65s var(--ease-out);
-        }
-
-        .hero-content {
-            text-align: center;
-        }
-
-        .hero-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: rgba(157, 92, 255, 0.12);
-            border: 1px solid rgba(192, 132, 252, 0.28);
-            color: var(--text-soft);
-            font-size: 0.8em;
-            font-weight: 500;
-            margin-bottom: 22px;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        }
-
-        .hero-pill-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--accent-bright);
-            box-shadow: 0 0 10px var(--accent-bright);
-        }
-
-        .hero h1 {
-            font-size: clamp(2.25rem, 4.8vw, 3.6rem);
-            font-weight: 800;
-            line-height: 1.08;
-            background: linear-gradient(135deg, #ffffff 15%, #e9d5ff 55%, #c084fc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 16px;
-        }
-
-        .hero-lead {
-            font-size: 1.06em;
-            color: var(--text-secondary);
-            max-width: 500px;
-            margin: 0 auto 28px;
-            line-height: 1.55;
-        }
-
-        .hero-cta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .hero-cta .btn {
-            padding: 13px 26px;
-            font-size: 0.95em;
+          padding: 52px 18px 28px;
         }
 
         .hero-wave-wrap {
-            position: relative;
-            max-width: 720px;
-            height: 88px;
-            margin: 34px auto 0;
-            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-            mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-            pointer-events: none;
+          height: 68px;
+          margin-top: 26px;
         }
 
-        .hero-wave-canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        /* Sections */
         .section {
-            padding: 44px 32px;
-            max-width: 1220px;
-            margin: 0 auto;
+          padding: 28px 18px;
         }
 
-        .section-head {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 26px;
-            flex-wrap: wrap;
+        .stats-dock,
+        .features-grid,
+        .recent-tracks-grid {
+          grid-template-columns: 1fr;
         }
 
-        .section-title {
-            font-size: 1.65em;
-            font-weight: 700;
-            color: var(--text);
+        .stat-cell::after {
+          display: none;
         }
 
-        .section-subtitle {
-            color: var(--text-secondary);
-            font-size: 0.96em;
-            margin-top: 4px;
+        .stat-cell:not(:last-child) {
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
-        .section-link {
-            color: var(--accent-bright);
-            text-decoration: none;
-            font-size: 0.9em;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 7px 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--border);
-            transition: all 0.2s ease;
-        }
-
-        .section-link:hover {
-            background: rgba(157, 92, 255, 0.16);
-            border-color: var(--border-strong);
-            color: #fff;
-        }
-
-        /* Bento Stats */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-        }
-
-        .stat-card {
-            background: var(--surface);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 24px 22px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            transition: all 0.3s var(--ease-out);
-            box-shadow: var(--shadow-glass);
-        }
-
-        .stat-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--border-strong);
-        }
-
-        .stat-icon-box {
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(192, 132, 252, 0.12));
-            border: 1px solid rgba(192, 132, 252, 0.28);
-            color: var(--accent-bright);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .stat-number {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-            font-size: 2em;
-            font-weight: 700;
-            line-height: 1.05;
-            color: var(--text);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .stat-label {
-            color: var(--text-secondary);
-            font-size: 0.86em;
-            margin-top: 4px;
-        }
-
-        /* Editorial Artists */
         .home-artists-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 22px;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 14px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .home-artists-grid {
+          grid-template-columns: 1fr;
         }
 
         .home-artist-card {
-            position: relative;
-            aspect-ratio: 4 / 5;
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            text-decoration: none;
-            color: inherit;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            box-shadow: var(--shadow-glass);
-            transition: transform 0.35s var(--ease-out), border-color 0.35s ease, box-shadow 0.35s ease;
+          aspect-ratio: 1 / 1;
         }
-
-        .home-artist-card:hover {
-            transform: translateY(-6px);
-            border-color: var(--border-strong);
-            box-shadow: 0 24px 55px rgba(124, 58, 237, 0.28);
-        }
-
-        .home-artist-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.55s var(--ease-out);
-        }
-
-        .home-artist-card:hover img {
-            transform: scale(1.06);
-        }
-
-        .home-artist-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(7, 6, 11, 0) 35%, rgba(7, 6, 11, 0.92) 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            padding: 22px;
-        }
-
-        .home-artist-badge {
-            align-self: flex-start;
-            font-size: 0.74em;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(157, 92, 255, 0.26);
-            border: 1px solid rgba(192, 132, 252, 0.35);
-            color: var(--text-soft);
-            backdrop-filter: blur(8px);
-            margin-bottom: 10px;
-        }
-
-        .home-artist-overlay h3 {
-            font-size: 1.35em;
-            color: #fff;
-            margin-bottom: 4px;
-        }
-
-        .home-artist-meta {
-            font-size: 0.86em;
-            color: var(--text-secondary);
-        }
-
-        /* Recent Tracks */
-        .recent-tracks-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-            gap: 16px;
-        }
-
-        .recent-track-card {
-            background: var(--surface);
-            backdrop-filter: blur(18px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            cursor: pointer;
-            transition: all 0.25s var(--ease-out);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-        }
-
-        .recent-track-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--border-strong);
-            background: var(--surface-hover);
-        }
-
-        .recent-track-card.active {
-            border-color: var(--accent-bright);
-            background: rgba(124, 58, 237, 0.2);
-        }
-
-        .recent-track-cover {
-            position: relative;
-            width: 56px;
-            height: 56px;
-            border-radius: 11px;
-            background: var(--surface-alt);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent-bright);
-            flex-shrink: 0;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .recent-track-cover img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .recent-track-play-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(7, 6, 11, 0.58);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-        }
-
-        .recent-track-card:hover .recent-track-play-overlay,
-        .recent-track-card.active .recent-track-play-overlay {
-            opacity: 1;
-        }
-
-        .recent-track-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .recent-track-title {
-            font-weight: 600;
-            color: var(--text);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            font-size: 0.94em;
-        }
-
-        .recent-track-artist {
-            font-size: 0.82em;
-            color: var(--text-secondary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-top: 2px;
-        }
-
-        /* Features Bento */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-        }
-
-        .feature-card {
-            background: var(--surface);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 28px 24px;
-            transition: all 0.3s var(--ease-out);
-            box-shadow: var(--shadow-glass);
-        }
-
-        .feature-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--border-strong);
-        }
-
-        .feature-icon-badge {
-            width: 46px;
-            height: 46px;
-            border-radius: 13px;
-            background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(192, 132, 252, 0.14));
-            border: 1px solid rgba(192, 132, 252, 0.28);
-            color: var(--accent-bright);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 18px;
-        }
-
-        .feature-card h3 {
-            font-size: 1.1em;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .feature-card p {
-            color: var(--text-secondary);
-            line-height: 1.6;
-            font-size: 0.9em;
-        }
-
-        @media (max-width: 1024px) {
-            .stats-grid,
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .hero {
-                padding: 48px 18px 30px;
-            }
-
-            .hero-wave-wrap {
-                height: 64px;
-                margin-top: 24px;
-            }
-
-            .section {
-                padding: 30px 18px;
-            }
-
-            .stats-grid,
-            .features-grid,
-            .home-artists-grid,
-            .recent-tracks-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .home-artist-card {
-                aspect-ratio: 1 / 1;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <!-- Navigation -->
     <nav class="navbar">
-        <a href="index.html" class="navbar-brand">
-            <span class="brand-gem" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <defs>
-                        <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#e9d5ff"/>
-                            <stop offset="100%" stop-color="#9d5cff"/>
-                        </linearGradient>
-                    </defs>
-                    <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)"/>
-                </svg>
-            </span>
-            <span class="brand-text">Amethyst Music</span>
-        </a>
-        <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false">
-            <span></span><span></span><span></span>
-        </button>
-        <ul class="nav-links" id="navLinks">
-            <li><a href="index.html" class="active">Главная</a></li>
-            <li><a href="music.html">Моя музыка</a></li>
-            <li><a href="artists.html">Исполнители</a></li>
-        </ul>
+      <a href="index.html" class="navbar-brand">
+        <span class="brand-gem" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient
+                id="gemGrad"
+                x1="0"
+                y1="0"
+                x2="24"
+                y2="24"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stop-color="#f5f3ff" />
+                <stop offset="52%" stop-color="#c084fc" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+            </defs>
+            <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)" />
+            <polygon
+              points="12,2 17,9 12,13 7,9"
+              fill="rgba(255,255,255,0.28)"
+            />
+          </svg>
+        </span>
+        <span class="brand-text">Amethyst Music</span>
+      </a>
+      <button
+        type="button"
+        class="hamburger"
+        aria-label="Меню навигации"
+        aria-expanded="false"
+      >
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active">Главная</a></li>
+        <li><a href="music.html">Моя музыка</a></li>
+        <li><a href="artists.html">Исполнители</a></li>
+      </ul>
     </nav>
 
     <!-- Hero -->
     <section class="hero">
-        <div class="hero-content">
-            <div class="hero-pill">
-                <span class="hero-pill-dot"></span>
-                <span>Amethyst Music</span>
-            </div>
-            <h1>Твоя музыка. Ничего лишнего.</h1>
-            <p class="hero-lead">Личная медиатека, плейлисты и дискографии артистов.</p>
-            <div class="hero-cta">
-                <a href="music.html" class="btn btn-primary">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-                    Открыть мою музыку
-                </a>
-                <a href="artists.html" class="btn btn-secondary">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                    Исполнители
-                </a>
-            </div>
+      <div class="hero-halo" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-pill">
+          <span class="hero-pill-dot"></span>
+          <span>Amethyst Music</span>
         </div>
+        <h1>
+          Твоя музыка.
+          <span class="hero-title-accent">Ничего лишнего.</span>
+        </h1>
+        <p class="hero-lead">
+          Личная медиатека, плейлисты и дискографии артистов.
+        </p>
+        <div class="hero-cta">
+          <a href="music.html" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z" />
+            </svg>
+            Открыть мою музыку
+          </a>
+          <a href="artists.html" class="btn btn-secondary">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+            Исполнители
+          </a>
+        </div>
+      </div>
 
-        <div class="hero-wave-wrap" aria-hidden="true">
-            <canvas class="hero-wave-canvas" id="heroWaveCanvas"></canvas>
-        </div>
+      <div class="hero-wave-wrap" aria-hidden="true">
+        <canvas class="hero-wave-canvas" id="heroWaveCanvas"></canvas>
+      </div>
     </section>
 
-    <!-- Bento Statistics -->
+    <!-- Unified Bento Statistics Dock -->
     <section class="section">
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-                </div>
-                <div>
-                    <div class="stat-number" id="statArtists">—</div>
-                    <div class="stat-label">Исполнителей</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
-                </div>
-                <div>
-                    <div class="stat-number" id="statAlbums">—</div>
-                    <div class="stat-label">Альбомов</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                </div>
-                <div>
-                    <div class="stat-number" id="statTracks">—</div>
-                    <div class="stat-label">Треков в каталоге</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-                </div>
-                <div>
-                    <div class="stat-number" id="statUserTracks">—</div>
-                    <div class="stat-label">В моей библиотеке</div>
-                </div>
-            </div>
+      <div class="stats-dock smooth-reveal" style="--reveal-delay: 80ms">
+        <div class="stat-cell">
+          <div class="stat-icon-box">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            </svg>
+          </div>
+          <div>
+            <div class="stat-number" id="statArtists">—</div>
+            <div class="stat-label">Исполнителей</div>
+          </div>
         </div>
+        <div class="stat-cell">
+          <div class="stat-icon-box">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+          <div>
+            <div class="stat-number" id="statAlbums">—</div>
+            <div class="stat-label">Альбомов</div>
+          </div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-icon-box">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+          </div>
+          <div>
+            <div class="stat-number" id="statTracks">—</div>
+            <div class="stat-label">Треков в каталоге</div>
+          </div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-icon-box">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+              <path
+                d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="stat-number" id="statUserTracks">—</div>
+            <div class="stat-label">В моей библиотеке</div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Featured Artists -->
-    <section class="section" id="featuredArtistsSection" style="display: none;">
-        <div class="section-head">
-            <h2 class="section-title">Исполнители</h2>
-            <a href="artists.html" class="section-link">Все артисты →</a>
-        </div>
-        <div class="home-artists-grid" id="homeArtistsGrid"></div>
+    <section class="section" id="featuredArtistsSection" style="display: none">
+      <div class="section-head">
+        <h2 class="section-title">Исполнители</h2>
+        <a href="artists.html" class="section-link">Все артисты →</a>
+      </div>
+      <div class="home-artists-grid" id="homeArtistsGrid"></div>
     </section>
 
     <!-- Recent User Tracks -->
-    <section class="section" id="recentTracksSection" style="display: none;">
-        <div class="section-head">
-            <h2 class="section-title">Недавние треки</h2>
-            <a href="music.html" class="section-link">Вся медиатека →</a>
-        </div>
-        <div class="recent-tracks-grid" id="recentTracksGrid"></div>
+    <section class="section" id="recentTracksSection" style="display: none">
+      <div class="section-head">
+        <h2 class="section-title">Недавние треки</h2>
+        <a href="music.html" class="section-link">Вся медиатека →</a>
+      </div>
+      <div class="recent-tracks-grid" id="recentTracksGrid"></div>
     </section>
 
     <!-- Features Bento -->
     <section class="section">
-        <div class="section-head">
-            <h2 class="section-title">Возможности</h2>
+      <div class="section-head">
+        <h2 class="section-title">Возможности</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card smooth-reveal" style="--reveal-delay: 0ms">
+          <div class="feature-icon-badge">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <h3>Умная загрузка</h3>
+          <p>Drag &amp; drop треков и авточтение тегов.</p>
         </div>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon-badge">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                </div>
-                <h3>Умная загрузка</h3>
-                <p>Drag &amp; drop треков и авточтение тегов.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon-badge">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                </div>
-                <h3>Живой каталог</h3>
-                <p>Дискографии и мгновенные превью.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon-badge">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                </div>
-                <h3>Плейлисты</h3>
-                <p>Избранное и подборки в пару кликов.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon-badge">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
-                </div>
-                <h3>Сквозной плеер</h3>
-                <p>Непрерывный звук на всех страницах.</p>
-            </div>
+        <div class="feature-card smooth-reveal" style="--reveal-delay: 75ms">
+          <div class="feature-icon-badge">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="10 8 16 12 10 16 10 8" />
+            </svg>
+          </div>
+          <h3>Живой каталог</h3>
+          <p>Дискографии и мгновенные превью.</p>
         </div>
+        <div class="feature-card smooth-reveal" style="--reveal-delay: 150ms">
+          <div class="feature-icon-badge">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+              />
+            </svg>
+          </div>
+          <h3>Плейлисты</h3>
+          <p>Избранное и подборки в пару кликов.</p>
+        </div>
+        <div class="feature-card smooth-reveal" style="--reveal-delay: 225ms">
+          <div class="feature-icon-badge">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="16 3 21 3 21 8" />
+              <line x1="4" y1="20" x2="21" y2="3" />
+              <polyline points="21 16 21 21 16 21" />
+              <line x1="15" y1="15" x2="21" y2="21" />
+            </svg>
+          </div>
+          <h3>Сквозной плеер</h3>
+          <p>Непрерывный звук на всех страницах.</p>
+        </div>
+      </div>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="footer-brand">Amethyst Music</div>
-        <p>© 2024–2026 Amethyst Music. Персональный музыкальный портал.</p>
+      <div class="footer-brand">Amethyst Music</div>
+      <p>© 2026 Amethyst Music. Персональный музыкальный портал.</p>
     </footer>
 
     <script src="player.js"></script>
     <script>
-        let recentTracksList = [];
+      const GENRE_LABELS = {
+        "emo rap": "Эмо-рэп",
+        rap: "Рэп",
+        hiphop: "Хип-хоп",
+        "hip-hop": "Хип-хоп",
+        rock: "Рок",
+        pop: "Поп",
+        electronic: "Электроника",
+      };
 
-        function escapeHtml(text) {
-            if (text === null || text === undefined) return '';
-            return String(text)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+      let recentTracksList = [];
+
+      function escapeHtml(text) {
+        if (text === null || text === undefined) return "";
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function animateNumber(elId, target) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const endVal = Math.max(0, Number(target) || 0);
+        if (endVal === 0) {
+          el.textContent = "0";
+          return;
         }
-
-        function animateNumber(elId, target) {
-            const el = document.getElementById(elId);
-            if (!el) return;
-            const endVal = Math.max(0, Number(target) || 0);
-            if (endVal === 0) {
-                el.textContent = '0';
-                return;
-            }
-            const duration = 650;
-            const start = performance.now();
-            function tick(now) {
-                const progress = Math.min(1, (now - start) / duration);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                el.textContent = String(Math.round(endVal * eased));
-                if (progress < 1) requestAnimationFrame(tick);
-                else el.textContent = String(endVal);
-            }
-            requestAnimationFrame(tick);
+        const duration = 650;
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = String(Math.round(endVal * eased));
+          if (progress < 1) requestAnimationFrame(tick);
+          else el.textContent = String(endVal);
         }
+        requestAnimationFrame(tick);
+      }
 
-        function updateRecentActiveCard() {
-            const player = window.AmethystPlayer;
-            const state = player && player.getState ? player.getState() : null;
-            const cur = state ? state.track : null;
-            const isPlaying = state ? state.isPlaying : false;
-            const curId = cur && (cur.source || 'user') === 'user' ? Number(cur.id) : null;
-            const playSvg = player && player.icons ? player.icons.play : '▶';
+      function updateRecentActiveCard() {
+        const player = window.AmethystPlayer;
+        const state = player && player.getState ? player.getState() : null;
+        const cur = state ? state.track : null;
+        const isPlaying = state ? state.isPlaying : false;
+        const curId =
+          cur && (cur.source || "user") === "user" ? Number(cur.id) : null;
+        const playSvg = player && player.icons ? player.icons.play : "▶";
 
-            document.querySelectorAll('#recentTracksGrid .recent-track-card[data-track-id]').forEach(card => {
-                const isActive = curId !== null && Number(card.getAttribute('data-track-id')) === curId;
-                card.classList.toggle('active', isActive);
-                const overlay = card.querySelector('.recent-track-play-overlay');
-                if (overlay) {
-                    if (isActive && isPlaying) {
-                        overlay.innerHTML = '<span class="amethyst-eq"><span></span><span></span><span></span></span>';
-                    } else {
-                        overlay.innerHTML = playSvg;
-                    }
-                }
-            });
+        document
+          .querySelectorAll(
+            "#recentTracksGrid .recent-track-card[data-track-id]"
+          )
+          .forEach((card) => {
+            const isActive =
+              curId !== null &&
+              Number(card.getAttribute("data-track-id")) === curId;
+            card.classList.toggle("active", isActive);
+            const overlay = card.querySelector(".recent-track-play-overlay");
+            if (overlay) {
+              if (isActive && isPlaying) {
+                overlay.innerHTML =
+                  '<span class="amethyst-eq"><span></span><span></span><span></span></span>';
+              } else {
+                overlay.innerHTML = playSvg;
+              }
+            }
+          });
+      }
+
+      async function loadHomeData() {
+        const player = window.AmethystPlayer;
+        const noteSvg = player && player.icons ? player.icons.note : "♪";
+        const playSvg = player && player.icons ? player.icons.play : "▶";
+        const arrowSvg =
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>';
+
+        try {
+          const [statsRes, artistsRes, tracksRes] = await Promise.all([
+            fetch("/api/stats"),
+            fetch("/api/artists"),
+            fetch("/api/user-tracks"),
+          ]);
+
+          if (statsRes.ok) {
+            const stats = await statsRes.json();
+            animateNumber("statArtists", stats.artists);
+            animateNumber("statAlbums", stats.albums);
+            animateNumber("statTracks", stats.tracks);
+            animateNumber("statUserTracks", stats.userTracks);
+          }
+
+          if (artistsRes.ok) {
+            const artists = await artistsRes.json();
+            if (Array.isArray(artists) && artists.length > 0) {
+              const sec = document.getElementById("featuredArtistsSection");
+              const grid = document.getElementById("homeArtistsGrid");
+              sec.style.display = "block";
+              grid.innerHTML = artists
+                .slice(0, 8)
+                .map((a, idx) => {
+                  const coverUrl = player ? player.getCoverUrl(a.image) : "";
+                  const genreRaw = (a.genre || "").toLowerCase();
+                  const genreText =
+                    GENRE_LABELS[genreRaw] || a.genre || "Артист";
+                  return `
+                    <a class="home-artist-card smooth-reveal" style="--reveal-delay: ${idx * 70}ms" href="artists.html?artist=${Number(a.id)}">
+                      ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(a.name)}" loading="lazy">` : ""}
+                      <span class="home-artist-arrow" aria-hidden="true">${arrowSvg}</span>
+                      <div class="home-artist-overlay">
+                        <span class="home-artist-badge">${escapeHtml(genreText)}</span>
+                        <h3>${escapeHtml(a.name)}</h3>
+                        <div class="home-artist-meta">
+                          ${Number(a.albumCount) || 0} альб. · ${Number(a.trackCount) || 0} треков
+                        </div>
+                      </div>
+                    </a>
+                  `;
+                })
+                .join("");
+              if (player && player.observeReveals) player.observeReveals(sec);
+            }
+          }
+
+          if (tracksRes.ok) {
+            const userTracks = await tracksRes.json();
+            if (Array.isArray(userTracks) && userTracks.length > 0) {
+              recentTracksList = userTracks.slice(0, 4);
+              const sec = document.getElementById("recentTracksSection");
+              const grid = document.getElementById("recentTracksGrid");
+              sec.style.display = "block";
+              grid.innerHTML = recentTracksList
+                .map((t, idx) => {
+                  const coverUrl = player ? player.getCoverUrl(t.cover) : "";
+                  return `
+                    <div class="recent-track-card smooth-reveal" style="--reveal-delay: ${idx * 65}ms" data-track-id="${Number(t.id)}" tabindex="0" role="button">
+                      <div class="recent-track-cover">
+                        ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="Обложка" onerror="this.remove()">` : noteSvg}
+                        <span class="recent-track-play-overlay">${playSvg}</span>
+                      </div>
+                      <div class="recent-track-info">
+                        <div class="recent-track-title">${escapeHtml(t.title || t.filename)}</div>
+                        <div class="recent-track-artist">${escapeHtml(t.artist || "Неизвестный исполнитель")}</div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("");
+              updateRecentActiveCard();
+              if (player && player.observeReveals) player.observeReveals(sec);
+            }
+          }
+        } catch (err) {
+          console.error("Ошибка загрузки главной страницы:", err);
         }
+      }
 
-        async function loadHomeData() {
-            const player = window.AmethystPlayer;
-            const noteSvg = player && player.icons ? player.icons.note : '♪';
-            const playSvg = player && player.icons ? player.icons.play : '▶';
-
-            try {
-                const [statsRes, artistsRes, tracksRes] = await Promise.all([
-                    fetch('/api/stats'),
-                    fetch('/api/artists'),
-                    fetch('/api/user-tracks')
-                ]);
-
-                if (statsRes.ok) {
-                    const stats = await statsRes.json();
-                    animateNumber('statArtists', stats.artists);
-                    animateNumber('statAlbums', stats.albums);
-                    animateNumber('statTracks', stats.tracks);
-                    animateNumber('statUserTracks', stats.userTracks);
-                }
-
-                if (artistsRes.ok) {
-                    const artists = await artistsRes.json();
-                    if (Array.isArray(artists) && artists.length > 0) {
-                        const sec = document.getElementById('featuredArtistsSection');
-                        const grid = document.getElementById('homeArtistsGrid');
-                        sec.style.display = 'block';
-                        grid.innerHTML = artists.slice(0, 6).map(a => {
-                            const coverUrl = player ? player.getCoverUrl(a.image) : '';
-                            return `
-                                <a class="home-artist-card" href="artists.html?artist=${Number(a.id)}">
-                                    ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(a.name)}">` : ''}
-                                    <div class="home-artist-overlay">
-                                        <span class="home-artist-badge">${escapeHtml(a.genre || 'Артист')}</span>
-                                        <h3>${escapeHtml(a.name)}</h3>
-                                        <div class="home-artist-meta">
-                                            ${Number(a.albumCount) || 0} альб. · ${Number(a.trackCount) || 0} треков
-                                        </div>
-                                    </div>
-                                </a>
-                            `;
-                        }).join('');
-                    }
-                }
-
-                if (tracksRes.ok) {
-                    const userTracks = await tracksRes.json();
-                    if (Array.isArray(userTracks) && userTracks.length > 0) {
-                        recentTracksList = userTracks.slice(0, 4);
-                        const sec = document.getElementById('recentTracksSection');
-                        const grid = document.getElementById('recentTracksGrid');
-                        sec.style.display = 'block';
-                        grid.innerHTML = recentTracksList.map(t => {
-                            const coverUrl = player ? player.getCoverUrl(t.cover) : '';
-                            return `
-                                <div class="recent-track-card" data-track-id="${Number(t.id)}" tabindex="0" role="button">
-                                    <div class="recent-track-cover">
-                                        ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="Обложка" onerror="this.remove()">` : noteSvg}
-                                        <span class="recent-track-play-overlay">${playSvg}</span>
-                                    </div>
-                                    <div class="recent-track-info">
-                                        <div class="recent-track-title">${escapeHtml(t.title || t.filename)}</div>
-                                        <div class="recent-track-artist">${escapeHtml(t.artist || 'Неизвестный исполнитель')}</div>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('');
-                        updateRecentActiveCard();
-                    }
-                }
-            } catch (err) {
-                console.error('Ошибка загрузки главной страницы:', err);
-            }
-        }
-
-        document.getElementById('recentTracksGrid').addEventListener('click', (e) => {
-            const card = e.target.closest('.recent-track-card[data-track-id]');
-            if (!card || !window.AmethystPlayer) return;
-            const id = Number(card.getAttribute('data-track-id'));
-            const track = recentTracksList.find(t => Number(t.id) === id);
-            if (track) {
-                const cur = window.AmethystPlayer.getCurrentTrack();
-                if (cur && (cur.source || 'user') === 'user' && Number(cur.id) === id) {
-                    window.AmethystPlayer.togglePlay();
-                } else {
-                    window.AmethystPlayer.playTrack(track, recentTracksList);
-                }
-            }
-        });
-
-        document.getElementById('recentTracksGrid').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const card = e.target.closest('.recent-track-card[data-track-id]');
-                if (card) card.click();
-            }
-        });
-
-        function initHeroWave() {
-            const canvas = document.getElementById('heroWaveCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return;
-
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const waves = [
-                { amp: 0.24, freq: 2.2, speed: 0.0011, phase: 0.0, width: 1.5, colors: ['rgba(124,58,237,0.1)', 'rgba(192,132,252,0.72)', 'rgba(124,58,237,0.1)'] },
-                { amp: 0.17, freq: 3.1, speed: -0.00085, phase: 1.9, width: 1.2, colors: ['rgba(168,85,247,0.06)', 'rgba(233,213,255,0.52)', 'rgba(168,85,247,0.06)'] },
-                { amp: 0.12, freq: 1.5, speed: 0.0006, phase: 3.7, width: 1.2, colors: ['rgba(157,92,255,0.05)', 'rgba(232,121,249,0.38)', 'rgba(157,92,255,0.05)'] }
-            ];
-
-            let w = 0;
-            let h = 0;
-            let rafId = 0;
-
-            function resize() {
-                const rect = canvas.getBoundingClientRect();
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                w = Math.max(1, rect.width);
-                h = Math.max(1, rect.height);
-                canvas.width = Math.round(w * dpr);
-                canvas.height = Math.round(h * dpr);
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            }
-
-            function draw(t) {
-                ctx.clearRect(0, 0, w, h);
-                const midY = h * 0.5;
-                for (const wave of waves) {
-                    const grad = ctx.createLinearGradient(0, 0, w, 0);
-                    grad.addColorStop(0, wave.colors[0]);
-                    grad.addColorStop(0.5, wave.colors[1]);
-                    grad.addColorStop(1, wave.colors[2]);
-                    ctx.beginPath();
-                    for (let x = 0; x <= w; x += 4) {
-                        const u = x / w;
-                        const env = Math.exp(-Math.pow((u - 0.5) * 3.1, 2));
-                        const y = midY + Math.sin(u * Math.PI * 2 * wave.freq + t * wave.speed + wave.phase) * h * wave.amp * env;
-                        if (x === 0) ctx.moveTo(x, y);
-                        else ctx.lineTo(x, y);
-                    }
-                    ctx.strokeStyle = grad;
-                    ctx.lineWidth = wave.width;
-                    ctx.shadowColor = 'rgba(192, 132, 252, 0.35)';
-                    ctx.shadowBlur = 10;
-                    ctx.stroke();
-                }
-            }
-
-            function loop(now) {
-                if (!document.hidden) draw(now);
-                rafId = requestAnimationFrame(loop);
-            }
-
-            resize();
-            window.addEventListener('resize', () => {
-                resize();
-                if (reduced) draw(0);
-            });
-
-            if (reduced) {
-                draw(0);
+      document
+        .getElementById("recentTracksGrid")
+        .addEventListener("click", (e) => {
+          const card = e.target.closest(".recent-track-card[data-track-id]");
+          if (!card || !window.AmethystPlayer) return;
+          const id = Number(card.getAttribute("data-track-id"));
+          const track = recentTracksList.find((t) => Number(t.id) === id);
+          if (track) {
+            const cur = window.AmethystPlayer.getCurrentTrack();
+            if (
+              cur &&
+              (cur.source || "user") === "user" &&
+              Number(cur.id) === id
+            ) {
+              window.AmethystPlayer.togglePlay();
             } else {
-                rafId = requestAnimationFrame(loop);
-                document.addEventListener('visibilitychange', () => {
-                    if (!document.hidden && !rafId) rafId = requestAnimationFrame(loop);
-                });
+              window.AmethystPlayer.playTrack(track, recentTracksList);
             }
+          }
+        });
+
+      document
+        .getElementById("recentTracksGrid")
+        .addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            const card = e.target.closest(".recent-track-card[data-track-id]");
+            if (card) card.click();
+          }
+        });
+
+      function initHeroWave() {
+        const canvas = document.getElementById("heroWaveCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        const waves = [
+          {
+            amp: 0.25,
+            freq: 2.05,
+            speed: 0.00072,
+            phase: 0.0,
+            width: 1.5,
+            colors: [
+              "rgba(124,58,237,0.06)",
+              "rgba(216,180,254,0.8)",
+              "rgba(124,58,237,0.06)",
+            ],
+          },
+          {
+            amp: 0.17,
+            freq: 2.95,
+            speed: -0.00056,
+            phase: 1.9,
+            width: 1.2,
+            colors: [
+              "rgba(168,85,247,0.04)",
+              "rgba(245,243,255,0.52)",
+              "rgba(168,85,247,0.04)",
+            ],
+          },
+          {
+            amp: 0.12,
+            freq: 1.4,
+            speed: 0.00042,
+            phase: 3.7,
+            width: 1.15,
+            colors: [
+              "rgba(157,92,255,0.04)",
+              "rgba(232,121,249,0.38)",
+              "rgba(157,92,255,0.04)",
+            ],
+          },
+        ];
+
+        let w = 0;
+        let h = 0;
+        let rafId = 0;
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = Math.max(1, rect.width);
+          h = Math.max(1, rect.height);
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        window.addEventListener('amethyst:statechange', updateRecentActiveCard);
-        initHeroWave();
-        loadHomeData();
+        function draw(t) {
+          ctx.clearRect(0, 0, w, h);
+          const midY = h * 0.5;
+
+          // Тонкая световая линия горизонта
+          const axisGrad = ctx.createLinearGradient(0, 0, w, 0);
+          axisGrad.addColorStop(0, "rgba(255,255,255,0)");
+          axisGrad.addColorStop(0.5, "rgba(216,180,254,0.14)");
+          axisGrad.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.beginPath();
+          ctx.moveTo(0, midY);
+          ctx.lineTo(w, midY);
+          ctx.strokeStyle = axisGrad;
+          ctx.lineWidth = 1;
+          ctx.shadowBlur = 0;
+          ctx.stroke();
+
+          for (const wave of waves) {
+            const grad = ctx.createLinearGradient(0, 0, w, 0);
+            grad.addColorStop(0, wave.colors[0]);
+            grad.addColorStop(0.5, wave.colors[1]);
+            grad.addColorStop(1, wave.colors[2]);
+            const breathe = 0.88 + 0.12 * Math.sin(t * 0.00055 + wave.phase);
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 2) {
+              const u = x / w;
+              const env = Math.exp(-Math.pow((u - 0.5) * 3.0, 2));
+              const y =
+                midY +
+                Math.sin(u * Math.PI * 2 * wave.freq + t * wave.speed + wave.phase) *
+                  h *
+                  wave.amp *
+                  breathe *
+                  env;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = wave.width;
+            ctx.shadowColor = "rgba(192, 132, 252, 0.36)";
+            ctx.shadowBlur = 11;
+            ctx.stroke();
+          }
+        }
+
+        function loop(now) {
+          if (!document.hidden) draw(now);
+          rafId = requestAnimationFrame(loop);
+        }
+
+        resize();
+        window.addEventListener("resize", () => {
+          resize();
+          if (reduced) draw(0);
+        });
+
+        if (reduced) {
+          draw(0);
+        } else {
+          rafId = requestAnimationFrame(loop);
+          document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && !rafId) rafId = requestAnimationFrame(loop);
+          });
+        }
+      }
+
+      window.addEventListener("amethyst:statechange", updateRecentActiveCard);
+      initHeroWave();
+      loadHomeData();
     </script>
-</body>
+  </body>
 </html>

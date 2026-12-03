@@ -37,19 +37,30 @@
             max-width: 1240px;
             margin: 0 auto;
             height: 82px;
-            background: rgba(15, 12, 24, 0.88);
-            backdrop-filter: blur(26px) saturate(1.4);
-            -webkit-backdrop-filter: blur(26px) saturate(1.4);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            background: rgba(14, 11, 24, 0.86);
+            backdrop-filter: blur(30px) saturate(1.5);
+            -webkit-backdrop-filter: blur(30px) saturate(1.5);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 22px;
+            box-shadow: 0 22px 56px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.13);
             z-index: 99999;
             display: flex;
             align-items: center;
             font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-            color: #f5f3ff;
+            color: #f8f7ff;
             user-select: none;
             transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+
+        .amethyst-bottom-player::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 18%;
+            right: 18%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.42), transparent);
+            pointer-events: none;
         }
 
         .bbp-container {
@@ -172,7 +183,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.24s ease, background 0.24s ease, box-shadow 0.28s ease;
             width: 32px;
             height: 32px;
         }
@@ -240,7 +251,7 @@
             background: rgba(255, 255, 255, 0.12);
             border-radius: 999px;
             position: relative;
-            transition: height 0.15s ease;
+            transition: height 0.24s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .bbp-progress-wrap:hover .bbp-progress-track,
@@ -255,7 +266,7 @@
             border-radius: 999px;
             box-shadow: 0 0 8px rgba(192, 132, 252, 0.45);
             position: relative;
-            transition: width 0.08s linear;
+            transition: width 0.14s linear;
         }
 
         .bbp-progress-wrap.dragging .bbp-progress-fill {
@@ -272,7 +283,7 @@
             border-radius: 50%;
             background: #fff;
             box-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
-            transition: transform 0.15s ease;
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .bbp-progress-wrap:hover .bbp-progress-handle,
@@ -385,7 +396,7 @@
 
         .bbp-queue-popover.open {
             display: flex;
-            animation: fadeInScale 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: fadeInScale 0.32s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .bbp-queue-head {
@@ -1725,8 +1736,41 @@
         formatTime,
         showToast,
         initNavbar,
+        observeReveals,
         icons: ICONS
     };
+
+    let smoothRevealObserver = null;
+
+    function observeReveals(root) {
+        const els = (root || document).querySelectorAll('.smooth-reveal');
+        if (!els.length) return;
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !('IntersectionObserver' in window)) {
+            els.forEach(el => el.classList.add('in-view'));
+            return;
+        }
+        if (!smoothRevealObserver) {
+            smoothRevealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        smoothRevealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.05, rootMargin: '0px 0px -18px 0px' });
+        }
+        els.forEach(el => {
+            if (el.classList.contains('in-view')) return;
+            const r = el.getBoundingClientRect();
+            if (r.height > 0 && r.top < window.innerHeight * 0.96 && r.bottom > 0) {
+                requestAnimationFrame(() => el.classList.add('in-view'));
+                return;
+            }
+            smoothRevealObserver.unobserve(el);
+            smoothRevealObserver.observe(el);
+        });
+    }
 
     window.AmethystPlayer = playerAPI;
     window.BurmaldaPlayer = playerAPI;
@@ -1734,6 +1778,7 @@
     function bootstrap() {
         injectStyles();
         initNavbar();
+        observeReveals(document);
         if (!document.getElementById('amethystBottomPlayer')) {
             const pWrap = document.createElement('div');
             pWrap.innerHTML = playerHtml;
