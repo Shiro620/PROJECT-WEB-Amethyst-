@@ -2007,6 +2007,9 @@
             if (e.target === e.currentTarget) closeClearModal();
         });
 
+        const musicPageSignal = player && player.getPageSignal ? player.getPageSignal() : undefined;
+        const sigOpt = musicPageSignal ? { signal: musicPageSignal } : undefined;
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeEditModal();
@@ -2014,7 +2017,7 @@
                 closeAddToPlaylistModal();
                 closeClearModal();
             }
-        });
+        }, sigOpt);
 
         document.getElementById('fileInput').addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
@@ -2041,23 +2044,23 @@
         document.body.addEventListener('dragover', (e) => {
             e.preventDefault();
             dropZone.classList.add('drag-over');
-        });
+        }, sigOpt);
 
         document.body.addEventListener('dragleave', (e) => {
             if (!e.relatedTarget || !document.body.contains(e.relatedTarget)) {
                 dropZone.classList.remove('drag-over');
             }
-        });
+        }, sigOpt);
 
         document.body.addEventListener('drop', async (e) => {
             e.preventDefault();
             dropZone.classList.remove('drag-over');
             const files = await getFilesFromDataTransfer(e.dataTransfer);
             if (files.length > 0) uploadFiles(files);
-        });
+        }, sigOpt);
 
-        window.addEventListener('amethyst:statechange', syncMainPlayerUI);
-        window.addEventListener('amethyst:timeupdate', syncMainProgressUI);
+        window.addEventListener('amethyst:statechange', syncMainPlayerUI, sigOpt);
+        window.addEventListener('amethyst:timeupdate', syncMainProgressUI, sigOpt);
 
         syncMainPlayerUI();
         loadLibrary();

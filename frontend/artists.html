@@ -1470,9 +1470,14 @@
             }
         });
 
+        const artistsSignal = window.AmethystPlayer && window.AmethystPlayer.getPageSignal
+            ? window.AmethystPlayer.getPageSignal()
+            : undefined;
+        const artistsSigOpt = artistsSignal ? { signal: artistsSignal } : undefined;
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeAlbumModal();
-        });
+        }, artistsSigOpt);
 
         window.addEventListener('popstate', () => {
             const params = new URLSearchParams(window.location.search);
@@ -1482,9 +1487,9 @@
             } else {
                 showArtistsList(false);
             }
-        });
+        }, artistsSigOpt);
 
-        window.addEventListener('amethyst:statechange', highlightModalPlayingTrack);
+        window.addEventListener('amethyst:statechange', highlightModalPlayingTrack, artistsSigOpt);
 
         loadArtists();
     </script>

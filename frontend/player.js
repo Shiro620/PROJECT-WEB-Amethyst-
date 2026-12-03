@@ -674,13 +674,14 @@
         }, 3200);
     }
 
-    let navbarInitialized = false;
     function initNavbar() {
-        if (navbarInitialized) return;
         const btn = document.querySelector('.hamburger');
         const nav = document.getElementById('navLinks');
-        if (!btn || !nav) return;
-        navbarInitialized = true;
+        if (!btn || !nav || btn.dataset.navBound) return;
+        btn.dataset.navBound = '1';
+
+        const sig = pageAbortController ? pageAbortController.signal : undefined;
+        const opt = sig ? { signal: sig } : undefined;
 
         function setOpen(open) {
             btn.classList.toggle('active', open);
@@ -701,13 +702,13 @@
             if (nav.classList.contains('open') && !e.target.closest('.navbar')) {
                 setOpen(false);
             }
-        });
+        }, opt);
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && nav.classList.contains('open')) {
                 setOpen(false);
             }
-        });
+        }, opt);
     }
 
     // ==================== Состояние аудио-движка ====================
@@ -779,6 +780,8 @@
             track: serializeTrackForStorage(currentTrack),
             index: currentIndex,
             time: getCurrentSeconds(),
+            wasPlaying: isPlayingState,
+            savedAt: Date.now(),
             volume: volumeState,
             prevVolume,
             isMuted,
@@ -1360,6 +1363,24 @@
                 }
                 if (currentTrack.url || currentTrack.filename) {
                     loadTrackAudio(currentTrack, pendingSeekTime);
+                    const isFreshNav = !saved.savedAt || (Date.now() - saved.savedAt) < 15000;
+                    if (saved.wasPlaying && isFreshNav) {
+                        applyAudioVolume();
+                        audio.play().catch((err) => {
+                            if (err && err.name === 'NotAllowedError') {
+                                const resumeOnce = () => {
+                                    document.removeEventListener('pointerdown', resumeOnce, true);
+                                    document.removeEventListener('keydown', resumeOnce, true);
+                                    if (audio && audio.paused && currentTrack) {
+                                        applyAudioVolume();
+                                        audio.play().catch(() => {});
+                                    }
+                                };
+                                document.addEventListener('pointerdown', resumeOnce, true);
+                                document.addEventListener('keydown', resumeOnce, true);
+                            }
+                        });
+                    }
                 }
             }
         }
@@ -1737,8 +1758,149 @@
         showToast,
         initNavbar,
         observeReveals,
+        getPageSignal: () => pageAbortController.signal,
+        navigate: (url) => navigateSoft(url, true),
         icons: ICONS
     };
+
+    let pageAbortController = new AbortController();
+    let currentSoftPath = normalizeSoftPath(window.location.pathname);
+    let isSoftNavigating = false;
+
+    function normalizeSoftPath(pathname) {
+        if (!pathname || pathname === '/') return '/index.html';
+        return pathname;
+    }
+
+    function isSoftNavEligible(href) {
+        if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return false;
+        try {
+            const dest = new URL(href, window.location.href);
+            if (dest.origin !== window.location.origin) return false;
+            const norm = normalizeSoftPath(dest.pathname);
+            return norm === '/index.html' || norm === '/music.html' || norm === '/artists.html';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function markInitialPageStyles() {
+        document.head.querySelectorAll('style').forEach(st => {
+            if (st.id !== 'amethystPlayerStyles') {
+                st.setAttribute('data-amethyst-page-style', '1');
+            }
+        });
+    }
+
+    async function navigateSoft(targetUrl, pushHistory = true) {
+        if (isSoftNavigating) return;
+        let dest;
+        try {
+            dest = new URL(targetUrl, window.location.href);
+        } catch (e) {
+            window.location.href = targetUrl;
+            return;
+        }
+
+        if (dest.href === window.location.href && pushHistory) return;
+
+        isSoftNavigating = true;
+        try {
+            const res = await fetch(dest.href, { credentials: 'same-origin' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const htmlText = await res.text();
+            const parsed = new DOMParser().parseFromString(htmlText, 'text/html');
+
+            // Отключаем глобальные обработчики предыдущей страницы
+            pageAbortController.abort();
+            pageAbortController = new AbortController();
+            document.body.style.overflow = '';
+
+            if (parsed.title) {
+                document.title = parsed.title;
+            }
+
+            // Меняем страничные <style>, не трогая styles.css и #amethystPlayerStyles
+            document.head.querySelectorAll('style[data-amethyst-page-style]').forEach(el => el.remove());
+            parsed.head.querySelectorAll('style').forEach(st => {
+                const clone = document.createElement('style');
+                clone.setAttribute('data-amethyst-page-style', '1');
+                clone.textContent = st.textContent;
+                document.head.appendChild(clone);
+            });
+
+            // Сохраняем постоянные узлы плеера и тостов, заменяем только контент страницы
+            const keepIds = new Set(['amethystBottomPlayer', 'bbpQueuePopover', 'amethystToast']);
+            const anchor = document.getElementById('amethystBottomPlayer');
+            Array.from(document.body.children).forEach(child => {
+                if (!keepIds.has(child.id)) {
+                    child.remove();
+                }
+            });
+
+            const inlineScripts = [];
+            Array.from(parsed.body.childNodes).forEach(node => {
+                if (node.nodeType === 1 && node.tagName === 'SCRIPT') {
+                    if (!node.getAttribute('src') && node.textContent.trim()) {
+                        inlineScripts.push(node.textContent);
+                    }
+                    return;
+                }
+                const imported = document.importNode(node, true);
+                if (anchor && anchor.parentNode === document.body) {
+                    document.body.insertBefore(imported, anchor);
+                } else {
+                    document.body.appendChild(imported);
+                }
+            });
+
+            currentSoftPath = normalizeSoftPath(dest.pathname);
+            if (pushHistory) {
+                history.pushState({ amethystSoft: true }, '', dest.href);
+            }
+
+            window.scrollTo(0, 0);
+            initNavbar();
+            observeReveals(document);
+
+            for (const code of inlineScripts) {
+                try {
+                    const runner = new Function(code);
+                    runner();
+                } catch (scriptErr) {
+                    console.error('Ошибка инициализации страницы:', scriptErr);
+                }
+            }
+        } catch (err) {
+            console.warn('Мягкий переход не удался, выполняется обычная навигация:', err);
+            window.location.href = dest.href;
+        } finally {
+            isSoftNavigating = false;
+        }
+    }
+
+    function initSoftRouter() {
+        if (window.__amethystRouterBound) return;
+        window.__amethystRouterBound = true;
+        markInitialPageStyles();
+
+        document.addEventListener('click', (e) => {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+            const href = link.getAttribute('href');
+            if (!isSoftNavEligible(href)) return;
+            e.preventDefault();
+            navigateSoft(link.href, true);
+        });
+
+        window.addEventListener('popstate', () => {
+            const nextPath = normalizeSoftPath(window.location.pathname);
+            if (nextPath !== currentSoftPath) {
+                navigateSoft(window.location.href, false);
+            }
+        });
+    }
 
     let smoothRevealObserver = null;
 
@@ -1778,6 +1940,7 @@
     function bootstrap() {
         injectStyles();
         initNavbar();
+        initSoftRouter();
         observeReveals(document);
         if (!document.getElementById('amethystBottomPlayer')) {
             const pWrap = document.createElement('div');

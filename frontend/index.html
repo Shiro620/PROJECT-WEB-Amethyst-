@@ -1237,27 +1237,54 @@
         }
 
         function loop(now) {
+          if (!document.body.contains(canvas)) {
+            rafId = 0;
+            return;
+          }
           if (!document.hidden) draw(now);
           rafId = requestAnimationFrame(loop);
         }
 
+        const pageSignal =
+          window.AmethystPlayer && window.AmethystPlayer.getPageSignal
+            ? window.AmethystPlayer.getPageSignal()
+            : undefined;
+
         resize();
-        window.addEventListener("resize", () => {
-          resize();
-          if (reduced) draw(0);
-        });
+        window.addEventListener(
+          "resize",
+          () => {
+            resize();
+            if (reduced) draw(0);
+          },
+          pageSignal ? { signal: pageSignal } : undefined
+        );
 
         if (reduced) {
           draw(0);
         } else {
           rafId = requestAnimationFrame(loop);
-          document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && !rafId) rafId = requestAnimationFrame(loop);
-          });
+          document.addEventListener(
+            "visibilitychange",
+            () => {
+              if (!document.hidden && !rafId && document.body.contains(canvas)) {
+                rafId = requestAnimationFrame(loop);
+              }
+            },
+            pageSignal ? { signal: pageSignal } : undefined
+          );
         }
       }
 
-      window.addEventListener("amethyst:statechange", updateRecentActiveCard);
+      const homeSignal =
+        window.AmethystPlayer && window.AmethystPlayer.getPageSignal
+          ? window.AmethystPlayer.getPageSignal()
+          : undefined;
+      window.addEventListener(
+        "amethyst:statechange",
+        updateRecentActiveCard,
+        homeSignal ? { signal: homeSignal } : undefined
+      );
       initHeroWave();
       loadHomeData();
     </script>
