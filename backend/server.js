@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { execFile } = require('child_process');
 const mm = require('music-metadata');
 const db = require('./db');
 
@@ -614,6 +615,375 @@ app.get('/api/tracks/:id/preview', async (req, res, next) => {
             artist: track.artist_name,
             album: track.album_title,
             cover: track.album_cover
+        });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// ==================== Автономный загрузчик аудио (yt-dlp) ====================
+
+let ytDlpRunnerCache = null; // { cmd, prefixArgs, version }
+const activeCatalogDownloads = new Map(); // trackId -> Promise
+
+function execFileAsync(cmd, args, options = {}) {
+    return new Promise((resolve, reject) => {
+        execFile(cmd, args, {
+            windowsHide: true,
+            maxBuffer: 10 * 1024 * 1024,
+            ...options
+        }, (err, stdout, stderr) => {
+            if (err) {
+                err.stdout = stdout;
+                err.stderr = stderr;
+                reject(err);
+            } else {
+                resolve({ stdout: String(stdout || ''), stderr: String(stderr || '') });
+            }
+        });
+    });
+}
+
+async function resolveYtDlpRunner() {
+    if (ytDlpRunnerCache) return ytDlpRunnerCache;
+    const candidates = [
+        { cmd: 'yt-dlp', prefixArgs: [] },
+        { cmd: 'python', prefixArgs: ['-m', 'yt_dlp'] },
+        { cmd: 'python3', prefixArgs: ['-m', 'yt_dlp'] }
+    ];
+    for (const c of candidates) {
+        try {
+            const { stdout } = await execFileAsync(c.cmd, [...c.prefixArgs, '--version'], { timeout: 8000 });
+            const ver = stdout.trim().split(/\r?\n/)[0];
+            if (ver) {
+                ytDlpRunnerCache = { ...c, version: ver };
+                return ytDlpRunnerCache;
+            }
+        } catch (e) {}
+    }
+    return null;
+}
+
+function isSupportedMediaUrl(raw) {
+    try {
+        const u = new URL(raw);
+        return u.protocol === 'http:' || u.protocol === 'https:';
+    } catch (e) {
+        return false;
+    }
+}
+
+function cleanYtTitle(rawTitle) {
+    if (typeof rawTitle !== 'string') return '';
+    return rawTitle
+        .replace(/\[(official|lyric|lyrics|audio|video|visualizer|explicit|hd|hq|4k)[^\]]*\]/gi, '')
+        .replace(/\((official\s*(music\s*)?(video|audio)|lyric\s*video|lyrics|audio|visualizer|explicit|hd|hq|4k)\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function cleanYtUploader(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw.replace(/\s*-\s*Topic$/i, '').trim();
+}
+
+async function downloadCoverFromUrl(thumbUrl) {
+    if (!thumbUrl || !isSupportedMediaUrl(thumbUrl)) return null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+        const res = await fetch(thumbUrl, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'AmethystMusic/1.0' }
+        });
+        if (!res.ok) return null;
+        const ctype = (res.headers.get('content-type') || '').toLowerCase();
+        if (!ctype.startsWith('image/')) return null;
+        const arrBuf = await res.arrayBuffer();
+        const buf = Buffer.from(arrBuf);
+        if (!buf.length || buf.length > 5 * 1024 * 1024) return null;
+        const ext = ctype.includes('png') ? '.png' : (ctype.includes('webp') ? '.webp' : '.jpg');
+        const coverName = `cover-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
+        const coverPath = resolveUploadPath(coverName);
+        if (!coverPath) return null;
+        await fs.promises.writeFile(coverPath, buf);
+        return coverName;
+    } catch (e) {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
+    const runner = await resolveYtDlpRunner();
+    if (!runner) {
+        const err = new Error('Утилита yt-dlp не найдена на компьютере. Установите её: pip install yt-dlp');
+        err.status = 503;
+        throw err;
+    }
+
+    const filePrefix = `yt-${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+    const outTemplate = path.join(UPLOADS_DIR, `${filePrefix}.%(ext)s`);
+    const args = [
+        ...runner.prefixArgs,
+        '--no-playlist',
+        '--no-warnings',
+        '--no-progress',
+        '--print-json',
+        '-f', 'bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio[ext=webm]/bestaudio',
+        '--max-filesize', '60M',
+        '-o', outTemplate
+    ];
+    if (!isDirectUrl) {
+        args.push('--match-filter', 'duration < 1200');
+    }
+    args.push(targetSpec);
+
+    try {
+        const { stdout } = await execFileAsync(runner.cmd, args, { timeout: 95000 });
+        const jsonLine = stdout.trim().split(/\r?\n/).reverse().find(l => l.trim().startsWith('{'));
+        const info = jsonLine ? JSON.parse(jsonLine) : {};
+
+        // Находим реально сохранённый файл строго внутри UPLOADS_DIR
+        let savedPath = null;
+        const candPaths = [];
+        if (Array.isArray(info.requested_downloads) && info.requested_downloads[0] && info.requested_downloads[0].filepath) {
+            candPaths.push(info.requested_downloads[0].filepath);
+        }
+        if (info._filename) candPaths.push(info._filename);
+
+        for (const cp of candPaths) {
+            const safeP = resolveUploadPath(path.basename(cp));
+            if (safeP && fs.existsSync(safeP)) {
+                savedPath = safeP;
+                break;
+            }
+        }
+        if (!savedPath) {
+            const entries = await fs.promises.readdir(UPLOADS_DIR);
+            const matched = entries.find(f => f.startsWith(`${filePrefix}.`) && !f.endsWith('.part') && !f.endsWith('.ytdl'));
+            if (matched) savedPath = resolveUploadPath(matched);
+        }
+        if (!savedPath || !fs.existsSync(savedPath)) {
+            throw new Error('yt-dlp завершил работу, но аудиофайл не был сохранён (возможно, трек недоступен или превышает лимит 60 МБ).');
+        }
+
+        const ext = path.extname(savedPath).toLowerCase();
+        if (!ALLOWED_AUDIO_EXTS.has(ext)) {
+            safeUnlink(savedPath);
+            throw new Error(`Неподдерживаемый формат аудио (${ext || 'unknown'}).`);
+        }
+
+        const stat = await fs.promises.stat(savedPath);
+        const extMimeMap = {
+            '.m4a': 'audio/mp4',
+            '.mp3': 'audio/mpeg',
+            '.webm': 'audio/webm',
+            '.opus': 'audio/opus',
+            '.ogg': 'audio/ogg',
+            '.aac': 'audio/aac',
+            '.flac': 'audio/flac',
+            '.wav': 'audio/wav'
+        };
+
+        return {
+            filepath: savedPath,
+            filename: path.basename(savedPath),
+            size: stat.size,
+            mimetype: extMimeMap[ext] || 'audio/mp4',
+            info
+        };
+    } catch (err) {
+        // Чистим временные/недокачанные файлы при ошибке
+        try {
+            const entries = await fs.promises.readdir(UPLOADS_DIR);
+            for (const f of entries) {
+                if (f.startsWith(`${filePrefix}.`)) {
+                    safeUnlink(resolveUploadPath(f));
+                }
+            }
+        } catch (e) {}
+
+        const rawMsg = String(err.stderr || err.message || 'Ошибка скачивания');
+        const cleanErr = new Error(
+            rawMsg.includes('timed out') || err.killed
+                ? 'Превышено время ожидания скачивания (95 сек).'
+                : `Не удалось скачать трек: ${rawMsg.split(/\r?\n/).filter(Boolean).slice(-2).join(' ').slice(0, 260)}`
+        );
+        cleanErr.status = err.status || 502;
+        throw cleanErr;
+    }
+}
+
+app.get('/api/downloader/status', async (req, res) => {
+    const runner = await resolveYtDlpRunner();
+    res.json({
+        available: Boolean(runner),
+        version: runner ? runner.version : null
+    });
+});
+
+app.post('/api/tracks/:id/download', async (req, res, next) => {
+    try {
+        const trackId = parsePositiveInt(req.params.id);
+        if (!trackId) return res.status(400).json({ error: 'Некорректный ID трека' });
+
+        const track = await db.getAsync(`
+            SELECT t.*, al.title AS album_title, al.cover AS album_cover, ar.name AS artist_name
+            FROM tracks t
+            JOIN albums al ON al.id = t.album_id
+            JOIN artists ar ON ar.id = al.artist_id
+            WHERE t.id = ?
+        `, [trackId]);
+
+        if (!track) return res.status(404).json({ error: 'Трек не найден в каталоге' });
+
+        // Уже есть в библиотеке — не качаем повторно
+        const existing = await findMatchingLibraryTrack(track.title, track.artist_name);
+        if (existing) {
+            previewCache.delete(trackId);
+            return res.json({
+                alreadyExists: true,
+                message: 'Трек уже есть в вашей медиатеке',
+                track: serializeUserTrack(existing)
+            });
+        }
+
+        // Защита от двойного клика по одному и тому же треку
+        if (activeCatalogDownloads.has(trackId)) {
+            const result = await activeCatalogDownloads.get(trackId);
+            return res.json(result);
+        }
+
+        const jobPromise = (async () => {
+            const cleanTitle = (track.title || '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim() || track.title;
+            const searchQuery = `ytsearch1:${track.artist_name} - ${cleanTitle} audio`;
+            const dl = await downloadAudioWithYtDlp(searchQuery, false);
+
+            let duration = Math.round(Number(dl.info.duration) || 0);
+            try {
+                const parsed = await mm.parseFile(dl.filepath);
+                if (parsed.format && parsed.format.duration) {
+                    duration = Math.round(parsed.format.duration);
+                }
+            } catch (e) {}
+
+            let cover = (track.album_cover && coverExistsOnDisk(track.album_cover)) ? track.album_cover : null;
+            if (!cover && dl.info.thumbnail) {
+                cover = await downloadCoverFromUrl(dl.info.thumbnail);
+            }
+
+            const originalName = `${track.artist_name} - ${track.title}${path.extname(dl.filename)}`;
+            const ins = await db.runAsync(
+                `INSERT INTO user_tracks (title, artist, album, filename, filepath, original_name, size, type, duration, cover)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    track.title,
+                    track.artist_name || DEFAULT_ARTIST,
+                    track.album_title || DEFAULT_ALBUM,
+                    dl.filename,
+                    dl.filepath,
+                    originalName,
+                    dl.size,
+                    dl.mimetype,
+                    duration,
+                    cover
+                ]
+            );
+
+            previewCache.delete(trackId);
+            const inserted = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [ins.lastID]);
+            return {
+                alreadyExists: false,
+                message: `Трек «${track.title}» скачан и добавлен в медиатеку`,
+                track: serializeUserTrack(inserted)
+            };
+        })();
+
+        activeCatalogDownloads.set(trackId, jobPromise);
+        try {
+            const payload = await jobPromise;
+            res.status(payload.alreadyExists ? 200 : 201).json(payload);
+        } finally {
+            activeCatalogDownloads.delete(trackId);
+        }
+    } catch (err) {
+        next(err);
+    }
+});
+
+app.post('/api/user-tracks/import-yt', async (req, res, next) => {
+    try {
+        const rawQuery = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+        if (!rawQuery) {
+            return res.status(400).json({ error: 'Введите название трека или ссылку YouTube / SoundCloud' });
+        }
+        if (rawQuery.length > 320) {
+            return res.status(400).json({ error: 'Слишком длинный запрос (максимум 320 символов)' });
+        }
+
+        const isUrl = /^https?:\/\//i.test(rawQuery);
+        if (isUrl && !isSupportedMediaUrl(rawQuery)) {
+            return res.status(400).json({ error: 'Некорректная ссылка' });
+        }
+
+        const targetSpec = isUrl ? rawQuery : `ytsearch1:${rawQuery}`;
+        const dl = await downloadAudioWithYtDlp(targetSpec, isUrl);
+
+        let ytTitle = cleanYtTitle(dl.info.track || dl.info.title || rawQuery);
+        let ytArtist = cleanYtUploader(dl.info.artist || dl.info.creator || dl.info.uploader || '');
+        const ytAlbum = typeof dl.info.album === 'string' ? dl.info.album.trim() : '';
+
+        // Если заголовок YouTube формата "Artist - Track", аккуратно разделяем на исполнителя и название
+        const dashSplit = ytTitle.match(/^(.+?)\s+[-—–]\s+(.+)$/);
+        if (dashSplit && dashSplit[1].trim() && dashSplit[2].trim()) {
+            const left = dashSplit[1].trim();
+            const right = dashSplit[2].trim();
+            if (!ytArtist || artistsMatch(normalizeForMatch(left), normalizeForMatch(ytArtist))) {
+                ytArtist = left;
+                ytTitle = right;
+            }
+        }
+        const syntheticOrig = `${ytArtist ? `${ytArtist} - ` : ''}${ytTitle}${path.extname(dl.filename)}`;
+
+        const catalogCache = await loadCatalogCache();
+        const meta = await extractMetadata(dl.filepath, syntheticOrig, {
+            title: ytTitle || undefined,
+            artist: ytArtist || undefined,
+            album: ytAlbum || undefined,
+            duration: Math.round(Number(dl.info.duration) || 0)
+        }, catalogCache);
+
+        if (!meta.duration && dl.info.duration) {
+            meta.duration = Math.round(Number(dl.info.duration) || 0);
+        }
+        if (!meta.cover && dl.info.thumbnail) {
+            meta.cover = await downloadCoverFromUrl(dl.info.thumbnail);
+        }
+
+        const ins = await db.runAsync(
+            `INSERT INTO user_tracks (title, artist, album, filename, filepath, original_name, size, type, duration, cover)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                meta.title,
+                meta.artist,
+                meta.album,
+                dl.filename,
+                dl.filepath,
+                syntheticOrig,
+                dl.size,
+                dl.mimetype,
+                meta.duration,
+                meta.cover
+            ]
+        );
+
+        const inserted = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [ins.lastID]);
+        res.status(201).json({
+            message: `Добавлено: ${meta.artist} — ${meta.title}`,
+            track: serializeUserTrack(inserted),
+            sourceUrl: dl.info.webpage_url || null
         });
     } catch (err) {
         next(err);

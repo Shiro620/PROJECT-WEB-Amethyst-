@@ -426,6 +426,52 @@
             color: var(--text-soft);
         }
 
+        .yt-import-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            align-items: stretch;
+        }
+
+        .yt-import-input {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.92em;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s var(--ease-out), background 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+        }
+
+        .yt-import-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .yt-import-input:focus {
+            border-color: rgba(192, 132, 252, 0.55);
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18);
+        }
+
+        @keyframes amSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .am-spin {
+            animation: amSpin 0.85s linear infinite;
+        }
+
+        @media (max-width: 640px) {
+            .yt-import-row {
+                flex-direction: column;
+            }
+        }
+
         /* Library & Playlists */
         .library-section {
             animation: fadeIn 0.65s var(--ease-out) 0.16s both;
@@ -936,6 +982,14 @@
             <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.flac,.aac,.m4a,.opus,.webm,.wma,audio/*" multiple hidden>
             <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
 
+            <form class="yt-import-row" id="ytImportForm" autocomplete="off">
+                <input type="text" id="ytImportInput" class="yt-import-input" placeholder="Скачать трек с YouTube / SoundCloud по названию или ссылке (например: Lil Peep - Star Shopping)...">
+                <button type="submit" class="btn btn-primary" id="ytImportBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Скачать трек
+                </button>
+            </form>
+
             <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Перетащите или выберите аудиофайлы">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 <span>Перетащите аудиофайлы или папки сюда — либо нажмите для выбора</span>
@@ -1441,6 +1495,48 @@
                 return true;
             }
             return Boolean(file.type && (file.type.startsWith('audio/') || file.type === 'application/ogg'));
+        }
+
+        let isYtImporting = false;
+        const YT_DL_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        const YT_SPIN_ICON = '<svg class="am-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+
+        async function importTrackFromYt(e) {
+            if (e) e.preventDefault();
+            if (isYtImporting) return;
+            const input = document.getElementById('ytImportInput');
+            const btn = document.getElementById('ytImportBtn');
+            const query = (input.value || '').trim();
+            if (!query) {
+                player.showToast('Введите название трека или ссылку YouTube / SoundCloud', 'info');
+                input.focus();
+                return;
+            }
+
+            isYtImporting = true;
+            input.disabled = true;
+            btn.disabled = true;
+            btn.innerHTML = `${YT_SPIN_ICON} Скачивание...`;
+
+            try {
+                const res = await fetch('/api/user-tracks/import-yt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || `Ошибка сервера (${res.status})`);
+                input.value = '';
+                player.showToast(data.message || 'Трек скачан и добавлен в медиатеку!', 'success');
+                await loadLibrary();
+            } catch (err) {
+                player.showToast(err.message || 'Не удалось скачать трек', 'error');
+            } finally {
+                isYtImporting = false;
+                input.disabled = false;
+                btn.disabled = false;
+                btn.innerHTML = `${YT_DL_ICON} Скачать трек`;
+            }
         }
 
         function setUploadBusy(busy) {
@@ -2018,6 +2114,8 @@
                 closeClearModal();
             }
         }, sigOpt);
+
+        document.getElementById('ytImportForm').addEventListener('submit', importTrackFromYt);
 
         document.getElementById('fileInput').addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
