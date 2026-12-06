@@ -731,7 +731,7 @@ async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
         '--no-warnings',
         '--no-progress',
         '--print-json',
-        '-f', 'bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio[ext=webm]/bestaudio',
+        '-f', 'bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio[ext=opus]/bestaudio[ext=webm]/bestaudio',
         '--max-filesize', '60M',
         '-o', outTemplate
     ];
@@ -812,8 +812,28 @@ async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
                 : `Не удалось скачать трек: ${rawMsg.split(/\r?\n/).filter(Boolean).slice(-2).join(' ').slice(0, 260)}`
         );
         cleanErr.status = err.status || 502;
+        cleanErr.expose = true;
         throw cleanErr;
     }
+}
+
+async function downloadAudioWithFallback(candidates) {
+    let lastErr = null;
+    for (const spec of candidates) {
+        if (!spec || !spec.target) continue;
+        try {
+            return await downloadAudioWithYtDlp(spec.target, Boolean(spec.isDirectUrl));
+        } catch (err) {
+            lastErr = err;
+            // Если утилита вообще не установлена — дальше пробовать бессмысленно
+            if (err.status === 503) throw err;
+        }
+    }
+    if (lastErr) throw lastErr;
+    const err = new Error('Трек не найден на YouTube и SoundCloud.');
+    err.status = 404;
+    err.expose = true;
+    throw err;
 }
 
 app.get('/api/downloader/status', async (req, res) => {
@@ -858,8 +878,14 @@ app.post('/api/tracks/:id/download', async (req, res, next) => {
 
         const jobPromise = (async () => {
             const cleanTitle = (track.title || '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim() || track.title;
-            const searchQuery = `ytsearch1:${track.artist_name} - ${cleanTitle} audio`;
-            const dl = await downloadAudioWithYtDlp(searchQuery, false);
+            const baseQ = `${track.artist_name} - ${cleanTitle}`.trim();
+            const plainQ = `${track.artist_name} ${cleanTitle}`.trim();
+            // Каскад источников: YouTube (audio) → SoundCloud (обходит SafeSearch/18+ цензуру YouTube) → обычный YouTube
+            const dl = await downloadAudioWithFallback([
+                { target: `ytsearch1:${baseQ} audio`, isDirectUrl: false },
+                { target: `scsearch1:${plainQ}`, isDirectUrl: false },
+                { target: `ytsearch1:${plainQ}`, isDirectUrl: false }
+            ]);
 
             let duration = Math.round(Number(dl.info.duration) || 0);
             try {
@@ -928,8 +954,12 @@ app.post('/api/user-tracks/import-yt', async (req, res, next) => {
             return res.status(400).json({ error: 'Некорректная ссылка' });
         }
 
-        const targetSpec = isUrl ? rawQuery : `ytsearch1:${rawQuery}`;
-        const dl = await downloadAudioWithYtDlp(targetSpec, isUrl);
+        const dl = isUrl
+            ? await downloadAudioWithYtDlp(rawQuery, true)
+            : await downloadAudioWithFallback([
+                { target: `ytsearch1:${rawQuery}`, isDirectUrl: false },
+                { target: `scsearch1:${rawQuery}`, isDirectUrl: false }
+            ]);
 
         let ytTitle = cleanYtTitle(dl.info.track || dl.info.title || rawQuery);
         let ytArtist = cleanYtUploader(dl.info.artist || dl.info.creator || dl.info.uploader || '');
@@ -1354,7 +1384,9 @@ app.use((err, req, res, next) => {
     }
 
     const status = err.status || 500;
-    const message = status >= 500 ? 'Внутренняя ошибка сервера' : (err.message || 'Ошибка запроса');
+    const message = err.expose
+        ? (err.message || 'Ошибка запроса')
+        : (status >= 500 ? 'Внутренняя ошибка сервера' : (err.message || 'Ошибка запроса'));
     if (status >= 500) {
         console.error('Ошибка сервера:', err);
     }
