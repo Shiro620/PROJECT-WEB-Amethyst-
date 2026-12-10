@@ -13,6 +13,9 @@ burmalda.db
 uploads/*
 !uploads/.gitkeep
 
+# Автоматически скачиваемые бинарные утилиты (yt-dlp)
+backend/bin/
+
 # Логи и отладка
 npm-debug.log*
 yarn-debug.log*

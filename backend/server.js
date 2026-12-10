@@ -2,9 +2,9 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { execFile } = require('child_process');
 const mm = require('music-metadata');
 const db = require('./db');
+const { execFileAsync, resolveYtDlpRunner } = require('./ytdlp');
 
 const app = express();
 const PORT = parseInt(process.env.PORT, 10) || 3000;
@@ -623,46 +623,7 @@ app.get('/api/tracks/:id/preview', async (req, res, next) => {
 
 // ==================== Автономный загрузчик аудио (yt-dlp) ====================
 
-let ytDlpRunnerCache = null; // { cmd, prefixArgs, version }
 const activeCatalogDownloads = new Map(); // trackId -> Promise
-
-function execFileAsync(cmd, args, options = {}) {
-    return new Promise((resolve, reject) => {
-        execFile(cmd, args, {
-            windowsHide: true,
-            maxBuffer: 10 * 1024 * 1024,
-            ...options
-        }, (err, stdout, stderr) => {
-            if (err) {
-                err.stdout = stdout;
-                err.stderr = stderr;
-                reject(err);
-            } else {
-                resolve({ stdout: String(stdout || ''), stderr: String(stderr || '') });
-            }
-        });
-    });
-}
-
-async function resolveYtDlpRunner() {
-    if (ytDlpRunnerCache) return ytDlpRunnerCache;
-    const candidates = [
-        { cmd: 'yt-dlp', prefixArgs: [] },
-        { cmd: 'python', prefixArgs: ['-m', 'yt_dlp'] },
-        { cmd: 'python3', prefixArgs: ['-m', 'yt_dlp'] }
-    ];
-    for (const c of candidates) {
-        try {
-            const { stdout } = await execFileAsync(c.cmd, [...c.prefixArgs, '--version'], { timeout: 8000 });
-            const ver = stdout.trim().split(/\r?\n/)[0];
-            if (ver) {
-                ytDlpRunnerCache = { ...c, version: ver };
-                return ytDlpRunnerCache;
-            }
-        } catch (e) {}
-    }
-    return null;
-}
 
 function isSupportedMediaUrl(raw) {
     try {
@@ -716,9 +677,9 @@ async function downloadCoverFromUrl(thumbUrl) {
 }
 
 async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
-    const runner = await resolveYtDlpRunner();
+    const runner = await resolveYtDlpRunner({ autoInstall: true });
     if (!runner) {
-        const err = new Error('Утилита yt-dlp не найдена на компьютере. Установите её: pip install yt-dlp');
+        const err = new Error('Утилита yt-dlp не найдена и не удалось установить её автоматически. Установите вручную: pip install yt-dlp');
         err.status = 503;
         throw err;
     }
@@ -1411,6 +1372,7 @@ async function start(port = PORT) {
         const srv = app.listen(port, () => {
             serverInstance = srv;
             console.log(`✅ Сервер Amethyst Music запущен на http://localhost:${port}`);
+            resolveYtDlpRunner({ autoInstall: true }).catch(() => {});
             resolve(srv);
         });
         srv.on('error', (err) => {
