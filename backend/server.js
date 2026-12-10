@@ -1,68 +1,58 @@
+/**
+ * Главный файл сервера Amethyst Music (Express + SQLite).
+ * Раздаёт страницы фронтенда, картинки и загруженные песни,
+ * а также обрабатывает API-запросы каталога и личной медиатеки.
+ */
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const mm = require('music-metadata');
 const db = require('./db');
-const { execFileAsync, resolveYtDlpRunner } = require('./ytdlp');
 
 const app = express();
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 
 const DEFAULT_ARTIST = 'Неизвестный исполнитель';
 const DEFAULT_ALBUM = 'Локальный файл';
-const PREVIEW_CACHE_TTL_MS = 10 * 60 * 1000; // 10 минут
 
-// Пути к директориям проекта
+// Основные папки проекта
 const ROOT_DIR = path.join(__dirname, '..');
 const FRONTEND_DIR = path.join(ROOT_DIR, 'frontend');
 const IMAGES_DIR = path.join(FRONTEND_DIR, 'images');
 const UPLOADS_DIR = path.resolve(ROOT_DIR, 'uploads');
 
+// Создаём папку uploads/, если её ещё нет
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
-// Белый список аудиоформатов и сопоставление MIME -> расширение
+// Разрешённые аудиоформаты для загрузки
 const ALLOWED_AUDIO_EXTS = new Set([
     '.mp3', '.wav', '.ogg', '.flac', '.aac', '.m4a', '.opus', '.webm', '.wma'
 ]);
 
 const MIME_TO_EXT = {
-    'audio/mpeg': '.mp3',
-    'audio/mp3': '.mp3',
-    'audio/wav': '.wav',
-    'audio/x-wav': '.wav',
-    'audio/wave': '.wav',
-    'audio/ogg': '.ogg',
-    'application/ogg': '.ogg',
-    'audio/flac': '.flac',
-    'audio/x-flac': '.flac',
-    'audio/aac': '.aac',
-    'audio/mp4': '.m4a',
-    'audio/x-m4a': '.m4a',
-    'audio/m4a': '.m4a',
-    'audio/opus': '.opus',
-    'audio/webm': '.webm',
-    'audio/x-ms-wma': '.wma'
+    'audio/mpeg': '.mp3', 'audio/mp3': '.mp3',
+    'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/wave': '.wav',
+    'audio/ogg': '.ogg', 'application/ogg': '.ogg',
+    'audio/flac': '.flac', 'audio/x-flac': '.flac',
+    'audio/aac': '.aac', 'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a',
+    'audio/opus': '.opus', 'audio/webm': '.webm', 'audio/x-ms-wma': '.wma'
 };
 
-/**
- * Декодирует имя файла из latin1 в UTF-8, если multer передал байты UTF-8 как latin1.
- */
+// ==================== Вспомогательные функции ====================
+
+// Чинит кодировку кириллицы в именах файлов (multer иногда присылает UTF-8 как Latin-1)
 function decodeOriginalName(name) {
     if (typeof name !== 'string' || !name) return '';
     if (/[^\x00-\xff]/.test(name)) return name;
     try {
         const decoded = Buffer.from(name, 'latin1').toString('utf8');
-        if (decoded && !decoded.includes('\uFFFD')) {
-            return decoded;
-        }
+        if (decoded && !decoded.includes('\uFFFD')) return decoded;
     } catch (e) {}
     return name;
 }
 
-/**
- * Безопасно разрешает путь к файлу строго внутри папки uploads/.
- */
+// Возвращает безопасный путь строго внутри папки uploads/ (защита от путей вроде "../server.js")
 function resolveUploadPath(filename) {
     if (typeof filename !== 'string' || !filename.trim()) return null;
     const base = path.basename(filename.trim());
@@ -72,32 +62,7 @@ function resolveUploadPath(filename) {
     return resolved;
 }
 
-/**
- * Возвращает безопасный путь к аудиофайлу трека на диске.
- */
-function getTrackDiskPath(track) {
-    if (!track) return null;
-    const byName = resolveUploadPath(track.filename);
-    if (byName && fs.existsSync(byName)) return byName;
-    if (typeof track.filepath === 'string' && track.filepath.trim()) {
-        const resolved = path.resolve(track.filepath);
-        if (resolved.startsWith(UPLOADS_DIR + path.sep) && fs.existsSync(resolved)) {
-            return resolved;
-        }
-    }
-    return byName;
-}
-
-function coverExistsOnDisk(cover) {
-    if (typeof cover !== 'string' || !cover.trim()) return false;
-    if (cover.startsWith('cover-')) {
-        const p = resolveUploadPath(cover);
-        return !!(p && fs.existsSync(p));
-    }
-    const imgPath = path.resolve(IMAGES_DIR, path.basename(cover));
-    return imgPath.startsWith(path.resolve(IMAGES_DIR) + path.sep) && fs.existsSync(imgPath);
-}
-
+// Превращает строку из таблицы user_tracks в объект для ответа браузеру (без внутреннего пути filepath)
 function serializeUserTrack(row) {
     if (!row) return null;
     return {
@@ -116,12 +81,14 @@ function serializeUserTrack(row) {
     };
 }
 
+// Проверяет, что ID из URL — это положительное целое число
 function parsePositiveInt(val) {
     if (typeof val !== 'string' || !/^\d+$/.test(val)) return null;
     const num = Number(val);
     return Number.isSafeInteger(num) && num > 0 ? num : null;
 }
 
+// Удаляет файл с диска, не падая, если файла уже нет
 function safeUnlink(filePath) {
     if (!filePath) return;
     try {
@@ -129,117 +96,36 @@ function safeUnlink(filePath) {
     } catch (e) {}
 }
 
-// Настройка Multer для аудиофайлов
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, UPLOADS_DIR),
-    filename: (req, file, cb) => {
-        const rawExt = path.extname(file.originalname || '').toLowerCase();
-        const mime = (file.mimetype || '').toLowerCase();
-        const ext = ALLOWED_AUDIO_EXTS.has(rawExt) ? rawExt : (MIME_TO_EXT[mime] || '.mp3');
-        const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1e9) + ext;
-        cb(null, uniqueName);
-    }
-});
-
-const upload = multer({
-    storage,
-    limits: {
-        fileSize: 100 * 1024 * 1024, // 100 МБ на файл
-        files: 50
-    },
-    fileFilter: (req, file, cb) => {
-        const ext = path.extname(file.originalname || '').toLowerCase();
-        const mime = (file.mimetype || '').toLowerCase();
-        const extAllowed = ALLOWED_AUDIO_EXTS.has(ext);
-        const mimeAllowed = mime.startsWith('audio/') || mime === 'application/ogg';
-
-        if (extAllowed || (!ext && mimeAllowed)) {
-            return cb(null, true);
-        }
-
-        const err = new Error('Неподдерживаемый формат файла. Разрешены только аудиофайлы (MP3, WAV, OGG, FLAC, AAC, M4A, OPUS, WEBM, WMA).');
-        err.status = 400;
-        return cb(err);
-    }
-});
-
-// Базовые заголовки безопасности
-app.use((req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'same-origin');
-    next();
-});
-
-// Статические файлы
-app.use(express.static(FRONTEND_DIR));
-app.use('/images', express.static(IMAGES_DIR));
-app.use(express.static(IMAGES_DIR));
-app.use('/uploads', express.static(UPLOADS_DIR, { dotfiles: 'ignore', index: false }));
-app.use(express.json());
-
-// ==================== Умное извлечение тегов ====================
-
-/**
- * Нормализует строку для сопоставления названий треков/артистов с каталогом.
- */
+// Очищает строку от регистра, буквы «ё» и знаков препинания для сравнения названий с каталогом
 function normalizeForMatch(str) {
     if (typeof str !== 'string') return '';
     return str
         .toLowerCase()
         .replace(/ё/g, 'е')
-        .replace(/\[(official|lyric|lyrics|audio|video|visualizer|explicit|hd|hq)[^\]]*\]/gi, '')
-        .replace(/\((official\s*(music\s*)?(video|audio)|lyric\s*video|lyrics|audio|visualizer|explicit|hd|hq|(feat|ft)\.?\s*[^)]*)\)/gi, '')
+        .replace(/\[[^\]]*\]|\([^)]*\)/g, '')
         .replace(/[^a-zа-я0-9]/gi, '');
 }
 
-function artistsMatch(normA, normB) {
-    if (!normA || !normB) return false;
-    if (normA === normB) return true;
-    return normA.length >= 3 && normB.length >= 3 && (normA.includes(normB) || normB.includes(normA));
-}
-
-async function loadCatalogCache() {
-    return db.allAsync(`
-        SELECT t.title as track_title, a.title as album_title, a.cover as album_cover, ar.name as artist_name
-        FROM tracks t
-        JOIN albums a ON a.id = t.album_id
-        JOIN artists ar ON ar.id = a.artist_id
-    `);
-}
-
-async function extractMetadata(filePath, originalFilename, existing = null, catalogCache = null) {
-    const cleanFilenameBase = (originalFilename || '').replace(/\.[^/.]+$/, '').trim();
-    let title = cleanFilenameBase || 'Без названия';
+// Извлекает название, артиста, альбом, длительность и обложку из аудиофайла
+async function extractMetadata(filePath, originalFilename, catalogCache) {
+    let title = (originalFilename || '').replace(/\.[^/.]+$/, '').trim() || 'Без названия';
     let artist = DEFAULT_ARTIST;
     let album = DEFAULT_ALBUM;
-    let duration = existing && existing.duration ? existing.duration : 0;
-    let cover = existing && existing.cover && coverExistsOnDisk(existing.cover) ? existing.cover : null;
+    let duration = 0;
+    let cover = null;
 
-    let hasId3Title = false;
-    let hasId3Artist = false;
-    let hasId3Album = false;
-
-    // 1. Чтение тегов ID3 / Vorbis / MP4
+    // 1. Читаем ID3-теги и вшитую обложку из самого файла
     try {
         const meta = await mm.parseFile(filePath);
         if (meta.common) {
-            if (meta.common.title && meta.common.title.trim()) {
-                title = meta.common.title.trim();
-                hasId3Title = true;
-            }
-            if (meta.common.artist && meta.common.artist.trim()) {
-                artist = meta.common.artist.trim();
-                hasId3Artist = true;
-            }
-            if (meta.common.album && meta.common.album.trim()) {
-                album = meta.common.album.trim();
-                hasId3Album = true;
-            }
+            if (meta.common.title && meta.common.title.trim()) title = meta.common.title.trim();
+            if (meta.common.artist && meta.common.artist.trim()) artist = meta.common.artist.trim();
+            if (meta.common.album && meta.common.album.trim()) album = meta.common.album.trim();
 
-            if (!cover && meta.common.picture && meta.common.picture.length > 0) {
+            if (meta.common.picture && meta.common.picture.length > 0) {
                 const pic = meta.common.picture[0];
                 const ext = pic.format && pic.format.includes('png') ? '.png' : '.jpg';
-                const coverName = 'cover-' + Date.now() + '-' + Math.round(Math.random() * 1e6) + ext;
+                const coverName = `cover-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
                 const coverPath = resolveUploadPath(coverName);
                 if (coverPath) {
                     await fs.promises.writeFile(coverPath, pic.data);
@@ -252,219 +138,75 @@ async function extractMetadata(filePath, originalFilename, existing = null, cata
         }
     } catch (e) {}
 
-    // 2. Сохранение пользовательских/существующих метаданных при пересканировании, если в ID3 пусто
-    const existingHasArtist = existing && existing.artist && existing.artist !== DEFAULT_ARTIST;
-    const existingHasAlbum = existing && existing.album && existing.album !== DEFAULT_ALBUM;
-    const existingHasTitle = existing && existing.title && existing.title.trim();
-
-    if (!hasId3Title && existingHasTitle) {
-        title = existing.title.trim();
-    }
-    if (!hasId3Artist && existingHasArtist) {
-        artist = existing.artist.trim();
-    }
-    if (!hasId3Album && existingHasAlbum) {
-        album = existing.album.trim();
-    }
-
-    // 3. Определение из имени файла "Исполнитель - Название" (только если артист ещё неизвестен)
+    // 2. Если артист не указан в тегах — пробуем разделить имя файла вида "Исполнитель - Название"
     if (artist === DEFAULT_ARTIST) {
-        const dashMatch = title.match(/^(.+?)\s+[-—–]\s+(.+)$/) || title.match(/^([^—–]+)[—–](.+)$/);
+        const dashMatch = title.match(/^(.+?)\s+[-—–]\s+(.+)$/);
         if (dashMatch && dashMatch[1].trim() && dashMatch[2].trim()) {
             artist = dashMatch[1].trim();
             title = dashMatch[2].trim();
         }
     }
 
-    // 4. Точное сопоставление с каталогом базы данных
-    try {
-        const cleanTitle = normalizeForMatch(title);
-        if (cleanTitle.length >= 3) {
-            const catalog = Array.isArray(catalogCache) ? catalogCache : await loadCatalogCache();
-            const normArtist = artist !== DEFAULT_ARTIST ? normalizeForMatch(artist) : '';
-
-            for (const cat of catalog) {
-                const catClean = normalizeForMatch(cat.track_title);
-                if (!catClean) continue;
-
-                const catArtist = normalizeForMatch(cat.artist_name);
-                if (normArtist && !artistsMatch(normArtist, catArtist)) {
-                    continue;
-                }
-
-                const exactTitleMatch = cleanTitle === catClean;
-                const partialArtistScopedMatch = normArtist &&
-                    cleanTitle.length >= 4 &&
-                    catClean.length >= 4 &&
-                    (cleanTitle.includes(catClean) || catClean.includes(cleanTitle));
-
-                if (exactTitleMatch || partialArtistScopedMatch) {
-                    if (artist === DEFAULT_ARTIST) artist = cat.artist_name;
-                    if (album === DEFAULT_ALBUM) album = cat.album_title;
-                    if (!cover && cat.album_cover) cover = cat.album_cover;
-                    break;
-                }
+    // 3. Ищем совпадение в каталоге БД, чтобы автоматически подставить альбом и обложку
+    const cleanTitle = normalizeForMatch(title);
+    if (cleanTitle.length >= 3 && Array.isArray(catalogCache)) {
+        const normArtist = artist !== DEFAULT_ARTIST ? normalizeForMatch(artist) : '';
+        for (const cat of catalogCache) {
+            const catTitle = normalizeForMatch(cat.track_title);
+            const catArtist = normalizeForMatch(cat.artist_name);
+            if (!catTitle) continue;
+            if (normArtist && catArtist && normArtist !== catArtist && !catArtist.includes(normArtist) && !normArtist.includes(catArtist)) {
+                continue;
+            }
+            if (cleanTitle === catTitle) {
+                if (artist === DEFAULT_ARTIST) artist = cat.artist_name;
+                if (album === DEFAULT_ALBUM) album = cat.album_title;
+                if (!cover && cat.album_cover) cover = cat.album_cover;
+                break;
             }
         }
-    } catch (e) {}
+    }
 
     return { title, artist, album, duration, cover };
 }
 
-// Автообогащение треков с пропущенными тегами при запуске
-async function enrichExistingTracks() {
-    try {
-        const tracks = await db.allAsync(
-            "SELECT * FROM user_tracks WHERE artist = ? OR duration IS NULL OR duration = 0",
-            [DEFAULT_ARTIST]
-        );
-        if (!tracks.length) return;
-        const catalogCache = await loadCatalogCache();
-        for (const t of tracks) {
-            const diskPath = getTrackDiskPath(t);
-            if (diskPath && fs.existsSync(diskPath)) {
-                const meta = await extractMetadata(
-                    diskPath,
-                    t.original_name || t.title || t.filename,
-                    t,
-                    catalogCache
-                );
-                await db.runAsync(
-                    "UPDATE user_tracks SET title = ?, artist = ?, album = ?, duration = ?, cover = COALESCE(?, cover) WHERE id = ?",
-                    [meta.title, meta.artist, meta.album, meta.duration, meta.cover, t.id]
-                );
-            }
-        }
-    } catch (e) {}
-}
+// ==================== Настройка Multer и Express ====================
 
-// ==================== Официальные 30-сек превью для треков каталога ====================
-
-const previewCache = new Map();
-
-async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-        const res = await fetch(url, {
-            signal: controller.signal,
-            headers: { 'User-Agent': 'AmethystMusic/1.0' }
-        });
-        if (!res.ok) return null;
-        return await res.json();
-    } catch (e) {
-        return null;
-    } finally {
-        clearTimeout(timer);
+// Сохраняем загружаемые треки в uploads/ под уникальными именами (время + случайное число)
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+    filename: (req, file, cb) => {
+        const rawExt = path.extname(file.originalname || '').toLowerCase();
+        const mime = (file.mimetype || '').toLowerCase();
+        const ext = ALLOWED_AUDIO_EXTS.has(rawExt) ? rawExt : (MIME_TO_EXT[mime] || '.mp3');
+        cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
     }
-}
+});
 
-function pickBestPreviewCandidate(items, targetTitle, targetArtist) {
-    if (!Array.isArray(items) || !items.length) return null;
-    const normTargetTitle = normalizeForMatch(targetTitle);
-    const normTargetArtist = normalizeForMatch(targetArtist);
-    if (!normTargetTitle) return null;
-
-    let bestItem = null;
-    let bestScore = 0;
-
-    for (const item of items) {
-        if (!item || !item.previewUrl) continue;
-        const candTitle = normalizeForMatch(item.title || '');
-        const candArtist = normalizeForMatch(item.artist || '');
-        if (!candTitle) continue;
-
-        const artistMatches = normTargetArtist
-            ? (artistsMatch(candArtist, normTargetArtist) || candTitle.includes(normTargetArtist))
-            : true;
-        if (!artistMatches) continue;
-
-        let score = 0;
-        if (candTitle === normTargetTitle) {
-            score = 100;
-        } else if (candTitle.length >= 4 && normTargetTitle.length >= 4 &&
-            (candTitle.includes(normTargetTitle) || normTargetTitle.includes(candTitle))) {
-            score = 60;
+const upload = multer({
+    storage,
+    limits: { fileSize: 100 * 1024 * 1024, files: 50 }, // до 100 МБ на файл, до 50 файлов за раз
+    fileFilter: (req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const mime = (file.mimetype || '').toLowerCase();
+        if (ALLOWED_AUDIO_EXTS.has(ext) || (!ext && (mime.startsWith('audio/') || mime === 'application/ogg'))) {
+            return cb(null, true);
         }
-
-        if (score > bestScore) {
-            bestScore = score;
-            bestItem = item;
-        }
+        const err = new Error('Разрешены только аудиофайлы (MP3, WAV, OGG, FLAC, AAC, M4A, OPUS, WEBM, WMA).');
+        err.status = 400;
+        return cb(err);
     }
+});
 
-    return bestItem;
-}
+// Раздача статических файлов (фронтенд, картинки каталога, загруженная музыка) и разбор JSON
+app.use(express.static(FRONTEND_DIR));
+app.use('/images', express.static(IMAGES_DIR));
+app.use('/uploads', express.static(UPLOADS_DIR, { dotfiles: 'ignore', index: false }));
+app.use(express.json());
 
-async function searchOfficialPreview(artistName, trackTitle) {
-    const cleanSearchTitle = (trackTitle || '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim() || trackTitle;
-    const queries = Array.from(new Set([
-        `${artistName} ${trackTitle}`.trim(),
-        `${artistName} ${cleanSearchTitle}`.trim()
-    ]));
+// ==================== API: Статистика и каталог ====================
 
-    // 1. Deezer Search API
-    for (const q of queries) {
-        const data = await fetchJsonWithTimeout(
-            `https://api.deezer.com/search?limit=8&q=${encodeURIComponent(q)}`
-        );
-        const candidates = (data && Array.isArray(data.data) ? data.data : []).map(x => ({
-            title: x.title || x.title_short || '',
-            artist: x.artist && x.artist.name ? x.artist.name : '',
-            previewUrl: x.preview || ''
-        }));
-        const best = pickBestPreviewCandidate(candidates, trackTitle, artistName);
-        if (best) return best.previewUrl;
-    }
-
-    // 2. iTunes Search API (US, затем RU)
-    for (const country of ['US', 'RU']) {
-        for (const q of queries) {
-            const data = await fetchJsonWithTimeout(
-                `https://itunes.apple.com/search?media=music&entity=song&country=${country}&limit=8&term=${encodeURIComponent(q)}`
-            );
-            const candidates = (data && Array.isArray(data.results) ? data.results : []).map(x => ({
-                title: x.trackName || '',
-                artist: x.artistName || '',
-                previewUrl: x.previewUrl || ''
-            }));
-            const best = pickBestPreviewCandidate(candidates, trackTitle, artistName);
-            if (best) return best.previewUrl;
-        }
-    }
-
-    return null;
-}
-
-async function findMatchingLibraryTrack(trackTitle, artistName) {
-    const userTracks = await db.allAsync('SELECT * FROM user_tracks ORDER BY created_at DESC, id DESC');
-    const cleanTarget = normalizeForMatch(trackTitle);
-    const normTargetArtist = normalizeForMatch(artistName);
-    if (!cleanTarget) return null;
-
-    for (const t of userTracks) {
-        const diskPath = getTrackDiskPath(t);
-        if (!diskPath || !fs.existsSync(diskPath)) continue;
-
-        const cleanT = normalizeForMatch(t.title || t.original_name || '');
-        if (!cleanT) continue;
-
-        const normUserArtist = normalizeForMatch(t.artist || '');
-        const hasKnownArtist = normUserArtist && normUserArtist !== normalizeForMatch(DEFAULT_ARTIST);
-        if (hasKnownArtist && normTargetArtist && !artistsMatch(normUserArtist, normTargetArtist)) {
-            continue;
-        }
-
-        if (cleanT === cleanTarget || (hasKnownArtist && cleanT.length >= 4 && cleanTarget.length >= 4 &&
-            (cleanT.includes(cleanTarget) || cleanTarget.includes(cleanT)))) {
-            return t;
-        }
-    }
-    return null;
-}
-
-// ==================== API: Статистика, Артисты, Альбомы и Превью ====================
-
+// Сводная статистика для главной страницы
 app.get('/api/stats', async (req, res, next) => {
     try {
         const row = await db.getAsync(`
@@ -473,29 +215,25 @@ app.get('/api/stats', async (req, res, next) => {
                 (SELECT COUNT(*) FROM albums) AS albums,
                 (SELECT COUNT(*) FROM tracks) AS tracks,
                 (SELECT COUNT(*) FROM user_tracks) AS userTracks,
-                (SELECT COUNT(*) FROM user_tracks WHERE is_favorite = 1) AS favorites,
-                (SELECT COUNT(*) FROM playlists) AS playlists
+                (SELECT COUNT(*) FROM user_tracks WHERE is_favorite = 1) AS favorites
         `);
         res.json({
             artists: row ? row.artists : 0,
             albums: row ? row.albums : 0,
             tracks: row ? row.tracks : 0,
             userTracks: row ? row.userTracks : 0,
-            favorites: row ? row.favorites : 0,
-            playlists: row ? row.playlists : 0
+            favorites: row ? row.favorites : 0
         });
     } catch (err) {
         next(err);
     }
 });
 
+// Список всех исполнителей каталога вместе с количеством их альбомов и треков
 app.get('/api/artists', async (req, res, next) => {
     try {
         const artists = await db.allAsync(`
-            SELECT
-                a.*,
-                COUNT(DISTINCT al.id) AS albumCount,
-                COUNT(t.id) AS trackCount
+            SELECT a.*, COUNT(DISTINCT al.id) AS albumCount, COUNT(t.id) AS trackCount
             FROM artists a
             LEFT JOIN albums al ON al.artist_id = a.id
             LEFT JOIN tracks t ON t.album_id = al.id
@@ -508,6 +246,7 @@ app.get('/api/artists', async (req, res, next) => {
     }
 });
 
+// Карточка одного исполнителя и его дискография
 app.get('/api/artists/:id', async (req, res, next) => {
     try {
         const artistId = parsePositiveInt(req.params.id);
@@ -531,13 +270,14 @@ app.get('/api/artists/:id', async (req, res, next) => {
     }
 });
 
+// Информация об альбоме и полный список его треков
 app.get('/api/albums/:id', async (req, res, next) => {
     try {
         const albumId = parsePositiveInt(req.params.id);
         if (!albumId) return res.status(400).json({ error: 'Некорректный ID альбома' });
 
         const album = await db.getAsync(`
-            SELECT al.*, ar.name AS artist_name, ar.image AS artist_image
+            SELECT al.*, ar.name AS artist_name
             FROM albums al
             LEFT JOIN artists ar ON ar.id = al.artist_id
             WHERE al.id = ?
@@ -554,435 +294,9 @@ app.get('/api/albums/:id', async (req, res, next) => {
     }
 });
 
-app.get('/api/tracks/:id/preview', async (req, res, next) => {
-    try {
-        const trackId = parsePositiveInt(req.params.id);
-        if (!trackId) return res.status(400).json({ error: 'Некорректный ID трека' });
+// ==================== API: Моя музыка (пользовательские треки) ====================
 
-        const track = await db.getAsync(`
-            SELECT t.*, al.title AS album_title, al.cover AS album_cover, ar.name AS artist_name
-            FROM tracks t
-            JOIN albums al ON al.id = t.album_id
-            JOIN artists ar ON ar.id = al.artist_id
-            WHERE t.id = ?
-        `, [trackId]);
-
-        if (!track) return res.status(404).json({ error: 'Трек не найден в каталоге' });
-
-        // Приоритет 1: полный файл из личной библиотеки пользователя
-        const libMatch = await findMatchingLibraryTrack(track.title, track.artist_name);
-        if (libMatch) {
-            return res.json({
-                source: 'library',
-                url: `/uploads/${encodeURIComponent(libMatch.filename)}`,
-                duration: libMatch.duration || 0,
-                track: serializeUserTrack(libMatch)
-            });
-        }
-
-        // Приоритет 2: кэшированное официальное 30-сек превью
-        const cached = previewCache.get(trackId);
-        if (cached && cached.expiresAt > Date.now()) {
-            if (!cached.url) {
-                return res.status(404).json({ error: 'Превью для этого трека не найдено. Загрузите файл в «Мою музыку».' });
-            }
-            return res.json({
-                source: 'preview',
-                url: cached.url,
-                duration: 30,
-                title: track.title,
-                artist: track.artist_name,
-                album: track.album_title,
-                cover: track.album_cover
-            });
-        }
-
-        const previewUrl = await searchOfficialPreview(track.artist_name, track.title);
-        previewCache.set(trackId, {
-            url: previewUrl,
-            expiresAt: Date.now() + PREVIEW_CACHE_TTL_MS
-        });
-
-        if (!previewUrl) {
-            return res.status(404).json({ error: 'Превью для этого трека не найдено. Загрузите файл в «Мою музыку».' });
-        }
-
-        res.json({
-            source: 'preview',
-            url: previewUrl,
-            duration: 30,
-            title: track.title,
-            artist: track.artist_name,
-            album: track.album_title,
-            cover: track.album_cover
-        });
-    } catch (err) {
-        next(err);
-    }
-});
-
-// ==================== Автономный загрузчик аудио (yt-dlp) ====================
-
-const activeCatalogDownloads = new Map(); // trackId -> Promise
-
-function isSupportedMediaUrl(raw) {
-    try {
-        const u = new URL(raw);
-        return u.protocol === 'http:' || u.protocol === 'https:';
-    } catch (e) {
-        return false;
-    }
-}
-
-function cleanYtTitle(rawTitle) {
-    if (typeof rawTitle !== 'string') return '';
-    return rawTitle
-        .replace(/\[(official|lyric|lyrics|audio|video|visualizer|explicit|hd|hq|4k)[^\]]*\]/gi, '')
-        .replace(/\((official\s*(music\s*)?(video|audio)|lyric\s*video|lyrics|audio|visualizer|explicit|hd|hq|4k)\)/gi, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-}
-
-function cleanYtUploader(raw) {
-    if (typeof raw !== 'string') return '';
-    return raw.replace(/\s*-\s*Topic$/i, '').trim();
-}
-
-async function downloadCoverFromUrl(thumbUrl) {
-    if (!thumbUrl || !isSupportedMediaUrl(thumbUrl)) return null;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
-    try {
-        const res = await fetch(thumbUrl, {
-            signal: controller.signal,
-            headers: { 'User-Agent': 'AmethystMusic/1.0' }
-        });
-        if (!res.ok) return null;
-        const ctype = (res.headers.get('content-type') || '').toLowerCase();
-        if (!ctype.startsWith('image/')) return null;
-        const arrBuf = await res.arrayBuffer();
-        const buf = Buffer.from(arrBuf);
-        if (!buf.length || buf.length > 5 * 1024 * 1024) return null;
-        const ext = ctype.includes('png') ? '.png' : (ctype.includes('webp') ? '.webp' : '.jpg');
-        const coverName = `cover-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
-        const coverPath = resolveUploadPath(coverName);
-        if (!coverPath) return null;
-        await fs.promises.writeFile(coverPath, buf);
-        return coverName;
-    } catch (e) {
-        return null;
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
-async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
-    const runner = await resolveYtDlpRunner({ autoInstall: true });
-    if (!runner) {
-        const err = new Error('Утилита yt-dlp не найдена и не удалось установить её автоматически. Установите вручную: pip install yt-dlp');
-        err.status = 503;
-        throw err;
-    }
-
-    const filePrefix = `yt-${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    const outTemplate = path.join(UPLOADS_DIR, `${filePrefix}.%(ext)s`);
-    const args = [
-        ...runner.prefixArgs,
-        '--no-playlist',
-        '--no-warnings',
-        '--no-progress',
-        '--print-json',
-        '-f', 'bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio[ext=opus]/bestaudio[ext=webm]/bestaudio',
-        '--max-filesize', '60M',
-        '-o', outTemplate
-    ];
-    if (!isDirectUrl) {
-        args.push('--match-filter', 'duration < 1200');
-    }
-    args.push(targetSpec);
-
-    try {
-        const { stdout } = await execFileAsync(runner.cmd, args, { timeout: 95000 });
-        const jsonLine = stdout.trim().split(/\r?\n/).reverse().find(l => l.trim().startsWith('{'));
-        const info = jsonLine ? JSON.parse(jsonLine) : {};
-
-        // Находим реально сохранённый файл строго внутри UPLOADS_DIR
-        let savedPath = null;
-        const candPaths = [];
-        if (Array.isArray(info.requested_downloads) && info.requested_downloads[0] && info.requested_downloads[0].filepath) {
-            candPaths.push(info.requested_downloads[0].filepath);
-        }
-        if (info._filename) candPaths.push(info._filename);
-
-        for (const cp of candPaths) {
-            const safeP = resolveUploadPath(path.basename(cp));
-            if (safeP && fs.existsSync(safeP)) {
-                savedPath = safeP;
-                break;
-            }
-        }
-        if (!savedPath) {
-            const entries = await fs.promises.readdir(UPLOADS_DIR);
-            const matched = entries.find(f => f.startsWith(`${filePrefix}.`) && !f.endsWith('.part') && !f.endsWith('.ytdl'));
-            if (matched) savedPath = resolveUploadPath(matched);
-        }
-        if (!savedPath || !fs.existsSync(savedPath)) {
-            throw new Error('yt-dlp завершил работу, но аудиофайл не был сохранён (возможно, трек недоступен или превышает лимит 60 МБ).');
-        }
-
-        const ext = path.extname(savedPath).toLowerCase();
-        if (!ALLOWED_AUDIO_EXTS.has(ext)) {
-            safeUnlink(savedPath);
-            throw new Error(`Неподдерживаемый формат аудио (${ext || 'unknown'}).`);
-        }
-
-        const stat = await fs.promises.stat(savedPath);
-        const extMimeMap = {
-            '.m4a': 'audio/mp4',
-            '.mp3': 'audio/mpeg',
-            '.webm': 'audio/webm',
-            '.opus': 'audio/opus',
-            '.ogg': 'audio/ogg',
-            '.aac': 'audio/aac',
-            '.flac': 'audio/flac',
-            '.wav': 'audio/wav'
-        };
-
-        return {
-            filepath: savedPath,
-            filename: path.basename(savedPath),
-            size: stat.size,
-            mimetype: extMimeMap[ext] || 'audio/mp4',
-            info
-        };
-    } catch (err) {
-        // Чистим временные/недокачанные файлы при ошибке
-        try {
-            const entries = await fs.promises.readdir(UPLOADS_DIR);
-            for (const f of entries) {
-                if (f.startsWith(`${filePrefix}.`)) {
-                    safeUnlink(resolveUploadPath(f));
-                }
-            }
-        } catch (e) {}
-
-        const rawMsg = String(err.stderr || err.message || 'Ошибка скачивания');
-        const cleanErr = new Error(
-            rawMsg.includes('timed out') || err.killed
-                ? 'Превышено время ожидания скачивания (95 сек).'
-                : `Не удалось скачать трек: ${rawMsg.split(/\r?\n/).filter(Boolean).slice(-2).join(' ').slice(0, 260)}`
-        );
-        cleanErr.status = err.status || 502;
-        cleanErr.expose = true;
-        throw cleanErr;
-    }
-}
-
-async function downloadAudioWithFallback(candidates) {
-    let lastErr = null;
-    for (const spec of candidates) {
-        if (!spec || !spec.target) continue;
-        try {
-            return await downloadAudioWithYtDlp(spec.target, Boolean(spec.isDirectUrl));
-        } catch (err) {
-            lastErr = err;
-            // Если утилита вообще не установлена — дальше пробовать бессмысленно
-            if (err.status === 503) throw err;
-        }
-    }
-    if (lastErr) throw lastErr;
-    const err = new Error('Трек не найден на YouTube и SoundCloud.');
-    err.status = 404;
-    err.expose = true;
-    throw err;
-}
-
-app.get('/api/downloader/status', async (req, res) => {
-    const runner = await resolveYtDlpRunner();
-    res.json({
-        available: Boolean(runner),
-        version: runner ? runner.version : null
-    });
-});
-
-app.post('/api/tracks/:id/download', async (req, res, next) => {
-    try {
-        const trackId = parsePositiveInt(req.params.id);
-        if (!trackId) return res.status(400).json({ error: 'Некорректный ID трека' });
-
-        const track = await db.getAsync(`
-            SELECT t.*, al.title AS album_title, al.cover AS album_cover, ar.name AS artist_name
-            FROM tracks t
-            JOIN albums al ON al.id = t.album_id
-            JOIN artists ar ON ar.id = al.artist_id
-            WHERE t.id = ?
-        `, [trackId]);
-
-        if (!track) return res.status(404).json({ error: 'Трек не найден в каталоге' });
-
-        // Уже есть в библиотеке — не качаем повторно
-        const existing = await findMatchingLibraryTrack(track.title, track.artist_name);
-        if (existing) {
-            previewCache.delete(trackId);
-            return res.json({
-                alreadyExists: true,
-                message: 'Трек уже есть в вашей медиатеке',
-                track: serializeUserTrack(existing)
-            });
-        }
-
-        // Защита от двойного клика по одному и тому же треку
-        if (activeCatalogDownloads.has(trackId)) {
-            const result = await activeCatalogDownloads.get(trackId);
-            return res.json(result);
-        }
-
-        const jobPromise = (async () => {
-            const cleanTitle = (track.title || '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim() || track.title;
-            const baseQ = `${track.artist_name} - ${cleanTitle}`.trim();
-            const plainQ = `${track.artist_name} ${cleanTitle}`.trim();
-            // Каскад источников: YouTube (audio) → SoundCloud (обходит SafeSearch/18+ цензуру YouTube) → обычный YouTube
-            const dl = await downloadAudioWithFallback([
-                { target: `ytsearch1:${baseQ} audio`, isDirectUrl: false },
-                { target: `scsearch1:${plainQ}`, isDirectUrl: false },
-                { target: `ytsearch1:${plainQ}`, isDirectUrl: false }
-            ]);
-
-            let duration = Math.round(Number(dl.info.duration) || 0);
-            try {
-                const parsed = await mm.parseFile(dl.filepath);
-                if (parsed.format && parsed.format.duration) {
-                    duration = Math.round(parsed.format.duration);
-                }
-            } catch (e) {}
-
-            let cover = (track.album_cover && coverExistsOnDisk(track.album_cover)) ? track.album_cover : null;
-            if (!cover && dl.info.thumbnail) {
-                cover = await downloadCoverFromUrl(dl.info.thumbnail);
-            }
-
-            const originalName = `${track.artist_name} - ${track.title}${path.extname(dl.filename)}`;
-            const ins = await db.runAsync(
-                `INSERT INTO user_tracks (title, artist, album, filename, filepath, original_name, size, type, duration, cover)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                [
-                    track.title,
-                    track.artist_name || DEFAULT_ARTIST,
-                    track.album_title || DEFAULT_ALBUM,
-                    dl.filename,
-                    dl.filepath,
-                    originalName,
-                    dl.size,
-                    dl.mimetype,
-                    duration,
-                    cover
-                ]
-            );
-
-            previewCache.delete(trackId);
-            const inserted = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [ins.lastID]);
-            return {
-                alreadyExists: false,
-                message: `Трек «${track.title}» скачан и добавлен в медиатеку`,
-                track: serializeUserTrack(inserted)
-            };
-        })();
-
-        activeCatalogDownloads.set(trackId, jobPromise);
-        try {
-            const payload = await jobPromise;
-            res.status(payload.alreadyExists ? 200 : 201).json(payload);
-        } finally {
-            activeCatalogDownloads.delete(trackId);
-        }
-    } catch (err) {
-        next(err);
-    }
-});
-
-app.post('/api/user-tracks/import-yt', async (req, res, next) => {
-    try {
-        const rawQuery = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
-        if (!rawQuery) {
-            return res.status(400).json({ error: 'Введите название трека или ссылку YouTube / SoundCloud' });
-        }
-        if (rawQuery.length > 320) {
-            return res.status(400).json({ error: 'Слишком длинный запрос (максимум 320 символов)' });
-        }
-
-        const isUrl = /^https?:\/\//i.test(rawQuery);
-        if (isUrl && !isSupportedMediaUrl(rawQuery)) {
-            return res.status(400).json({ error: 'Некорректная ссылка' });
-        }
-
-        const dl = isUrl
-            ? await downloadAudioWithYtDlp(rawQuery, true)
-            : await downloadAudioWithFallback([
-                { target: `ytsearch1:${rawQuery}`, isDirectUrl: false },
-                { target: `scsearch1:${rawQuery}`, isDirectUrl: false }
-            ]);
-
-        let ytTitle = cleanYtTitle(dl.info.track || dl.info.title || rawQuery);
-        let ytArtist = cleanYtUploader(dl.info.artist || dl.info.creator || dl.info.uploader || '');
-        const ytAlbum = typeof dl.info.album === 'string' ? dl.info.album.trim() : '';
-
-        // Если заголовок YouTube формата "Artist - Track", аккуратно разделяем на исполнителя и название
-        const dashSplit = ytTitle.match(/^(.+?)\s+[-—–]\s+(.+)$/);
-        if (dashSplit && dashSplit[1].trim() && dashSplit[2].trim()) {
-            const left = dashSplit[1].trim();
-            const right = dashSplit[2].trim();
-            if (!ytArtist || artistsMatch(normalizeForMatch(left), normalizeForMatch(ytArtist))) {
-                ytArtist = left;
-                ytTitle = right;
-            }
-        }
-        const syntheticOrig = `${ytArtist ? `${ytArtist} - ` : ''}${ytTitle}${path.extname(dl.filename)}`;
-
-        const catalogCache = await loadCatalogCache();
-        const meta = await extractMetadata(dl.filepath, syntheticOrig, {
-            title: ytTitle || undefined,
-            artist: ytArtist || undefined,
-            album: ytAlbum || undefined,
-            duration: Math.round(Number(dl.info.duration) || 0)
-        }, catalogCache);
-
-        if (!meta.duration && dl.info.duration) {
-            meta.duration = Math.round(Number(dl.info.duration) || 0);
-        }
-        if (!meta.cover && dl.info.thumbnail) {
-            meta.cover = await downloadCoverFromUrl(dl.info.thumbnail);
-        }
-
-        const ins = await db.runAsync(
-            `INSERT INTO user_tracks (title, artist, album, filename, filepath, original_name, size, type, duration, cover)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-                meta.title,
-                meta.artist,
-                meta.album,
-                dl.filename,
-                dl.filepath,
-                syntheticOrig,
-                dl.size,
-                dl.mimetype,
-                meta.duration,
-                meta.cover
-            ]
-        );
-
-        const inserted = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [ins.lastID]);
-        res.status(201).json({
-            message: `Добавлено: ${meta.artist} — ${meta.title}`,
-            track: serializeUserTrack(inserted),
-            sourceUrl: dl.info.webpage_url || null
-        });
-    } catch (err) {
-        next(err);
-    }
-});
-
-// ==================== API: Пользовательские треки ====================
-
+// Получить все загруженные треки (новые сверху)
 app.get('/api/user-tracks', async (req, res, next) => {
     try {
         const tracks = await db.allAsync('SELECT * FROM user_tracks ORDER BY created_at DESC, id DESC');
@@ -992,6 +306,7 @@ app.get('/api/user-tracks', async (req, res, next) => {
     }
 });
 
+// Загрузить аудиофайлы с компьютера
 app.post('/api/user-tracks', upload.any(), async (req, res, next) => {
     const createdCovers = [];
     try {
@@ -999,54 +314,39 @@ app.post('/api/user-tracks', upload.any(), async (req, res, next) => {
             return res.status(400).json({ error: 'Файлы не были загружены' });
         }
 
-        const catalogCache = await loadCatalogCache();
-        const savedTracks = [];
+        // Один раз читаем каталог из БД, чтобы сопоставлять названия и обложки
+        const catalogCache = await db.allAsync(`
+            SELECT t.title AS track_title, a.title AS album_title, a.cover AS album_cover, ar.name AS artist_name
+            FROM tracks t
+            JOIN albums a ON a.id = t.album_id
+            JOIN artists ar ON ar.id = a.artist_id
+        `);
 
+        const savedTracks = [];
         for (const file of req.files) {
             const originalName = decodeOriginalName(file.originalname);
-            const meta = await extractMetadata(file.path, originalName, null, catalogCache);
-            if (meta.cover && meta.cover.startsWith('cover-')) {
-                createdCovers.push(meta.cover);
-            }
+            const meta = await extractMetadata(file.path, originalName, catalogCache);
+            if (meta.cover && meta.cover.startsWith('cover-')) createdCovers.push(meta.cover);
 
             const result = await db.runAsync(
                 `INSERT INTO user_tracks (title, artist, album, filename, filepath, original_name, size, type, duration, cover)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                [
-                    meta.title,
-                    meta.artist,
-                    meta.album,
-                    file.filename,
-                    file.path,
-                    originalName,
-                    file.size,
-                    file.mimetype,
-                    meta.duration,
-                    meta.cover
-                ]
+                [meta.title, meta.artist, meta.album, file.filename, file.path, originalName, file.size, file.mimetype, meta.duration, meta.cover]
             );
-
             const inserted = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [result.lastID]);
             savedTracks.push(serializeUserTrack(inserted));
         }
 
-        res.status(201).json({
-            message: `Загружено ${savedTracks.length} трек(ов)`,
-            tracks: savedTracks
-        });
+        res.status(201).json({ message: `Загружено ${savedTracks.length} трек(ов)`, tracks: savedTracks });
     } catch (err) {
-        if (req.files && req.files.length) {
-            for (const file of req.files) {
-                safeUnlink(file.path);
-            }
-        }
-        for (const c of createdCovers) {
-            safeUnlink(resolveUploadPath(c));
-        }
+        // Если загрузка упала — удаляем записанные файлы и обложки, чтобы не оставлять мусор на диске
+        if (req.files) req.files.forEach(f => safeUnlink(f.path));
+        createdCovers.forEach(c => safeUnlink(resolveUploadPath(c)));
         next(err);
     }
 });
 
+// Отредактировать теги трека или переключить «Избранное»
 app.patch('/api/user-tracks/:id', async (req, res, next) => {
     try {
         const trackId = parsePositiveInt(req.params.id);
@@ -1056,32 +356,23 @@ app.patch('/api/user-tracks/:id', async (req, res, next) => {
         if (!existing) return res.status(404).json({ error: 'Трек не найден' });
 
         const body = req.body || {};
-        const hasTitle = Object.prototype.hasOwnProperty.call(body, 'title');
-        const hasArtist = Object.prototype.hasOwnProperty.call(body, 'artist');
-        const hasAlbum = Object.prototype.hasOwnProperty.call(body, 'album');
-        const hasFavorite = Object.prototype.hasOwnProperty.call(body, 'is_favorite');
-
         let title = existing.title;
         let artist = existing.artist;
         let album = existing.album;
         let isFavorite = existing.is_favorite ? 1 : 0;
 
-        if (hasTitle) {
-            const rawTitle = typeof body.title === 'string' ? body.title.trim() : '';
-            if (!rawTitle) {
-                return res.status(400).json({ error: 'Название трека не может быть пустым' });
-            }
-            title = rawTitle.slice(0, 200);
+        if ('title' in body) {
+            const raw = typeof body.title === 'string' ? body.title.trim() : '';
+            if (!raw) return res.status(400).json({ error: 'Название трека не может быть пустым' });
+            title = raw.slice(0, 200);
         }
-        if (hasArtist) {
-            const rawArtist = typeof body.artist === 'string' ? body.artist.trim() : '';
-            artist = (rawArtist || DEFAULT_ARTIST).slice(0, 200);
+        if ('artist' in body) {
+            artist = (typeof body.artist === 'string' && body.artist.trim() ? body.artist.trim() : DEFAULT_ARTIST).slice(0, 200);
         }
-        if (hasAlbum) {
-            const rawAlbum = typeof body.album === 'string' ? body.album.trim() : '';
-            album = (rawAlbum || DEFAULT_ALBUM).slice(0, 200);
+        if ('album' in body) {
+            album = (typeof body.album === 'string' && body.album.trim() ? body.album.trim() : DEFAULT_ALBUM).slice(0, 200);
         }
-        if (hasFavorite) {
+        if ('is_favorite' in body) {
             isFavorite = body.is_favorite ? 1 : 0;
         }
 
@@ -1089,7 +380,6 @@ app.patch('/api/user-tracks/:id', async (req, res, next) => {
             'UPDATE user_tracks SET title = ?, artist = ?, album = ?, is_favorite = ? WHERE id = ?',
             [title, artist, album, isFavorite, trackId]
         );
-
         const updated = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [trackId]);
         res.json({ message: 'Данные трека обновлены', track: serializeUserTrack(updated) });
     } catch (err) {
@@ -1097,39 +387,7 @@ app.patch('/api/user-tracks/:id', async (req, res, next) => {
     }
 });
 
-app.post('/api/user-tracks/rescan', async (req, res, next) => {
-    try {
-        const allTracks = await db.allAsync('SELECT * FROM user_tracks');
-        const catalogCache = await loadCatalogCache();
-        let updated = 0;
-
-        for (const t of allTracks) {
-            const diskPath = getTrackDiskPath(t);
-            if (diskPath && fs.existsSync(diskPath)) {
-                const meta = await extractMetadata(
-                    diskPath,
-                    t.original_name || t.title || t.filename,
-                    t,
-                    catalogCache
-                );
-                await db.runAsync(
-                    'UPDATE user_tracks SET title = ?, artist = ?, album = ?, duration = ?, cover = COALESCE(?, cover) WHERE id = ?',
-                    [meta.title, meta.artist, meta.album, meta.duration, meta.cover, t.id]
-                );
-                updated++;
-            }
-        }
-
-        res.json({
-            message: `Успешно пересканировано ${updated} треков`,
-            updated,
-            total: allTracks.length
-        });
-    } catch (err) {
-        next(err);
-    }
-});
-
+// Удалить один трек (с диска и из базы данных)
 app.delete('/api/user-tracks/:id', async (req, res, next) => {
     try {
         const trackId = parsePositiveInt(req.params.id);
@@ -1138,10 +396,8 @@ app.delete('/api/user-tracks/:id', async (req, res, next) => {
         const tr = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [trackId]);
         if (!tr) return res.status(404).json({ error: 'Трек не найден' });
 
-        safeUnlink(getTrackDiskPath(tr));
-        if (tr.cover && tr.cover.startsWith('cover-')) {
-            safeUnlink(resolveUploadPath(tr.cover));
-        }
+        safeUnlink(resolveUploadPath(tr.filename));
+        if (tr.cover && tr.cover.startsWith('cover-')) safeUnlink(resolveUploadPath(tr.cover));
 
         await db.runAsync('DELETE FROM user_tracks WHERE id = ?', [trackId]);
         res.json({ message: 'Трек удалён' });
@@ -1150,14 +406,13 @@ app.delete('/api/user-tracks/:id', async (req, res, next) => {
     }
 });
 
+// Полностью очистить медиатеку (удалить все файлы и записи)
 app.delete('/api/user-tracks', async (req, res, next) => {
     try {
         const tracks = await db.allAsync('SELECT * FROM user_tracks');
         for (const tr of tracks) {
-            safeUnlink(getTrackDiskPath(tr));
-            if (tr.cover && tr.cover.startsWith('cover-')) {
-                safeUnlink(resolveUploadPath(tr.cover));
-            }
+            safeUnlink(resolveUploadPath(tr.filename));
+            if (tr.cover && tr.cover.startsWith('cover-')) safeUnlink(resolveUploadPath(tr.cover));
         }
         await db.runAsync('DELETE FROM user_tracks');
         res.json({ message: 'Все треки удалены', deleted: tracks.length });
@@ -1166,229 +421,55 @@ app.delete('/api/user-tracks', async (req, res, next) => {
     }
 });
 
-// ==================== API: Плейлисты ====================
-
-async function getHydratedPlaylist(playlistId) {
-    const playlist = await db.getAsync('SELECT * FROM playlists WHERE id = ?', [playlistId]);
-    if (!playlist) return null;
-    const rows = await db.allAsync(`
-        SELECT pt.track_id, ut.cover
-        FROM playlist_tracks pt
-        JOIN user_tracks ut ON ut.id = pt.track_id
-        WHERE pt.playlist_id = ?
-        ORDER BY pt.position ASC, pt.added_at ASC, pt.id ASC
-    `, [playlistId]);
-
-    const firstWithCover = rows.find(r => r.cover);
-    return {
-        id: playlist.id,
-        name: playlist.name,
-        description: playlist.description || '',
-        created_at: playlist.created_at,
-        trackCount: rows.length,
-        trackIds: rows.map(r => r.track_id),
-        cover: firstWithCover ? firstWithCover.cover : null
-    };
-}
-
-app.get('/api/playlists', async (req, res, next) => {
-    try {
-        const playlists = await db.allAsync('SELECT * FROM playlists ORDER BY created_at DESC, id DESC');
-        const hydrated = [];
-        for (const p of playlists) {
-            hydrated.push(await getHydratedPlaylist(p.id));
-        }
-        res.json(hydrated);
-    } catch (err) {
-        next(err);
-    }
-});
-
-app.post('/api/playlists', async (req, res, next) => {
-    try {
-        const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-        if (!rawName) {
-            return res.status(400).json({ error: 'Название плейлиста не может быть пустым' });
-        }
-        const name = rawName.slice(0, 120);
-        const description = typeof req.body?.description === 'string'
-            ? req.body.description.trim().slice(0, 400)
-            : '';
-
-        const result = await db.runAsync(
-            'INSERT INTO playlists (name, description) VALUES (?, ?)',
-            [name, description]
-        );
-        const playlist = await getHydratedPlaylist(result.lastID);
-        res.status(201).json({ message: 'Плейлист создан', playlist });
-    } catch (err) {
-        next(err);
-    }
-});
-
-app.patch('/api/playlists/:id', async (req, res, next) => {
-    try {
-        const playlistId = parsePositiveInt(req.params.id);
-        if (!playlistId) return res.status(400).json({ error: 'Некорректный ID плейлиста' });
-
-        const existing = await db.getAsync('SELECT * FROM playlists WHERE id = ?', [playlistId]);
-        if (!existing) return res.status(404).json({ error: 'Плейлист не найден' });
-
-        const body = req.body || {};
-        let name = existing.name;
-        let description = existing.description || '';
-
-        if (Object.prototype.hasOwnProperty.call(body, 'name')) {
-            const rawName = typeof body.name === 'string' ? body.name.trim() : '';
-            if (!rawName) {
-                return res.status(400).json({ error: 'Название плейлиста не может быть пустым' });
-            }
-            name = rawName.slice(0, 120);
-        }
-        if (Object.prototype.hasOwnProperty.call(body, 'description')) {
-            description = typeof body.description === 'string' ? body.description.trim().slice(0, 400) : '';
-        }
-
-        await db.runAsync('UPDATE playlists SET name = ?, description = ? WHERE id = ?', [name, description, playlistId]);
-        const playlist = await getHydratedPlaylist(playlistId);
-        res.json({ message: 'Плейлист обновлён', playlist });
-    } catch (err) {
-        next(err);
-    }
-});
-
-app.delete('/api/playlists/:id', async (req, res, next) => {
-    try {
-        const playlistId = parsePositiveInt(req.params.id);
-        if (!playlistId) return res.status(400).json({ error: 'Некорректный ID плейлиста' });
-
-        const resDel = await db.runAsync('DELETE FROM playlists WHERE id = ?', [playlistId]);
-        if (!resDel.changes) return res.status(404).json({ error: 'Плейлист не найден' });
-        res.json({ message: 'Плейлист удалён' });
-    } catch (err) {
-        next(err);
-    }
-});
-
-app.post('/api/playlists/:id/tracks', async (req, res, next) => {
-    try {
-        const playlistId = parsePositiveInt(req.params.id);
-        const trackId = parsePositiveInt(String(req.body?.trackId || ''));
-        if (!playlistId || !trackId) {
-            return res.status(400).json({ error: 'Некорректный ID плейлиста или трека' });
-        }
-
-        const playlist = await db.getAsync('SELECT id FROM playlists WHERE id = ?', [playlistId]);
-        if (!playlist) return res.status(404).json({ error: 'Плейлист не найден' });
-
-        const track = await db.getAsync('SELECT id FROM user_tracks WHERE id = ?', [trackId]);
-        if (!track) return res.status(404).json({ error: 'Трек не найден' });
-
-        const maxPos = await db.getAsync(
-            'SELECT COALESCE(MAX(position), -1) + 1 AS nextPos FROM playlist_tracks WHERE playlist_id = ?',
-            [playlistId]
-        );
-        await db.runAsync(
-            'INSERT OR IGNORE INTO playlist_tracks (playlist_id, track_id, position) VALUES (?, ?, ?)',
-            [playlistId, trackId, maxPos ? maxPos.nextPos : 0]
-        );
-
-        const hydrated = await getHydratedPlaylist(playlistId);
-        res.status(201).json({ message: 'Трек добавлен в плейлист', playlist: hydrated });
-    } catch (err) {
-        next(err);
-    }
-});
-
-app.delete('/api/playlists/:id/tracks/:trackId', async (req, res, next) => {
-    try {
-        const playlistId = parsePositiveInt(req.params.id);
-        const trackId = parsePositiveInt(req.params.trackId);
-        if (!playlistId || !trackId) {
-            return res.status(400).json({ error: 'Некорректный ID плейлиста или трека' });
-        }
-
-        const resDel = await db.runAsync(
-            'DELETE FROM playlist_tracks WHERE playlist_id = ? AND track_id = ?',
-            [playlistId, trackId]
-        );
-        if (!resDel.changes) return res.status(404).json({ error: 'Трек в плейлисте не найден' });
-
-        const hydrated = await getHydratedPlaylist(playlistId);
-        res.json({ message: 'Трек удалён из плейлиста', playlist: hydrated });
-    } catch (err) {
-        next(err);
-    }
-});
-
-// 404 для неизвестных API-маршрутов
+// 404 для неизвестных API-адресов
 app.use('/api', (req, res) => {
     res.status(404).json({ error: 'API маршрут не найден' });
 });
 
-// Единый обработчик ошибок Express
+// Единый обработчик ошибок сервера и загрузки файлов
 app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
-
     if (err instanceof multer.MulterError) {
-        if (err.code === 'LIMIT_FILE_SIZE') {
-            return res.status(413).json({ error: 'Файл слишком большой (максимум 100 МБ)' });
-        }
-        if (err.code === 'LIMIT_FILE_COUNT') {
-            return res.status(400).json({ error: 'Превышен лимит файлов за один запрос (максимум 50)' });
-        }
+        if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Файл слишком большой (максимум 100 МБ)' });
+        if (err.code === 'LIMIT_FILE_COUNT') return res.status(400).json({ error: 'Максимум 50 файлов за один запрос' });
         return res.status(400).json({ error: `Ошибка загрузки файла: ${err.message}` });
     }
-
     if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400)) {
         return res.status(400).json({ error: 'Некорректный JSON в теле запроса' });
     }
-
     const status = err.status || 500;
-    const message = err.expose
-        ? (err.message || 'Ошибка запроса')
-        : (status >= 500 ? 'Внутренняя ошибка сервера' : (err.message || 'Ошибка запроса'));
-    if (status >= 500) {
-        console.error('Ошибка сервера:', err);
-    }
-    res.status(status).json({ error: message });
+    if (status >= 500) console.error('Ошибка сервера:', err);
+    res.status(status).json({ error: status >= 500 ? 'Внутренняя ошибка сервера' : (err.message || 'Ошибка запроса') });
 });
 
-// ==================== Запуск и завершение сервера ====================
+// ==================== Запуск и остановка сервера ====================
 
 let serverInstance = null;
 
 async function start(port = PORT) {
     await db.init();
+    // Если таблица artists пустая (первый запуск) — автоматически наполняем каталог из seed.js
     const row = await db.getAsync('SELECT count(*) AS count FROM artists');
     if (!row || row.count === 0) {
-        console.log("⚡ База данных пуста. Автоматическое наполнение каталога исполнителей...");
+        console.log('⚡ База пуста. Заполняем начальный каталог...');
         const seed = require('./seed');
         await seed();
     }
-    await enrichExistingTracks();
 
     return new Promise((resolve, reject) => {
         const srv = app.listen(port, () => {
             serverInstance = srv;
             console.log(`✅ Сервер Amethyst Music запущен на http://localhost:${port}`);
-            resolveYtDlpRunner({ autoInstall: true }).catch(() => {});
             resolve(srv);
         });
-        srv.on('error', (err) => {
-            if (err.code === 'EADDRINUSE') {
-                console.error(`❌ Порт ${port} уже занят. Укажите другой порт через переменную PORT.`);
-            }
-            reject(err);
-        });
+        srv.on('error', reject);
     });
 }
 
+// Корректное завершение при Ctrl+C: закрываем сервер и файл базы
 function setupShutdown() {
     const shutdown = async () => {
-        if (serverInstance) {
-            await new Promise((resolve) => serverInstance.close(resolve));
-        }
+        if (serverInstance) await new Promise(resolve => serverInstance.close(resolve));
         await db.closeAsync().catch(() => {});
         process.exit(0);
     };
@@ -1398,16 +479,10 @@ function setupShutdown() {
 
 if (require.main === module) {
     setupShutdown();
-    start().catch((err) => {
+    start().catch(err => {
         console.error('Ошибка запуска сервера:', err);
         process.exit(1);
     });
 }
 
-module.exports = {
-    app,
-    start,
-    extractMetadata,
-    normalizeForMatch,
-    decodeOriginalName
-};
+module.exports = { app, start, extractMetadata, normalizeForMatch, decodeOriginalName };

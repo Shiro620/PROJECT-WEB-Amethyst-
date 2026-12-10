@@ -1,12 +1,12 @@
 /**
- * Amethyst Music — Универсальный глобальный аудио-движок, парящий Liquid-Glass док и очередь
- * Автоматически встраивается внизу экрана на всех страницах.
+ * Amethyst Music — Общий аудиоплеер (парящая панель внизу экрана) и базовые утилиты.
+ * Подключается на всех страницах: рисует нижний плеер с очередью, управляет <audio>,
+ * сохраняет текущий трек и громкость в localStorage и даёт общий набор функций другим скриптам.
  */
 (function () {
     const STORAGE_KEY = 'amethyst_player_state';
-    const LEGACY_STORAGE_KEY = 'burmalda_player_state';
 
-    // Единый набор чётких SVG-иконок (в стиле Lucide)
+    // Общий набор SVG-иконок, чтобы не дублировать их в HTML и соседних скриптах
     const ICONS = {
         shuffle: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
         prev: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>',
@@ -20,581 +20,23 @@
         volumeMute: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
         queue: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
         library: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-        note: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-        spinner: '<span class="amethyst-spinner"></span>'
+        note: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
     };
 
-    const playerStyles = `
-        body {
-            padding-bottom: 116px !important;
-        }
+    // ==================== Общие утилиты ====================
 
-        .amethyst-bottom-player {
-            position: fixed;
-            bottom: 14px;
-            left: 16px;
-            right: 16px;
-            max-width: 1240px;
-            margin: 0 auto;
-            height: 82px;
-            background: rgba(14, 11, 24, 0.86);
-            backdrop-filter: blur(30px) saturate(1.5);
-            -webkit-backdrop-filter: blur(30px) saturate(1.5);
-            border: 1px solid rgba(255, 255, 255, 0.11);
-            border-radius: 22px;
-            box-shadow: 0 22px 56px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.13);
-            z-index: 99999;
-            display: flex;
-            align-items: center;
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-            color: #f8f7ff;
-            user-select: none;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-        }
-
-        .amethyst-bottom-player::before {
-            content: '';
-            position: absolute;
-            top: -1px;
-            left: 18%;
-            right: 18%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.42), transparent);
-            pointer-events: none;
-        }
-
-        .bbp-container {
-            width: 100%;
-            padding: 0 20px;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(300px, 480px) minmax(0, 1fr);
-            align-items: center;
-            gap: 16px;
-        }
-
-        .bbp-track-box {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            min-width: 0;
-        }
-
-        .bbp-cover {
-            width: 50px;
-            height: 50px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, rgba(124, 58, 237, 0.32), rgba(26, 20, 42, 0.9));
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #c084fc;
-            flex-shrink: 0;
-            overflow: hidden;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-            transition: box-shadow 0.3s ease;
-        }
-
-        .bbp-cover.playing {
-            animation: bbpPulseCover 3s ease-in-out infinite alternate;
-        }
-
-        @keyframes bbpPulseCover {
-            0% { box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35); }
-            100% { box-shadow: 0 6px 24px rgba(192, 132, 252, 0.65); }
-        }
-
-        .bbp-cover img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .bbp-meta {
-            min-width: 0;
-            flex: 1;
-        }
-
-        .bbp-title {
-            font-size: 0.92em;
-            font-weight: 600;
-            color: #f5f3ff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            line-height: 1.3;
-        }
-
-        .bbp-artist-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 2px;
-            min-width: 0;
-        }
-
-        .bbp-artist {
-            font-size: 0.8em;
-            color: #b6aec9;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .bbp-source-badge {
-            font-size: 0.67em;
-            font-weight: 500;
-            padding: 1px 7px;
-            border-radius: 999px;
-            background: rgba(157, 92, 255, 0.22);
-            border: 1px solid rgba(192, 132, 252, 0.35);
-            color: #ddd6fe;
-            flex-shrink: 0;
-            display: none;
-        }
-
-        .bbp-source-badge.show {
-            display: inline-block;
-        }
-
-        .bbp-center-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            width: 100%;
-            min-width: 0;
-        }
-
-        .bbp-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .bbp-btn {
-            background: none;
-            border: none;
-            color: #b6aec9;
-            cursor: pointer;
-            padding: 6px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.24s ease, background 0.24s ease, box-shadow 0.28s ease;
-            width: 32px;
-            height: 32px;
-        }
-
-        .bbp-btn:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.08);
-            transform: scale(1.06);
-        }
-
-        .bbp-btn.active {
-            color: #c084fc;
-            background: rgba(157, 92, 255, 0.16);
-        }
-
-        .bbp-btn-play {
-            width: 38px;
-            height: 38px;
-            background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%);
-            color: #fff;
-            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-        }
-
-        .bbp-btn-play:hover {
-            transform: scale(1.07);
-            color: #fff;
-            background: linear-gradient(135deg, #8b5cf6 0%, #d8b4fe 100%);
-            box-shadow: 0 6px 22px rgba(192, 132, 252, 0.6);
-        }
-
-        .bbp-progress-row {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .bbp-time {
-            font-size: 0.72em;
-            color: #8c82a8;
-            font-variant-numeric: tabular-nums;
-            min-width: 32px;
-            line-height: 1;
-            text-align: right;
-            flex-shrink: 0;
-        }
-
-        .bbp-time-right {
-            text-align: left;
-        }
-
-        .bbp-progress-wrap {
-            position: relative;
-            flex: 1;
-            height: 14px;
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            touch-action: none;
-        }
-
-        .bbp-progress-track {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 999px;
-            position: relative;
-            transition: height 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .bbp-progress-wrap:hover .bbp-progress-track,
-        .bbp-progress-wrap.dragging .bbp-progress-track {
-            height: 5px;
-        }
-
-        .bbp-progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #8b5cf6, #c084fc);
-            border-radius: 999px;
-            box-shadow: 0 0 8px rgba(192, 132, 252, 0.45);
-            position: relative;
-            transition: width 0.14s linear;
-        }
-
-        .bbp-progress-wrap.dragging .bbp-progress-fill {
-            transition: none;
-        }
-
-        .bbp-progress-handle {
-            position: absolute;
-            right: -5.5px;
-            top: 50%;
-            transform: translateY(-50%) scale(0);
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
-            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .bbp-progress-wrap:hover .bbp-progress-handle,
-        .bbp-progress-wrap.dragging .bbp-progress-handle {
-            transform: translateY(-50%) scale(1);
-        }
-
-        .bbp-right-box {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 10px;
-            min-width: 0;
-        }
-
-        .bbp-volume-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .bbp-vol-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 80px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.14);
-            border-radius: 999px;
-            outline: none;
-            cursor: pointer;
-        }
-
-        .bbp-vol-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            background: #fff;
-            cursor: pointer;
-            box-shadow: 0 0 6px rgba(192, 132, 252, 0.7);
-            transition: transform 0.15s ease;
-        }
-
-        .bbp-vol-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-
-        .bbp-vol-slider::-moz-range-thumb {
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            background: #fff;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 0 6px rgba(192, 132, 252, 0.7);
-        }
-
-        .bbp-link-btn,
-        .bbp-queue-toggle {
-            color: #ddd6fe;
-            text-decoration: none;
-            padding: 7px 12px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            font-size: 0.8em;
-            font-weight: 500;
-            font-family: inherit;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .bbp-link-btn:hover,
-        .bbp-queue-toggle:hover,
-        .bbp-queue-toggle.active {
-            background: rgba(157, 92, 255, 0.22);
-            border-color: rgba(192, 132, 252, 0.45);
-            color: #fff;
-        }
-
-        .bbp-queue-count {
-            font-size: 0.85em;
-            color: #c084fc;
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Поповер очереди */
-        .bbp-queue-popover {
-            position: fixed;
-            bottom: 108px;
-            right: 24px;
-            width: 360px;
-            max-width: calc(100vw - 24px);
-            max-height: 400px;
-            background: rgba(17, 13, 27, 0.94);
-            backdrop-filter: blur(26px) saturate(1.4);
-            -webkit-backdrop-filter: blur(26px) saturate(1.4);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 18px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            z-index: 100000;
-            display: none;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .bbp-queue-popover.open {
-            display: flex;
-            animation: fadeInScale 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .bbp-queue-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-            font-size: 0.9em;
-            font-weight: 600;
-            color: #f5f3ff;
-        }
-
-        .bbp-queue-close {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #b6aec9;
-            font-size: 1.15em;
-            cursor: pointer;
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-        }
-
-        .bbp-queue-close:hover {
-            color: #fff;
-            background: rgba(157, 92, 255, 0.25);
-        }
-
-        .bbp-queue-list {
-            overflow-y: auto;
-            padding: 8px;
-            max-height: 330px;
-        }
-
-        .bbp-queue-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 10px;
-            border-radius: 11px;
-            cursor: pointer;
-            transition: background 0.15s ease;
-            border: 1px solid transparent;
-        }
-
-        .bbp-queue-item:hover {
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        .bbp-queue-item.active {
-            background: rgba(157, 92, 255, 0.18);
-            border-color: rgba(192, 132, 252, 0.38);
-        }
-
-        .bbp-queue-num {
-            width: 22px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.78em;
-            color: #7a7191;
-            flex-shrink: 0;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .bbp-queue-thumb {
-            width: 34px;
-            height: 34px;
-            border-radius: 7px;
-            background: rgba(124, 58, 237, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #c084fc;
-            flex-shrink: 0;
-            overflow: hidden;
-        }
-
-        .bbp-queue-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .bbp-queue-meta {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .bbp-queue-title {
-            font-size: 0.86em;
-            font-weight: 500;
-            color: #f5f3ff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .bbp-queue-artist {
-            font-size: 0.75em;
-            color: #9e94b8;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .bbp-queue-empty {
-            padding: 28px 16px;
-            text-align: center;
-            font-size: 0.88em;
-            color: #7a7191;
-        }
-
-        @media (max-width: 1024px) {
-            .bbp-container {
-                grid-template-columns: minmax(0, 1fr) minmax(240px, 380px) auto;
-            }
-            .bbp-link-btn span,
-            .bbp-queue-toggle > span:first-of-type {
-                display: none;
-            }
-            .bbp-vol-slider {
-                width: 64px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding-bottom: 108px !important;
-            }
-            .amethyst-bottom-player {
-                bottom: 8px;
-                left: 8px;
-                right: 8px;
-                height: auto;
-                padding: 10px 0 8px;
-                border-radius: 16px;
-            }
-            .bbp-container {
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                justify-content: space-between;
-                padding: 0 12px;
-                gap: 6px 10px;
-            }
-            .bbp-right-box {
-                display: none;
-            }
-            .bbp-track-box {
-                flex: 1;
-                min-width: 0;
-                order: 1;
-            }
-            .bbp-cover {
-                width: 40px;
-                height: 40px;
-                border-radius: 9px;
-            }
-            .bbp-center-box {
-                display: contents;
-            }
-            .bbp-controls {
-                order: 2;
-                gap: 6px;
-            }
-            .bbp-progress-row {
-                order: 3;
-                flex-basis: 100%;
-                width: 100%;
-                gap: 8px;
-            }
-            .bbp-btn-play {
-                width: 36px;
-                height: 36px;
-            }
-            .bbp-btn-extra,
-            .bbp-source-badge {
-                display: none !important;
-            }
-        }
-    `;
-
-    function injectStyles() {
-        if (document.getElementById('amethystPlayerStyles')) return;
-        const styleEl = document.createElement('style');
-        styleEl.id = 'amethystPlayerStyles';
-        styleEl.textContent = playerStyles;
-        document.head.appendChild(styleEl);
+    // Заменяет опасные символы (<, >, &, кавычки) на HTML-коды, чтобы названия из файлов не ломали разметку
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
-    // ==================== Утилиты ====================
-
+    // Переводит секунды в строку вида M:SS (например, 125 -> "2:05")
     function formatTime(sec) {
         if (typeof sec !== 'number' || !Number.isFinite(sec) || sec < 0) return '0:00';
         const m = Math.floor(sec / 60);
@@ -602,26 +44,21 @@
         return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
+    // Преобразует имя обложки в рабочий URL (/uploads/ для вырезанных из MP3, /images/ для каталога)
     function getCoverUrl(cover) {
         if (!cover || typeof cover !== 'string') return '';
         const trimmed = cover.trim();
         if (!trimmed) return '';
-        if (
-            trimmed.startsWith('http://') ||
-            trimmed.startsWith('https://') ||
-            trimmed.startsWith('data:') ||
-            trimmed.startsWith('/uploads/') ||
-            trimmed.startsWith('/images/')
-        ) {
+        if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')) {
             return trimmed;
         }
         if (trimmed.startsWith('cover-')) {
             return `/uploads/${encodeURIComponent(trimmed)}`;
         }
-        const clean = trimmed.replace(/^\/+/, '');
-        return `/images/${encodeURIComponent(clean)}`;
+        return `/images/${encodeURIComponent(trimmed)}`;
     }
 
+    // Возвращает ссылку на аудиофайл трека в папке /uploads/
     function getTrackUrl(track) {
         if (!track) return '';
         if (track.url) return track.url;
@@ -629,25 +66,18 @@
         return '';
     }
 
+    // Проверяет, один и тот же ли это трек (по id или по имени файла)
     function isSameTrack(a, b) {
         if (!a || !b) return false;
-        if (a.id !== undefined && a.id !== null && b.id !== undefined && b.id !== null) {
-            return (a.source || 'user') === (b.source || 'user') && String(a.id) === String(b.id);
-        }
-        if (a.previewEndpoint && b.previewEndpoint) return a.previewEndpoint === b.previewEndpoint;
-        if (a.url && b.url) return a.url === b.url;
+        if (a.id != null && b.id != null) return Number(a.id) === Number(b.id);
         if (a.filename && b.filename) return a.filename === b.filename;
         return false;
-    }
-
-    function isCatalogLikeTrack(track) {
-        if (!track) return false;
-        return track.source === 'catalog' || track.source === 'preview' || Boolean(track.previewEndpoint);
     }
 
     let toastHideTimer = null;
     let toastClearTimer = null;
 
+    // Показывает всплывающее уведомление в правом нижнем углу на 3.2 секунды
     function showToast(message, type = 'success') {
         if (!document.body) return;
         let toast = document.getElementById('amethystToast');
@@ -662,7 +92,6 @@
 
         clearTimeout(toastHideTimer);
         clearTimeout(toastClearTimer);
-
         toast.textContent = message;
         toast.className = `amethyst-toast show ${type}`;
 
@@ -674,14 +103,11 @@
         }, 3200);
     }
 
+    // Мобильное меню (кнопка-бургер в шапке)
     function initNavbar() {
         const btn = document.querySelector('.hamburger');
         const nav = document.getElementById('navLinks');
-        if (!btn || !nav || btn.dataset.navBound) return;
-        btn.dataset.navBound = '1';
-
-        const sig = pageAbortController ? pageAbortController.signal : undefined;
-        const opt = sig ? { signal: sig } : undefined;
+        if (!btn || !nav) return;
 
         function setOpen(open) {
             btn.classList.toggle('active', open);
@@ -693,22 +119,15 @@
             e.stopPropagation();
             setOpen(!nav.classList.contains('open'));
         });
-
         nav.addEventListener('click', (e) => {
             if (e.target.closest('a')) setOpen(false);
         });
-
         document.addEventListener('click', (e) => {
-            if (nav.classList.contains('open') && !e.target.closest('.navbar')) {
-                setOpen(false);
-            }
-        }, opt);
-
+            if (nav.classList.contains('open') && !e.target.closest('.navbar')) setOpen(false);
+        });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && nav.classList.contains('open')) {
-                setOpen(false);
-            }
-        }, opt);
+            if (e.key === 'Escape' && nav.classList.contains('open')) setOpen(false);
+        });
     }
 
     // ==================== Состояние аудио-движка ====================
@@ -718,33 +137,19 @@
     let currentIndex = -1;
     let currentTrack = null;
     let isPlayingState = false;
-    let isLoadingPreview = false;
     let isShuffle = false;
-    let repeatMode = 'none';
+    let repeatMode = 'none'; // 'none' | 'all' | 'one'
     let volumeState = 0.7;
     let prevVolume = 0.7;
     let isMuted = false;
-    let pendingSeekTime = 0;
+    let pendingSeekTime = 0; // На какую секунду перемотать, когда <audio> загрузит метаданные
     let isDragging = false;
     let shufflePlayedIds = new Set();
-    let playRequestSeq = 0;
     let dom = {};
 
-    function getTrackKey(track, index) {
-        if (track && track.id !== undefined && track.id !== null) {
-            return `${track.source || 'user'}:${track.id}`;
-        }
-        if (track && track.filename) return `file:${track.filename}`;
-        return `idx:${index}`;
-    }
-
     function getDurationSeconds() {
-        if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
-            return audio.duration;
-        }
-        if (currentTrack && Number.isFinite(Number(currentTrack.duration)) && Number(currentTrack.duration) > 0) {
-            return Number(currentTrack.duration);
-        }
+        if (audio && Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+        if (currentTrack && Number(currentTrack.duration) > 0) return Number(currentTrack.duration);
         return 0;
     }
 
@@ -755,30 +160,18 @@
         return pendingSeekTime || 0;
     }
 
-    function serializeTrackForStorage(t) {
-        if (!t) return null;
-        return {
-            id: t.id,
-            source: t.source || (t.previewEndpoint ? 'catalog' : 'user'),
-            catalogTrackId: t.catalogTrackId || null,
-            previewEndpoint: t.previewEndpoint || null,
-            title: t.title,
-            artist: t.artist,
-            album: t.album,
-            cover: t.cover,
-            url: t.url || null,
-            filename: t.filename || null,
-            duration: t.duration || 0
-        };
-    }
-
+    // Сохраняет текущий трек, секунду, громкость и режимы в localStorage браузера
     function saveState() {
-        const isCatalogQueue = isCatalogLikeTrack(currentTrack) ||
-            (queue.length > 0 && isCatalogLikeTrack(queue[0]));
-
         const state = {
-            track: serializeTrackForStorage(currentTrack),
-            index: currentIndex,
+            track: currentTrack ? {
+                id: currentTrack.id,
+                title: currentTrack.title,
+                artist: currentTrack.artist,
+                album: currentTrack.album,
+                cover: currentTrack.cover,
+                filename: currentTrack.filename || null,
+                duration: currentTrack.duration || 0
+            } : null,
             time: getCurrentSeconds(),
             wasPlaying: isPlayingState,
             savedAt: Date.now(),
@@ -786,9 +179,7 @@
             prevVolume,
             isMuted,
             isShuffle,
-            repeatMode,
-            queueSource: isCatalogQueue ? 'catalog' : 'user',
-            queue: isCatalogQueue ? queue.slice(0, 100).map(serializeTrackForStorage) : undefined
+            repeatMode
         };
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -797,24 +188,11 @@
 
     function restoreState() {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-            if (!raw) return null;
-            return JSON.parse(raw);
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
         } catch (e) {
             return null;
         }
-    }
-
-    function clearSavedTrackState() {
-        try {
-            const saved = restoreState() || {};
-            saved.track = null;
-            saved.index = -1;
-            saved.time = 0;
-            delete saved.queue;
-            delete saved.queueSource;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        } catch (e) {}
     }
 
     function getPublicState() {
@@ -823,7 +201,6 @@
             index: currentIndex,
             queue,
             isPlaying: isPlayingState,
-            isLoading: isLoadingPreview,
             isShuffle,
             repeatMode,
             volume: isMuted ? 0 : volumeState,
@@ -834,14 +211,12 @@
         };
     }
 
-    function emit(name, extra = {}) {
-        window.dispatchEvent(new CustomEvent(name, {
-            detail: {
-                ...getPublicState(),
-                ...extra
-            }
-        }));
+    // Сообщает другим скриптам (на index.html, artists.html, music.html), что состояние плеера изменилось
+    function emit(name) {
+        window.dispatchEvent(new CustomEvent(name, { detail: getPublicState() }));
     }
+
+    // ==================== Обновление интерфейса мини-плеера ====================
 
     function renderCover(el, cover) {
         if (!el) return;
@@ -854,19 +229,12 @@
         const img = document.createElement('img');
         img.src = src;
         img.alt = 'Обложка трека';
-        img.addEventListener('error', () => {
-            el.innerHTML = ICONS.note;
-        });
+        img.addEventListener('error', () => { el.innerHTML = ICONS.note; });
         el.appendChild(img);
     }
 
     function updatePlayButtonIcon() {
-        if (!dom.playBtn) return;
-        if (isLoadingPreview) {
-            dom.playBtn.innerHTML = ICONS.spinner;
-        } else {
-            dom.playBtn.innerHTML = isPlayingState ? ICONS.pause : ICONS.play;
-        }
+        if (dom.playBtn) dom.playBtn.innerHTML = isPlayingState ? ICONS.pause : ICONS.play;
     }
 
     function updateVolumeUI() {
@@ -888,16 +256,10 @@
         }
         if (dom.repeatBtn) {
             dom.repeatBtn.classList.toggle('active', repeatMode !== 'none');
-            if (repeatMode === 'one') {
-                dom.repeatBtn.innerHTML = ICONS.repeatOne;
-                dom.repeatBtn.title = 'Повтор одного трека';
-            } else if (repeatMode === 'all') {
-                dom.repeatBtn.innerHTML = ICONS.repeat;
-                dom.repeatBtn.title = 'Повтор всей очереди';
-            } else {
-                dom.repeatBtn.innerHTML = ICONS.repeat;
-                dom.repeatBtn.title = 'Повтор выключен';
-            }
+            dom.repeatBtn.innerHTML = repeatMode === 'one' ? ICONS.repeatOne : ICONS.repeat;
+            dom.repeatBtn.title = repeatMode === 'one'
+                ? 'Повтор одного трека'
+                : (repeatMode === 'all' ? 'Повтор всей очереди' : 'Повтор выключен');
         }
     }
 
@@ -914,13 +276,11 @@
     }
 
     function renderQueueList() {
-        if (dom.queueCount) {
-            dom.queueCount.textContent = queue.length > 0 ? String(queue.length) : '';
-        }
+        if (dom.queueCount) dom.queueCount.textContent = queue.length > 0 ? String(queue.length) : '';
         if (!dom.queueList) return;
         dom.queueList.textContent = '';
 
-        if (!queue || queue.length === 0) {
+        if (!queue.length) {
             const empty = document.createElement('div');
             empty.className = 'bbp-queue-empty';
             empty.textContent = 'Очередь пуста';
@@ -948,20 +308,15 @@
 
             const meta = document.createElement('div');
             meta.className = 'bbp-queue-meta';
-
             const title = document.createElement('div');
             title.className = 'bbp-queue-title';
             title.textContent = item.title || item.filename || 'Без названия';
-
             const artist = document.createElement('div');
             artist.className = 'bbp-queue-artist';
             artist.textContent = item.artist || 'Неизвестный исполнитель';
 
-            meta.appendChild(title);
-            meta.appendChild(artist);
-            row.appendChild(num);
-            row.appendChild(thumb);
-            row.appendChild(meta);
+            meta.append(title, artist);
+            row.append(num, thumb, meta);
             dom.queueList.appendChild(row);
         });
     }
@@ -971,77 +326,20 @@
         if (!track) {
             dom.titleEl.textContent = 'Выберите трек';
             dom.artistEl.textContent = 'Amethyst Music';
-            if (dom.sourceBadge) {
-                dom.sourceBadge.textContent = '';
-                dom.sourceBadge.classList.remove('show');
-            }
             renderCover(dom.coverEl, '');
-            updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
-            updateProgressUI();
-            renderQueueList();
-            return;
+        } else {
+            dom.titleEl.textContent = track.title || track.filename || 'Без названия';
+            dom.artistEl.textContent = track.artist || 'Неизвестный исполнитель';
+            renderCover(dom.coverEl, track.cover);
         }
-        dom.titleEl.textContent = track.title || track.filename || 'Без названия';
-        dom.artistEl.textContent = track.artist || 'Неизвестный исполнитель';
-        if (dom.sourceBadge) {
-            if (isLoadingPreview) {
-                dom.sourceBadge.textContent = 'Поиск…';
-                dom.sourceBadge.classList.add('show');
-            } else if (track.source === 'preview') {
-                dom.sourceBadge.textContent = 'Превью 30с';
-                dom.sourceBadge.classList.add('show');
-            } else {
-                dom.sourceBadge.textContent = '';
-                dom.sourceBadge.classList.remove('show');
-            }
-        }
-        renderCover(dom.coverEl, track.cover);
         updatePlayButtonIcon();
         updateProgressUI();
-        updateMediaSession(track);
         renderQueueList();
     }
 
-    function updateMediaSession(track) {
-        if (!('mediaSession' in navigator) || !track) return;
-        try {
-            const coverUrl = getCoverUrl(track.cover);
-            const artwork = coverUrl
-                ? [{ src: new URL(coverUrl, window.location.origin).href }]
-                : [];
-            navigator.mediaSession.metadata = new MediaMetadata({
-                title: track.title || 'Без названия',
-                artist: track.artist || 'Amethyst Music',
-                album: track.album || '',
-                artwork
-            });
-        } catch (e) {}
-    }
-
-    function setupMediaSessionHandlers() {
-        if (!('mediaSession' in navigator)) return;
-        const handlers = [
-            ['play', () => playerAPI.togglePlay()],
-            ['pause', () => playerAPI.pause()],
-            ['previoustrack', () => playerAPI.prev()],
-            ['nexttrack', () => playerAPI.next()],
-            ['seekbackward', (d) => playerAPI.seekToTime(Math.max(0, getCurrentSeconds() - (d?.seekOffset || 5)))],
-            ['seekforward', (d) => playerAPI.seekToTime(Math.min(getDurationSeconds(), getCurrentSeconds() + (d?.seekOffset || 5)))],
-            ['seekto', (d) => {
-                if (typeof d?.seekTime === 'number') playerAPI.seekToTime(d.seekTime);
-            }]
-        ];
-        for (const [action, fn] of handlers) {
-            try {
-                navigator.mediaSession.setActionHandler(action, fn);
-            } catch (e) {}
-        }
-    }
-
     function applyAudioVolume() {
-        if (!audio) return;
-        audio.volume = isMuted ? 0 : Math.max(0, Math.min(1, volumeState));
+        if (audio) audio.volume = isMuted ? 0 : Math.max(0, Math.min(1, volumeState));
     }
 
     function loadTrackAudio(track, seekSec = 0) {
@@ -1058,7 +356,7 @@
         }
     }
 
-    // ==================== DOM парящего мини-плеера и очереди ====================
+    // ==================== HTML-разметка парящего плеера ====================
 
     const playerHtml = `
         <div id="amethystBottomPlayer" class="amethyst-bottom-player">
@@ -1067,13 +365,9 @@
                     <div class="bbp-cover" id="bbpCover">${ICONS.note}</div>
                     <div class="bbp-meta">
                         <div class="bbp-title" id="bbpTitle">Выберите трек</div>
-                        <div class="bbp-artist-row">
-                            <div class="bbp-artist" id="bbpArtist">Amethyst Music</div>
-                            <span class="bbp-source-badge" id="bbpSourceBadge"></span>
-                        </div>
+                        <div class="bbp-artist" id="bbpArtist">Amethyst Music</div>
                     </div>
                 </div>
-
                 <div class="bbp-center-box">
                     <div class="bbp-controls">
                         <button type="button" class="bbp-btn bbp-btn-extra" id="bbpShuffle" title="Случайный порядок" aria-label="Перемешивание">${ICONS.shuffle}</button>
@@ -1086,19 +380,16 @@
                         <span class="bbp-time" id="bbpCurrentTime">0:00</span>
                         <div class="bbp-progress-wrap" id="bbpProgressWrap" title="Перемотка">
                             <div class="bbp-progress-track">
-                                <div class="bbp-progress-fill" id="bbpProgressFill">
-                                    <div class="bbp-progress-handle"></div>
-                                </div>
+                                <div class="bbp-progress-fill" id="bbpProgressFill"><div class="bbp-progress-handle"></div></div>
                             </div>
                         </div>
                         <span class="bbp-time bbp-time-right" id="bbpTotalTime">0:00</span>
                     </div>
                 </div>
-
                 <div class="bbp-right-box">
                     <div class="bbp-volume-wrap">
                         <button type="button" class="bbp-btn" id="bbpVolIcon" title="Звук (M)" aria-label="Громкость">${ICONS.volumeHigh}</button>
-                        <input type="range" class="bbp-vol-slider" id="bbpVolSlider" min="0" max="1" step="0.01" value="0.7" title="Громкость" aria-label="Громкость">
+                        <input type="range" class="bbp-vol-slider" id="bbpVolSlider" min="0" max="1" step="0.01" value="0.7" aria-label="Громкость">
                     </div>
                     <button type="button" class="bbp-queue-toggle" id="bbpQueueBtn" title="Очередь воспроизведения">
                         ${ICONS.queue} <span>Очередь</span> <span class="bbp-queue-count" id="bbpQueueCount"></span>
@@ -1121,6 +412,8 @@
         </div>
     `;
 
+    // ==================== Инициализация плеера и событий ====================
+
     function initPlayerLogic() {
         audio = new Audio();
         audio.preload = 'metadata';
@@ -1131,7 +424,6 @@
             coverEl: document.getElementById('bbpCover'),
             titleEl: document.getElementById('bbpTitle'),
             artistEl: document.getElementById('bbpArtist'),
-            sourceBadge: document.getElementById('bbpSourceBadge'),
             currentTimeEl: document.getElementById('bbpCurrentTime'),
             totalTimeEl: document.getElementById('bbpTotalTime'),
             playBtn: document.getElementById('bbpPlay'),
@@ -1148,6 +440,7 @@
             queueList: document.getElementById('bbpQueueList')
         };
 
+        // Как только аудиофайл подгрузил длительность — применяем отложенную перемотку
         audio.addEventListener('loadedmetadata', () => {
             if (pendingSeekTime > 0 && Number.isFinite(audio.duration) && audio.duration > 0) {
                 audio.currentTime = Math.min(pendingSeekTime, Math.max(0, audio.duration - 0.25));
@@ -1178,81 +471,58 @@
             isPlayingState = true;
             updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.add('playing');
-            if ('mediaSession' in navigator) {
-                try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
-            }
             renderQueueList();
-            emit('amethyst:play');
             emit('amethyst:statechange');
-            window.dispatchEvent(new CustomEvent('burmalda:play', { detail: { track: currentTrack } }));
         });
 
         audio.addEventListener('pause', () => {
             isPlayingState = false;
             updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
-            if ('mediaSession' in navigator) {
-                try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
-            }
             saveState();
             renderQueueList();
-            emit('amethyst:pause');
             emit('amethyst:statechange');
-            window.dispatchEvent(new CustomEvent('burmalda:pause', { detail: { track: currentTrack } }));
         });
 
         audio.addEventListener('error', () => {
             isPlayingState = false;
-            isLoadingPreview = false;
             updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
             showToast('Не удалось воспроизвести аудиофайл', 'error');
-            emit('amethyst:error');
             emit('amethyst:statechange');
         });
 
-        function calcRatioFromEvent(e) {
+        // Перемотка кликом или перетаскиванием по полосе прогресса
+        function calcRatio(e) {
             const rect = dom.progressWrap.getBoundingClientRect();
-            if (!rect.width) return 0;
-            return Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            return rect.width ? Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) : 0;
         }
 
         function previewSeek(ratio) {
             const dur = getDurationSeconds();
             dom.progressFill.style.width = `${ratio * 100}%`;
-            if (dur > 0) {
-                dom.currentTimeEl.textContent = formatTime(ratio * dur);
-            }
+            if (dur > 0) dom.currentTimeEl.textContent = formatTime(ratio * dur);
         }
 
-        dom.progressWrap.addEventListener('pointerdown', (e) => {
+        dom.progressWrap.addEventListener('mousedown', (e) => {
             if (!currentTrack && (!audio || !audio.src)) return;
             isDragging = true;
             dom.progressWrap.classList.add('dragging');
-            try { dom.progressWrap.setPointerCapture(e.pointerId); } catch (err) {}
-            previewSeek(calcRatioFromEvent(e));
+            previewSeek(calcRatio(e));
         });
 
-        dom.progressWrap.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            previewSeek(calcRatioFromEvent(e));
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging) previewSeek(calcRatio(e));
         });
 
-        function finishSeek(e, shouldCommit) {
+        window.addEventListener('mouseup', (e) => {
             if (!isDragging) return;
             isDragging = false;
             dom.progressWrap.classList.remove('dragging');
-            try { dom.progressWrap.releasePointerCapture(e.pointerId); } catch (err) {}
-            if (shouldCommit) {
-                playerAPI.seek(calcRatioFromEvent(e));
-            } else {
-                updateProgressUI();
-            }
-        }
+            playerAPI.seek(calcRatio(e));
+        });
 
-        dom.progressWrap.addEventListener('pointerup', (e) => finishSeek(e, true));
-        dom.progressWrap.addEventListener('pointercancel', (e) => finishSeek(e, false));
-
+        // Снимаем фокус (.blur()) после клика, чтобы Пробел потом управлял паузой, а не нажимал кнопку повторно
         dom.playBtn.addEventListener('click', () => { dom.playBtn.blur(); playerAPI.togglePlay(); });
         dom.prevBtn.addEventListener('click', () => { dom.prevBtn.blur(); playerAPI.prev(); });
         dom.nextBtn.addEventListener('click', () => { dom.nextBtn.blur(); playerAPI.next(); });
@@ -1261,6 +531,7 @@
         dom.volSlider.addEventListener('input', (e) => playerAPI.setVolume(parseFloat(e.target.value)));
         dom.volIcon.addEventListener('click', () => { dom.volIcon.blur(); playerAPI.toggleMute(); });
 
+        // Открытие / закрытие всплывающего списка очереди
         function setQueueOpen(open) {
             dom.queuePopover.classList.toggle('open', open);
             dom.queueBtn.classList.toggle('active', open);
@@ -1272,18 +543,13 @@
             dom.queueBtn.blur();
             setQueueOpen(!dom.queuePopover.classList.contains('open'));
         });
-
         dom.queueClose.addEventListener('click', () => setQueueOpen(false));
-
         dom.queueList.addEventListener('click', (e) => {
             const item = e.target.closest('.bbp-queue-item[data-q-index]');
             if (!item) return;
             const idx = Number(item.getAttribute('data-q-index'));
-            if (queue[idx]) {
-                playerAPI.playTrack(queue[idx]);
-            }
+            if (queue[idx]) playerAPI.playTrack(queue[idx]);
         });
-
         document.addEventListener('click', (e) => {
             if (dom.queuePopover.classList.contains('open') &&
                 !e.target.closest('#bbpQueuePopover') &&
@@ -1292,40 +558,25 @@
             }
         });
 
+        // Горячие клавиши: Space (пауза), стрелки влево/вправо (±5 сек), M/ь (без звука), Esc (закрыть очередь)
         window.addEventListener('keydown', (e) => {
             const target = e.target;
             const tag = (target && target.tagName ? target.tagName : '').toLowerCase();
-            if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) {
-                return;
-            }
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) return;
 
             if (e.code === 'Space') {
                 if (target && target.closest && target.closest('button, a, [role="button"]')) return;
                 e.preventDefault();
                 playerAPI.togglePlay();
-            } else if (e.code === 'ArrowRight' && (e.shiftKey || e.ctrlKey) && !e.altKey) {
+            } else if (e.code === 'ArrowRight' && !e.altKey && !e.metaKey) {
                 e.preventDefault();
-                playerAPI.next();
-            } else if (e.code === 'ArrowLeft' && (e.shiftKey || e.ctrlKey) && !e.altKey) {
+                if (e.shiftKey || e.ctrlKey) playerAPI.next();
+                else if (getDurationSeconds() > 0) playerAPI.seekToTime(Math.min(getDurationSeconds(), getCurrentSeconds() + 5));
+            } else if (e.code === 'ArrowLeft' && !e.altKey && !e.metaKey) {
                 e.preventDefault();
-                playerAPI.prev();
-            } else if (e.code === 'ArrowRight' && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-                e.preventDefault();
-                const dur = getDurationSeconds();
-                if (dur > 0) playerAPI.seekToTime(Math.min(dur, getCurrentSeconds() + 5));
-            } else if (e.code === 'ArrowLeft' && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-                e.preventDefault();
-                const dur = getDurationSeconds();
-                if (dur > 0) playerAPI.seekToTime(Math.max(0, getCurrentSeconds() - 5));
-            } else if (e.code === 'ArrowUp' && !e.altKey && !e.metaKey) {
-                e.preventDefault();
-                const base = isMuted ? 0 : volumeState;
-                playerAPI.setVolume(Math.min(1, base + 0.05));
-            } else if (e.code === 'ArrowDown' && !e.altKey && !e.metaKey) {
-                e.preventDefault();
-                const base = isMuted ? 0 : volumeState;
-                playerAPI.setVolume(Math.max(0, base - 0.05));
-            } else if ((e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+                if (e.shiftKey || e.ctrlKey) playerAPI.prev();
+                else if (getDurationSeconds() > 0) playerAPI.seekToTime(Math.max(0, getCurrentSeconds() - 5));
+            } else if ((e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') && !e.ctrlKey && !e.altKey) {
                 e.preventDefault();
                 playerAPI.toggleMute();
             } else if (e.key === 'Escape' && dom.queuePopover.classList.contains('open')) {
@@ -1333,14 +584,12 @@
             }
         });
 
-        setupMediaSessionHandlers();
-
-        setInterval(() => {
-            if (isPlayingState) saveState();
-        }, 2000);
+        // Регулярно сохраняем позицию трека в localStorage и при уходе со страницы
+        setInterval(() => { if (isPlayingState) saveState(); }, 2000);
         window.addEventListener('pagehide', saveState);
         window.addEventListener('beforeunload', saveState);
 
+        // Восстанавливаем последний трек и громкость после перезагрузки или перехода между страницами
         const saved = restoreState();
         if (saved) {
             if (typeof saved.volume === 'number' && Number.isFinite(saved.volume)) {
@@ -1354,33 +603,14 @@
             if (saved.repeatMode === 'all' || saved.repeatMode === 'one' || saved.repeatMode === 'none') {
                 repeatMode = saved.repeatMode;
             }
-            if (saved.track && (saved.track.url || saved.track.filename || saved.track.previewEndpoint)) {
+            if (saved.track && saved.track.filename) {
                 currentTrack = saved.track;
                 pendingSeekTime = typeof saved.time === 'number' && saved.time > 0 ? saved.time : 0;
-                if (saved.queueSource === 'catalog' && Array.isArray(saved.queue) && saved.queue.length > 0) {
-                    queue = saved.queue;
-                    currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
-                }
-                if (currentTrack.url || currentTrack.filename) {
-                    loadTrackAudio(currentTrack, pendingSeekTime);
-                    const isFreshNav = !saved.savedAt || (Date.now() - saved.savedAt) < 15000;
-                    if (saved.wasPlaying && isFreshNav) {
-                        applyAudioVolume();
-                        audio.play().catch((err) => {
-                            if (err && err.name === 'NotAllowedError') {
-                                const resumeOnce = () => {
-                                    document.removeEventListener('pointerdown', resumeOnce, true);
-                                    document.removeEventListener('keydown', resumeOnce, true);
-                                    if (audio && audio.paused && currentTrack) {
-                                        applyAudioVolume();
-                                        audio.play().catch(() => {});
-                                    }
-                                };
-                                document.addEventListener('pointerdown', resumeOnce, true);
-                                document.addEventListener('keydown', resumeOnce, true);
-                            }
-                        });
-                    }
+                loadTrackAudio(currentTrack, pendingSeekTime);
+                // Если пользователь только что перешёл на другую страницу (< 15 сек), пробуем продолжить игру
+                if (saved.wasPlaying && saved.savedAt && (Date.now() - saved.savedAt) < 15000) {
+                    applyAudioVolume();
+                    audio.play().catch(() => {});
                 }
             }
         }
@@ -1391,115 +621,50 @@
         updateTrackUI(currentTrack);
         emit('amethyst:statechange');
 
+        // Подтягиваем список треков пользователя с сервера для очереди
         fetch('/api/user-tracks')
             .then(res => (res.ok ? res.json() : []))
-            .then(data => {
-                if (Array.isArray(data)) {
-                    playerAPI.syncTracks(data);
-                }
-            })
+            .then(data => { if (Array.isArray(data)) playerAPI.syncTracks(data); })
             .catch(() => {});
     }
 
+    // Выбирает случайный индекс ещё не проигранного трека
     function pickShuffleIndex(allowRepeatAll) {
         if (!queue.length) return -1;
         if (queue.length === 1) return allowRepeatAll ? 0 : -1;
 
         const unplayed = [];
         for (let i = 0; i < queue.length; i++) {
-            const key = getTrackKey(queue[i], i);
-            if (!shufflePlayedIds.has(key) && i !== currentIndex) {
-                unplayed.push(i);
-            }
+            const id = queue[i].id ?? queue[i].filename ?? i;
+            if (!shufflePlayedIds.has(id) && i !== currentIndex) unplayed.push(i);
         }
-
-        if (unplayed.length > 0) {
-            return unplayed[Math.floor(Math.random() * unplayed.length)];
-        }
-
+        if (unplayed.length > 0) return unplayed[Math.floor(Math.random() * unplayed.length)];
         if (!allowRepeatAll) return -1;
 
         shufflePlayedIds.clear();
         if (currentIndex >= 0 && queue[currentIndex]) {
-            shufflePlayedIds.add(getTrackKey(queue[currentIndex], currentIndex));
+            shufflePlayedIds.add(queue[currentIndex].id ?? queue[currentIndex].filename ?? currentIndex);
         }
         let nextIdx = Math.floor(Math.random() * queue.length);
-        if (nextIdx === currentIndex) {
-            nextIdx = (nextIdx + 1) % queue.length;
-        }
+        if (nextIdx === currentIndex) nextIdx = (nextIdx + 1) % queue.length;
         return nextIdx;
     }
 
+    // ==================== Публичный API (window.AmethystPlayer) ====================
+
     const playerAPI = {
-        playTrack: async function (track, trackList = null, _internal = {}) {
+        playTrack: function (track, trackList = null) {
             if (!audio || !track) return;
-            const mySeq = ++playRequestSeq;
+            if (Array.isArray(trackList)) queue = trackList.slice();
 
-            if (Array.isArray(trackList)) {
-                queue = trackList.slice();
-            }
+            const idx = queue.length > 0 ? queue.findIndex(t => isSameTrack(t, track)) : -1;
+            currentIndex = idx;
+            currentTrack = idx !== -1 ? queue[idx] : track;
+            shufflePlayedIds.add(currentTrack.id ?? currentTrack.filename ?? currentIndex);
 
-            if (queue.length > 0) {
-                const idx = queue.findIndex(t => isSameTrack(t, track));
-                if (idx !== -1) {
-                    currentIndex = idx;
-                    currentTrack = queue[idx];
-                } else {
-                    currentIndex = -1;
-                    currentTrack = track;
-                }
-            } else {
-                currentIndex = -1;
-                currentTrack = track;
-            }
-
-            if (currentTrack) {
-                shufflePlayedIds.add(getTrackKey(currentTrack, currentIndex));
-            }
-
-            if (!currentTrack.url && !currentTrack.filename && currentTrack.previewEndpoint) {
-                audio.pause();
-                isPlayingState = false;
-                isLoadingPreview = true;
-                pendingSeekTime = 0;
-                updateTrackUI(currentTrack);
-                emit('amethyst:trackchange');
-                emit('amethyst:statechange');
-
-                try {
-                    const res = await fetch(currentTrack.previewEndpoint);
-                    if (mySeq !== playRequestSeq) return;
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok || !data.url) {
-                        throw new Error(data.error || 'Превью для этого трека не найдено');
-                    }
-                    currentTrack.url = data.url;
-                    currentTrack.source = data.source || 'preview';
-                    if (data.duration && !currentTrack.duration) {
-                        currentTrack.duration = data.duration;
-                    }
-                    isLoadingPreview = false;
-                } catch (err) {
-                    if (mySeq !== playRequestSeq) return;
-                    isLoadingPreview = false;
-                    updateTrackUI(currentTrack);
-                    emit('amethyst:statechange');
-
-                    const skipCount = _internal.skipCount || 0;
-                    if (_internal.isAutoAdvance && queue.length > 1 && skipCount < 5) {
-                        this._advanceOnEnd(skipCount + 1);
-                    } else {
-                        showToast(err.message || 'Превью для этого трека не найдено', 'info');
-                    }
-                    return;
-                }
-            }
-
-            if (mySeq !== playRequestSeq) return;
-
-            isLoadingPreview = false;
             pendingSeekTime = 0;
             const fileUrl = getTrackUrl(currentTrack);
+            if (!fileUrl) return;
             audio.setAttribute('data-src', fileUrl);
             audio.src = fileUrl;
             audio.currentTime = 0;
@@ -1507,28 +672,15 @@
 
             updateTrackUI(currentTrack);
             saveState();
-            emit('amethyst:trackchange');
             emit('amethyst:statechange');
-
-            audio.play().catch(err => {
-                if (err && err.name === 'NotAllowedError') {
-                    console.warn('Автовоспроизведение заблокировано браузером до клика:', err);
-                }
-            });
+            audio.play().catch(() => {});
         },
 
         togglePlay: function () {
             if (!audio) return;
-            if (!currentTrack && (!audio.src || audio.src === '')) {
-                if (queue.length > 0) {
-                    this.playTrack(queue[0], queue);
-                } else {
-                    showToast('Библиотека пуста — загрузите треки', 'info');
-                }
-                return;
-            }
-            if (currentTrack && !currentTrack.url && !currentTrack.filename && currentTrack.previewEndpoint) {
-                this.playTrack(currentTrack);
+            if (!currentTrack && !audio.src) {
+                if (queue.length > 0) this.playTrack(queue[0], queue);
+                else showToast('Библиотека пуста — загрузите треки', 'info');
                 return;
             }
             if (!audio.getAttribute('data-src') && currentTrack) {
@@ -1536,9 +688,7 @@
             }
             if (audio.paused) {
                 applyAudioVolume();
-                audio.play().catch(err => {
-                    console.warn('Не удалось запустить воспроизведение:', err);
-                });
+                audio.play().catch(() => {});
             } else {
                 audio.pause();
             }
@@ -1550,8 +700,6 @@
 
         stop: function () {
             if (!audio) return;
-            playRequestSeq++;
-            isLoadingPreview = false;
             audio.pause();
             audio.removeAttribute('src');
             audio.removeAttribute('data-src');
@@ -1561,49 +709,32 @@
             pendingSeekTime = 0;
             isPlayingState = false;
             shufflePlayedIds.clear();
-            clearSavedTrackState();
+            saveState();
             updateTrackUI(null);
-            emit('amethyst:trackchange');
             emit('amethyst:statechange');
         },
 
         next: function () {
-            if (!queue || queue.length === 0) return;
-            let nextIdx;
-            if (isShuffle) nextIdx = pickShuffleIndex(true);
-            else nextIdx = (currentIndex + 1) % queue.length;
-            if (nextIdx >= 0 && queue[nextIdx]) {
-                this.playTrack(queue[nextIdx], null, { isAutoAdvance: true, skipCount: 0 });
-            }
+            if (!queue.length) return;
+            const nextIdx = isShuffle ? pickShuffleIndex(true) : (currentIndex + 1) % queue.length;
+            if (nextIdx >= 0 && queue[nextIdx]) this.playTrack(queue[nextIdx]);
         },
 
-        _advanceOnEnd: function (skipCount = 0) {
-            if (!queue || queue.length === 0) {
+        _advanceOnEnd: function () {
+            if (!queue.length) {
                 isPlayingState = false;
                 updatePlayButtonIcon();
-                if (dom.coverEl) dom.coverEl.classList.remove('playing');
                 emit('amethyst:statechange');
                 return;
             }
-
             if (isShuffle) {
                 const nextIdx = pickShuffleIndex(repeatMode === 'all');
-                if (nextIdx !== -1 && queue[nextIdx]) {
-                    this.playTrack(queue[nextIdx], null, { isAutoAdvance: true, skipCount });
-                    return;
-                }
+                if (nextIdx !== -1 && queue[nextIdx]) return this.playTrack(queue[nextIdx]);
             } else {
                 const nextIdx = currentIndex + 1;
-                if (nextIdx < queue.length) {
-                    this.playTrack(queue[nextIdx], null, { isAutoAdvance: true, skipCount });
-                    return;
-                }
-                if (repeatMode === 'all') {
-                    this.playTrack(queue[0], null, { isAutoAdvance: true, skipCount });
-                    return;
-                }
+                if (nextIdx < queue.length) return this.playTrack(queue[nextIdx]);
+                if (repeatMode === 'all') return this.playTrack(queue[0]);
             }
-
             isPlayingState = false;
             if (audio) audio.currentTime = 0;
             pendingSeekTime = 0;
@@ -1612,20 +743,17 @@
             updateProgressUI();
             saveState();
             renderQueueList();
-            emit('amethyst:pause');
             emit('amethyst:statechange');
         },
 
         prev: function () {
-            if (!queue || queue.length === 0) return;
+            if (!queue.length) return;
             if (getCurrentSeconds() > 3) {
                 this.seekToTime(0);
                 return;
             }
             const prevIdx = currentIndex > 0 ? currentIndex - 1 : queue.length - 1;
-            if (queue[prevIdx]) {
-                this.playTrack(queue[prevIdx], null, { isAutoAdvance: true, skipCount: 0 });
-            }
+            if (queue[prevIdx]) this.playTrack(queue[prevIdx]);
         },
 
         seek: function (ratio) {
@@ -1652,12 +780,8 @@
             const num = Math.max(0, Math.min(1, Number(val)));
             if (!Number.isFinite(num)) return;
             volumeState = num;
-            if (num > 0) {
-                prevVolume = num;
-                isMuted = false;
-            } else {
-                isMuted = true;
-            }
+            if (num > 0) { prevVolume = num; isMuted = false; }
+            else isMuted = true;
             applyAudioVolume();
             updateVolumeUI();
             saveState();
@@ -1670,9 +794,7 @@
                 isMuted = true;
             } else {
                 isMuted = false;
-                if (volumeState <= 0.01) {
-                    volumeState = prevVolume > 0.05 ? prevVolume : 0.7;
-                }
+                if (volumeState <= 0.01) volumeState = prevVolume > 0.05 ? prevVolume : 0.7;
             }
             applyAudioVolume();
             updateVolumeUI();
@@ -1683,16 +805,14 @@
         setShuffle: function (enabled) {
             isShuffle = Boolean(enabled);
             shufflePlayedIds.clear();
-            if (currentTrack) shufflePlayedIds.add(getTrackKey(currentTrack, currentIndex));
+            if (currentTrack) shufflePlayedIds.add(currentTrack.id ?? currentTrack.filename ?? currentIndex);
             updateModeButtonsUI();
             saveState();
             emit('amethyst:statechange');
             return isShuffle;
         },
 
-        toggleShuffle: function () {
-            return this.setShuffle(!isShuffle);
-        },
+        toggleShuffle: function () { return this.setShuffle(!isShuffle); },
 
         setRepeat: function (mode) {
             if (mode === 'none' || mode === 'all' || mode === 'one') repeatMode = mode;
@@ -1709,31 +829,19 @@
 
         setQueue: function (tracks) {
             queue = Array.isArray(tracks) ? tracks.slice() : [];
-            if (currentTrack) currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
-            else currentIndex = -1;
+            currentIndex = currentTrack ? queue.findIndex(t => isSameTrack(t, currentTrack)) : -1;
             renderQueueList();
             emit('amethyst:statechange');
         },
 
         syncTracks: function (tracks) {
-            const list = Array.isArray(tracks) ? tracks.slice() : [];
-
-            if (isCatalogLikeTrack(currentTrack)) {
-                if (!queue.length) queue = list;
-                renderQueueList();
-                emit('amethyst:statechange');
-                return;
-            }
-
-            queue = list;
-
+            queue = Array.isArray(tracks) ? tracks.slice() : [];
             if (!currentTrack) {
                 currentIndex = -1;
                 renderQueueList();
                 emit('amethyst:statechange');
                 return;
             }
-
             const idx = queue.findIndex(t => isSameTrack(t, currentTrack));
             if (idx !== -1) {
                 currentIndex = idx;
@@ -1741,12 +849,8 @@
                 updateTrackUI(currentTrack);
                 saveState();
                 emit('amethyst:statechange');
-            } else if (currentTrack.id && Number(currentTrack.id) > 0) {
-                this.stop();
             } else {
-                currentIndex = -1;
-                renderQueueList();
-                emit('amethyst:statechange');
+                this.stop();
             }
         },
 
@@ -1755,193 +859,16 @@
         isPlaying: () => isPlayingState,
         getCoverUrl,
         formatTime,
+        escapeHtml,
         showToast,
-        initNavbar,
-        observeReveals,
-        getPageSignal: () => pageAbortController.signal,
-        navigate: (url) => navigateSoft(url, true),
         icons: ICONS
     };
 
-    let pageAbortController = new AbortController();
-    let currentSoftPath = normalizeSoftPath(window.location.pathname);
-    let isSoftNavigating = false;
-
-    function normalizeSoftPath(pathname) {
-        if (!pathname || pathname === '/') return '/index.html';
-        return pathname;
-    }
-
-    function isSoftNavEligible(href) {
-        if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return false;
-        try {
-            const dest = new URL(href, window.location.href);
-            if (dest.origin !== window.location.origin) return false;
-            const norm = normalizeSoftPath(dest.pathname);
-            return norm === '/index.html' || norm === '/music.html' || norm === '/artists.html';
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function markInitialPageStyles() {
-        document.head.querySelectorAll('style').forEach(st => {
-            if (st.id !== 'amethystPlayerStyles') {
-                st.setAttribute('data-amethyst-page-style', '1');
-            }
-        });
-    }
-
-    async function navigateSoft(targetUrl, pushHistory = true) {
-        if (isSoftNavigating) return;
-        let dest;
-        try {
-            dest = new URL(targetUrl, window.location.href);
-        } catch (e) {
-            window.location.href = targetUrl;
-            return;
-        }
-
-        if (dest.href === window.location.href && pushHistory) return;
-
-        isSoftNavigating = true;
-        try {
-            const res = await fetch(dest.href, { credentials: 'same-origin' });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const htmlText = await res.text();
-            const parsed = new DOMParser().parseFromString(htmlText, 'text/html');
-
-            // Отключаем глобальные обработчики предыдущей страницы
-            pageAbortController.abort();
-            pageAbortController = new AbortController();
-            document.body.style.overflow = '';
-
-            if (parsed.title) {
-                document.title = parsed.title;
-            }
-
-            // Меняем страничные <style>, не трогая styles.css и #amethystPlayerStyles
-            document.head.querySelectorAll('style[data-amethyst-page-style]').forEach(el => el.remove());
-            parsed.head.querySelectorAll('style').forEach(st => {
-                const clone = document.createElement('style');
-                clone.setAttribute('data-amethyst-page-style', '1');
-                clone.textContent = st.textContent;
-                document.head.appendChild(clone);
-            });
-
-            // Сохраняем постоянные узлы плеера и тостов, заменяем только контент страницы
-            const keepIds = new Set(['amethystBottomPlayer', 'bbpQueuePopover', 'amethystToast']);
-            const anchor = document.getElementById('amethystBottomPlayer');
-            Array.from(document.body.children).forEach(child => {
-                if (!keepIds.has(child.id)) {
-                    child.remove();
-                }
-            });
-
-            const inlineScripts = [];
-            Array.from(parsed.body.childNodes).forEach(node => {
-                if (node.nodeType === 1 && node.tagName === 'SCRIPT') {
-                    if (!node.getAttribute('src') && node.textContent.trim()) {
-                        inlineScripts.push(node.textContent);
-                    }
-                    return;
-                }
-                const imported = document.importNode(node, true);
-                if (anchor && anchor.parentNode === document.body) {
-                    document.body.insertBefore(imported, anchor);
-                } else {
-                    document.body.appendChild(imported);
-                }
-            });
-
-            currentSoftPath = normalizeSoftPath(dest.pathname);
-            if (pushHistory) {
-                history.pushState({ amethystSoft: true }, '', dest.href);
-            }
-
-            window.scrollTo(0, 0);
-            initNavbar();
-            observeReveals(document);
-
-            for (const code of inlineScripts) {
-                try {
-                    const runner = new Function(code);
-                    runner();
-                } catch (scriptErr) {
-                    console.error('Ошибка инициализации страницы:', scriptErr);
-                }
-            }
-        } catch (err) {
-            console.warn('Мягкий переход не удался, выполняется обычная навигация:', err);
-            window.location.href = dest.href;
-        } finally {
-            isSoftNavigating = false;
-        }
-    }
-
-    function initSoftRouter() {
-        if (window.__amethystRouterBound) return;
-        window.__amethystRouterBound = true;
-        markInitialPageStyles();
-
-        document.addEventListener('click', (e) => {
-            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-            if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
-            const href = link.getAttribute('href');
-            if (!isSoftNavEligible(href)) return;
-            e.preventDefault();
-            navigateSoft(link.href, true);
-        });
-
-        window.addEventListener('popstate', () => {
-            const nextPath = normalizeSoftPath(window.location.pathname);
-            if (nextPath !== currentSoftPath) {
-                navigateSoft(window.location.href, false);
-            }
-        });
-    }
-
-    let smoothRevealObserver = null;
-
-    function observeReveals(root) {
-        const els = (root || document).querySelectorAll('.smooth-reveal');
-        if (!els.length) return;
-        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced || !('IntersectionObserver' in window)) {
-            els.forEach(el => el.classList.add('in-view'));
-            return;
-        }
-        if (!smoothRevealObserver) {
-            smoothRevealObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('in-view');
-                        smoothRevealObserver.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.05, rootMargin: '0px 0px -18px 0px' });
-        }
-        els.forEach(el => {
-            if (el.classList.contains('in-view')) return;
-            const r = el.getBoundingClientRect();
-            if (r.height > 0 && r.top < window.innerHeight * 0.96 && r.bottom > 0) {
-                requestAnimationFrame(() => el.classList.add('in-view'));
-                return;
-            }
-            smoothRevealObserver.unobserve(el);
-            smoothRevealObserver.observe(el);
-        });
-    }
-
     window.AmethystPlayer = playerAPI;
-    window.BurmaldaPlayer = playerAPI;
 
+    // Запуск при открытии страницы: настраиваем меню и встраиваем нижний плеер
     function bootstrap() {
-        injectStyles();
         initNavbar();
-        initSoftRouter();
-        observeReveals(document);
         if (!document.getElementById('amethystBottomPlayer')) {
             const pWrap = document.createElement('div');
             pWrap.innerHTML = playerHtml;

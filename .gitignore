@@ -7,14 +7,10 @@ node_modules/
 *.db-wal
 *.db-shm
 amethyst.db
-burmalda.db
 
 # Пользовательские загрузки аудио и обложек
 uploads/*
 !uploads/.gitkeep
-
-# Автоматически скачиваемые бинарные утилиты (yt-dlp)
-backend/bin/
 
 # Логи и отладка
 npm-debug.log*

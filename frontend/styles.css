@@ -1,3 +1,11 @@
+/**
+ * Общая таблица стилей Amethyst Music (тема «тёмное аметистовое стекло»).
+ * Подключается ко всем страницам: задаёт палитру и переменные (:root),
+ * анимированный фон, верхнее меню (.navbar), кнопки (.btn), футер,
+ * всплывающие уведомления (.amethyst-toast), модальные окна и мобильный вид.
+ */
+
+/* Основные переменные темы: цвета, скругления, плавность анимаций и тени */
 :root {
     --bg-dark: #06050b;
     --bg-deep: #0f0b1a;
@@ -33,6 +41,7 @@
     --shadow-elevated: 0 28px 68px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.13);
 }
 
+/* Сброс отступов и единая блочная модель */
 * {
     margin: 0;
     padding: 0;
@@ -61,7 +70,8 @@ body {
     color: #fff;
 }
 
-/* Глубокий бархатный фон (Velvet Obsidian + Amethyst Light + Micro-Grain) */
+/* Задний фон сайта состоит из двух слоёв: статичное аметистовое свечение (::before)
+   и два очень медленно плавающих световых пятна (::after), которые не мешают кликам (pointer-events: none) */
 body::before {
     content: '';
     position: fixed;
@@ -98,6 +108,7 @@ h1, h2, h3, h4, .navbar-brand, .footer-brand {
     outline-offset: 2px;
 }
 
+/* Кастомная полоса прокрутки для WebKit/Chromium */
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -137,23 +148,6 @@ h1, h2, h3, h4, .navbar-brand, .footer-brand {
     50% { transform: translateY(-7px); }
 }
 
-/* Плавное появление элементов при скролле */
-.smooth-reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-        opacity 0.78s var(--ease-silk) var(--reveal-delay, 0ms),
-        transform 0.85s var(--ease-silk) var(--reveal-delay, 0ms),
-        border-color 0.32s ease,
-        background-color 0.32s ease,
-        box-shadow 0.38s var(--ease-silk);
-}
-
-.smooth-reveal.in-view {
-    opacity: 1;
-    transform: translateY(0);
-}
-
 @keyframes pulseGlow {
     0%, 100% { box-shadow: 0 14px 38px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
     50% { box-shadow: 0 18px 48px rgba(168, 85, 247, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
@@ -185,21 +179,16 @@ h1, h2, h3, h4, .navbar-brand, .footer-brand {
     100% { transform: translate3d(-1%, 2.5%, 0) scale(0.99); }
 }
 
+/* Отключаем фоновую анимацию, если в ОС включено «Уменьшение движения» */
 @media (prefers-reduced-motion: reduce) {
     body::after,
     .amethyst-eq span,
     .amethyst-spinner {
         animation: none !important;
     }
-
-    .smooth-reveal {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
-    }
 }
 
-/* Эквалайзер активного трека и спиннер */
+/* Анимированный мини-эквалайзер (3 прыгающие полоски у играющего трека) и крутящийся спиннер загрузки */
 .amethyst-eq {
     display: inline-flex;
     align-items: flex-end;
@@ -522,7 +511,7 @@ h1, h2, h3, h4, .navbar-brand, .footer-brand {
     color: var(--text-muted);
 }
 
-/* Глобальные тосты */
+/* Стили всплывающих уведомлений внизу справа (зелёная/красная/фиолетовая рамка под тип сообщения) */
 .amethyst-toast {
     position: fixed;
     bottom: 112px;
@@ -563,7 +552,7 @@ h1, h2, h3, h4, .navbar-brand, .footer-brand {
     border-color: rgba(192, 132, 252, 0.48);
 }
 
-/* Стеклянные модальные окна */
+/* Стеклянные модальные окна (подтверждения, создание/редактирование) */
 .amethyst-modal-overlay {
     display: none;
     position: fixed;
@@ -678,6 +667,7 @@ h1, h2, h3, h4, .navbar-brand, .footer-brand {
     border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+/* Адаптация шапки и тостов для экранов <= 768px (бургер-меню) */
 @media (max-width: 768px) {
     .navbar {
         padding: 12px 18px;

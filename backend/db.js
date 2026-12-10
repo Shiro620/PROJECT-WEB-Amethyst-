@@ -1,10 +1,17 @@
+/**
+ * Модуль работы с базой данных SQLite (файл amethyst.db в корне проекта).
+ * Открывает базу, оборачивает методы sqlite3 в Promise (чтобы писать через async/await)
+ * и создаёт 4 таблицы: artists, albums, tracks (каталог) и user_tracks (ваша медиатека).
+ */
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
+// Файл базы лежит в корне проекта; если его ещё нет — SQLite создаст его сам
 const dbPath = path.join(__dirname, '..', 'amethyst.db');
 const db = new sqlite3.Database(dbPath);
 
-// Промисифицированные обёртки для SQLite
+// Обёртки на Promise вместо старых колбэков sqlite3.
+// runAsync — для INSERT/UPDATE/DELETE (возвращает this с lastID и changes)
 db.runAsync = (sql, params = []) => new Promise((resolve, reject) => {
     db.run(sql, params, function (err) {
         if (err) reject(err);
@@ -12,6 +19,7 @@ db.runAsync = (sql, params = []) => new Promise((resolve, reject) => {
     });
 });
 
+// getAsync — возвращает одну (первую подходящую) строку или undefined
 db.getAsync = (sql, params = []) => new Promise((resolve, reject) => {
     db.get(sql, params, (err, row) => {
         if (err) reject(err);
@@ -19,6 +27,7 @@ db.getAsync = (sql, params = []) => new Promise((resolve, reject) => {
     });
 });
 
+// allAsync — возвращает массив всех подходящих строк
 db.allAsync = (sql, params = []) => new Promise((resolve, reject) => {
     db.all(sql, params, (err, rows) => {
         if (err) reject(err);
@@ -26,6 +35,7 @@ db.allAsync = (sql, params = []) => new Promise((resolve, reject) => {
     });
 });
 
+// closeAsync — аккуратно закрывает файл базы при выключении сервера
 db.closeAsync = () => new Promise((resolve, reject) => {
     db.close((err) => {
         if (err) reject(err);
@@ -33,11 +43,13 @@ db.closeAsync = () => new Promise((resolve, reject) => {
     });
 });
 
-// Инициализация структуры базы данных и автомиграций
+// Создаёт таблицы при первом старте и дописывает недостающие колонки в старую базу
 db.init = async () => {
+    // Включаем проверку связей между таблицами и ожидание до 5 сек при одновременной записи
     await db.runAsync('PRAGMA foreign_keys = ON');
     await db.runAsync('PRAGMA busy_timeout = 5000');
 
+    // 1. Исполнители из каталога
     await db.runAsync(`
         CREATE TABLE IF NOT EXISTS artists (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,6 +63,7 @@ db.init = async () => {
         )
     `);
 
+    // 2. Альбомы (при удалении артиста удаляются автоматически благодаря ON DELETE CASCADE)
     await db.runAsync(`
         CREATE TABLE IF NOT EXISTS albums (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,6 +77,7 @@ db.init = async () => {
         )
     `);
 
+    // 3. Треки альбомов в каталоге
     await db.runAsync(`
         CREATE TABLE IF NOT EXISTS tracks (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,6 +89,7 @@ db.init = async () => {
         )
     `);
 
+    // 4. Загруженные пользователем аудиофайлы (медиатека)
     await db.runAsync(`
         CREATE TABLE IF NOT EXISTS user_tracks (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -93,34 +108,12 @@ db.init = async () => {
         )
     `);
 
-    await db.runAsync(`
-        CREATE TABLE IF NOT EXISTS playlists (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            description TEXT DEFAULT '',
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    await db.runAsync(`
-        CREATE TABLE IF NOT EXISTS playlist_tracks (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            playlist_id INTEGER NOT NULL,
-            track_id INTEGER NOT NULL,
-            position INTEGER DEFAULT 0,
-            added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE(playlist_id, track_id),
-            FOREIGN KEY(playlist_id) REFERENCES playlists(id) ON DELETE CASCADE,
-            FOREIGN KEY(track_id) REFERENCES user_tracks(id) ON DELETE CASCADE
-        )
-    `);
-
+    // Индексы ускоряют поиск альбомов артиста, треков альбома и сортировку медиатеки
     await db.runAsync('CREATE INDEX IF NOT EXISTS idx_albums_artist_id ON albums(artist_id)');
     await db.runAsync('CREATE INDEX IF NOT EXISTS idx_tracks_album_id ON tracks(album_id)');
     await db.runAsync('CREATE INDEX IF NOT EXISTS idx_user_tracks_created_at ON user_tracks(created_at DESC)');
-    await db.runAsync('CREATE INDEX IF NOT EXISTS idx_playlist_tracks_playlist_id ON playlist_tracks(playlist_id)');
 
-    // Автомиграции недостающих колонок для существующих БД
+    // На случай старой базы: добавляем недостающие колонки, не трогая ваши треки
     const cols = await db.allAsync('PRAGMA table_info(user_tracks)');
     if (!cols.some(c => c.name === 'cover')) {
         await db.runAsync('ALTER TABLE user_tracks ADD COLUMN cover TEXT');
