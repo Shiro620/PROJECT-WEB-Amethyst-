@@ -4,531 +4,531 @@
  */
 
 /* Приветственный блок (Hero) */
-.hero {
-    position: relative;
-    max-width: 920px;
-    margin: 0 auto;
-    text-align: center;
-    padding: 84px 24px 36px;
-}
+.hero { /* правило оформления для .hero */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    max-width: 920px; /* максимальная ширина контейнера */
+    margin: 0 auto; /* внешние отступы вокруг элемента */
+    text-align: center; /* выравнивание текста */
+    padding: 84px 24px 36px; /* внутренние отступы внутри элемента */
+} /* конец блока */
 
-.hero-pill {
-    animation: fadeIn 0.75s var(--ease-silk) 0.04s both;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 6px 15px;
-    border-radius: 999px;
-    background: rgba(157, 92, 255, 0.1);
-    border: 1px solid rgba(216, 180, 254, 0.26);
-    color: var(--text-soft);
-    font-size: 0.8em;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 20px rgba(124, 58, 237, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
+.hero-pill { /* правило оформления для .hero-pill */
+    animation: fadeIn 0.75s var(--ease-silk) 0.04s both; /* подключаем ключевую анимацию */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 9px; /* расстояние между дочерними элементами */
+    padding: 6px 15px; /* внутренние отступы внутри элемента */
+    border-radius: 999px; /* скругление углов */
+    background: rgba(157, 92, 255, 0.1); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(216, 180, 254, 0.26); /* рамка вокруг элемента */
+    color: var(--text-soft); /* цвет текста или иконки */
+    font-size: 0.8em; /* размер шрифта */
+    font-weight: 500; /* толщина (насыщенность) шрифта */
+    letter-spacing: 0.02em; /* расстояние между буквами */
+    margin-bottom: 24px; /* внешний отступ снизу */
+    box-shadow: 0 4px 20px rgba(124, 58, 237, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.15); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.hero-pill-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent-bright);
-    box-shadow: 0 0 10px var(--accent-bright);
-}
+.hero-pill-dot { /* правило оформления для .hero-pill-dot */
+    width: 7px; /* ширина элемента */
+    height: 7px; /* высота элемента */
+    border-radius: 50%; /* скругление углов */
+    background: var(--accent-bright); /* фон элемента (цвет или градиент) */
+    box-shadow: 0 0 10px var(--accent-bright); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.hero-halo {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(640px, 92vw);
-    height: 260px;
-    background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.22) 0%, rgba(192, 132, 252, 0.08) 42%, transparent 72%);
-    filter: blur(28px);
-    pointer-events: none;
-    z-index: -1;
-}
+.hero-halo { /* правило оформления для .hero-halo */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    top: 16px; /* отступ от верхнего края */
+    left: 50%; /* отступ от левого края */
+    transform: translateX(-50%); /* сдвиг, масштаб или поворот элемента */
+    width: min(640px, 92vw); /* ширина элемента */
+    height: 260px; /* высота элемента */
+    background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.22) 0%, rgba(192, 132, 252, 0.08) 42%, transparent 72%); /* фон элемента (цвет или градиент) */
+    filter: blur(28px); /* визуальный фильтр (размытие, свечение или яркость) */
+    pointer-events: none; /* включаем или отключаем реакцию на клики мыши */
+    z-index: -1; /* слой наложения поверх других элементов */
+} /* конец блока */
 
-.hero h1 {
-    animation: fadeIn 0.85s var(--ease-silk) 0.12s both;
-    font-size: clamp(2.4rem, 5.2vw, 3.9rem);
-    font-weight: 800;
-    line-height: 1.06;
-    letter-spacing: -0.035em;
-    color: #ffffff;
-    margin-bottom: 18px;
-}
+.hero h1 { /* правило оформления для .hero h1 */
+    animation: fadeIn 0.85s var(--ease-silk) 0.12s both; /* подключаем ключевую анимацию */
+    font-size: clamp(2.4rem, 5.2vw, 3.9rem); /* размер шрифта */
+    font-weight: 800; /* толщина (насыщенность) шрифта */
+    line-height: 1.06; /* межстрочный интервал */
+    letter-spacing: -0.035em; /* расстояние между буквами */
+    color: #ffffff; /* цвет текста или иконки */
+    margin-bottom: 18px; /* внешний отступ снизу */
+} /* конец блока */
 
-.hero-title-accent {
-    display: block;
-    background: linear-gradient(130deg, #ffffff 8%, #e9d5ff 48%, #c084fc 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
+.hero-title-accent { /* правило оформления для .hero-title-accent */
+    display: block; /* блочное отображение на всю ширину */
+    background: linear-gradient(130deg, #ffffff 8%, #e9d5ff 48%, #c084fc 100%); /* фон элемента (цвет или градиент) */
+    -webkit-background-clip: text; /* обрезаем фон по тексту (для WebKit/Chrome) */
+    -webkit-text-fill-color: transparent; /* делаем сам текст прозрачным, чтобы просвечивал градиент */
+    background-clip: text; /* обрезаем фон по контуру текста */
+} /* конец блока */
 
-.hero-lead {
-    animation: fadeIn 0.85s var(--ease-silk) 0.2s both;
-    font-size: 1.06em;
-    color: var(--text-secondary);
-    max-width: 480px;
-    margin: 0 auto 30px;
-    line-height: 1.6;
-}
+.hero-lead { /* правило оформления для .hero-lead */
+    animation: fadeIn 0.85s var(--ease-silk) 0.2s both; /* подключаем ключевую анимацию */
+    font-size: 1.06em; /* размер шрифта */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    max-width: 480px; /* максимальная ширина контейнера */
+    margin: 0 auto 30px; /* внешние отступы вокруг элемента */
+    line-height: 1.6; /* межстрочный интервал */
+} /* конец блока */
 
-.hero-cta {
-    animation: fadeIn 0.85s var(--ease-silk) 0.28s both;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
+.hero-cta { /* правило оформления для .hero-cta */
+    animation: fadeIn 0.85s var(--ease-silk) 0.28s both; /* подключаем ключевую анимацию */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    gap: 12px; /* расстояние между дочерними элементами */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+} /* конец блока */
 
-.hero-cta .btn {
-    padding: 13px 28px;
-    font-size: 0.94em;
-}
+.hero-cta .btn { /* правило оформления для .hero-cta .btn */
+    padding: 13px 28px; /* внутренние отступы внутри элемента */
+    font-size: 0.94em; /* размер шрифта */
+} /* конец блока */
 
 /* Общие контейнеры секций */
-.section {
-    padding: 36px 32px;
-    max-width: 1220px;
-    margin: 0 auto;
-}
+.section { /* правило оформления для .section */
+    padding: 36px 32px; /* внутренние отступы внутри элемента */
+    max-width: 1220px; /* максимальная ширина контейнера */
+    margin: 0 auto; /* внешние отступы вокруг элемента */
+} /* конец блока */
 
-.section-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-}
+.section-head { /* правило оформления для .section-head */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: flex-end; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: space-between; /* выравнивание по горизонтали (вдоль оси) */
+    gap: 16px; /* расстояние между дочерними элементами */
+    margin-bottom: 24px; /* внешний отступ снизу */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+} /* конец блока */
 
-.section-title {
-    font-size: 1.55em;
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: -0.025em;
-}
+.section-title { /* правило оформления для .section-title */
+    font-size: 1.55em; /* размер шрифта */
+    font-weight: 700; /* толщина (насыщенность) шрифта */
+    color: var(--text); /* цвет текста или иконки */
+    letter-spacing: -0.025em; /* расстояние между буквами */
+} /* конец блока */
 
-.section-link {
-    color: var(--text-soft);
-    text-decoration: none;
-    font-size: 0.88em;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 15px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid var(--border);
-    transition: all 0.22s var(--ease-out);
-}
+.section-link { /* правило оформления для .section-link */
+    color: var(--text-soft); /* цвет текста или иконки */
+    text-decoration: none; /* убираем стандартное подчёркивание ссылок */
+    font-size: 0.88em; /* размер шрифта */
+    font-weight: 500; /* толщина (насыщенность) шрифта */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 6px; /* расстояние между дочерними элементами */
+    padding: 7px 15px; /* внутренние отступы внутри элемента */
+    border-radius: 999px; /* скругление углов */
+    background: rgba(255, 255, 255, 0.045); /* фон элемента (цвет или градиент) */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    transition: all 0.22s var(--ease-out); /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.section-link:hover {
-    background: rgba(157, 92, 255, 0.16);
-    border-color: var(--border-strong);
-    color: #fff;
-    transform: translateX(2px);
-}
+.section-link:hover { /* стиль при наведении курсора */
+    background: rgba(157, 92, 255, 0.16); /* фон элемента (цвет или градиент) */
+    border-color: var(--border-strong); /* цвет рамки */
+    color: #fff; /* цвет текста или иконки */
+    transform: translateX(2px); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
 /* Панель статистики */
-.stats-dock {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    background: var(--surface);
-    backdrop-filter: blur(24px) saturate(1.3);
-    -webkit-backdrop-filter: blur(24px) saturate(1.3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-glass);
-    overflow: hidden;
-}
+.stats-dock { /* правило оформления для .stats-dock */
+    display: grid; /* сетка для карточек или колонок */
+    grid-template-columns: repeat(4, 1fr); /* количество и ширина колонок сетки */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(24px) saturate(1.3); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(24px) saturate(1.3); /* размытие фона для Safari */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    border-radius: var(--radius-lg); /* скругление углов */
+    box-shadow: var(--shadow-glass); /* тень и внутренний блик элемента */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+} /* конец блока */
 
-.stat-cell {
-    position: relative;
-    padding: 24px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    transition: background 0.25s ease;
-}
+.stat-cell { /* правило оформления для .stat-cell */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    padding: 24px; /* внутренние отступы внутри элемента */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 16px; /* расстояние между дочерними элементами */
+    transition: background 0.25s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.stat-cell:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 18%;
-    bottom: 18%;
-    right: 0;
-    width: 1px;
-    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.09), transparent);
-}
+.stat-cell:not(:last-child)::after { /* декоративный псевдоэлемент */
+    content: ""; /* содержимое псевдоэлемента ::before / ::after */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    top: 18%; /* отступ от верхнего края */
+    bottom: 18%; /* отступ от нижнего края */
+    right: 0; /* отступ от правого края */
+    width: 1px; /* ширина элемента */
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.09), transparent); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-.stat-cell:hover {
-    background: rgba(157, 92, 255, 0.07);
-}
+.stat-cell:hover { /* стиль при наведении курсора */
+    background: rgba(157, 92, 255, 0.07); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-.stat-icon-box {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    background: linear-gradient(145deg, rgba(124, 58, 237, 0.28), rgba(192, 132, 252, 0.08));
-    border: 1px solid rgba(216, 180, 254, 0.22);
-    color: var(--accent-bright);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
-}
+.stat-icon-box { /* правило оформления для .stat-icon-box */
+    width: 46px; /* ширина элемента */
+    height: 46px; /* высота элемента */
+    border-radius: 14px; /* скругление углов */
+    background: linear-gradient(145deg, rgba(124, 58, 237, 0.28), rgba(192, 132, 252, 0.08)); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(216, 180, 254, 0.22); /* рамка вокруг элемента */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    flex-shrink: 0; /* запрещаем или разрешаем сжатие элемента */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); /* тень и внутренний блик элемента */
+    transition: transform 0.25s var(--ease-out), border-color 0.25s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.stat-cell:hover .stat-icon-box {
-    transform: scale(1.06);
-    border-color: var(--border-strong);
-}
+.stat-cell:hover .stat-icon-box { /* стиль при наведении курсора */
+    transform: scale(1.06); /* сдвиг, масштаб или поворот элемента */
+    border-color: var(--border-strong); /* цвет рамки */
+} /* конец блока */
 
-.stat-number {
-    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-    font-size: 1.9em;
-    font-weight: 700;
-    line-height: 1.05;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
-}
+.stat-number { /* правило оформления для .stat-number */
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif; /* шрифт текста */
+    font-size: 1.9em; /* размер шрифта */
+    font-weight: 700; /* толщина (насыщенность) шрифта */
+    line-height: 1.05; /* межстрочный интервал */
+    color: #fff; /* цвет текста или иконки */
+    font-variant-numeric: tabular-nums; /* цифры одинаковой ширины, чтобы таймеры не дёргались */
+} /* конец блока */
 
-.stat-label {
-    color: var(--text-secondary);
-    font-size: 0.84em;
-    margin-top: 4px;
-}
+.stat-label { /* правило оформления для .stat-label */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    font-size: 0.84em; /* размер шрифта */
+    margin-top: 4px; /* внешний отступ сверху */
+} /* конец блока */
 
 /* Витрина исполнителей (3 колонки, ровно 2 ряда для 6 артистов) */
-.home-artists-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-}
+.home-artists-grid { /* правило оформления для .home-artists-grid */
+    display: grid; /* сетка для карточек или колонок */
+    grid-template-columns: repeat(3, 1fr); /* количество и ширина колонок сетки */
+    gap: 20px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.home-artist-card {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    text-decoration: none;
-    color: inherit;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: #141022;
-    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55);
-    transition: transform 0.45s var(--ease-silk), border-color 0.35s ease, box-shadow 0.45s var(--ease-silk);
-}
+.home-artist-card { /* правило оформления для .home-artist-card */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    aspect-ratio: 4 / 5; /* свойство aspect-ratio */
+    border-radius: var(--radius-lg); /* скругление углов */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-decoration: none; /* убираем стандартное подчёркивание ссылок */
+    color: inherit; /* цвет текста или иконки */
+    border: 1px solid rgba(255, 255, 255, 0.1); /* рамка вокруг элемента */
+    background: #141022; /* фон элемента (цвет или градиент) */
+    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.55); /* тень и внутренний блик элемента */
+    transition: transform 0.45s var(--ease-silk), border-color 0.35s ease, box-shadow 0.45s var(--ease-silk); /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.home-artist-card:hover {
-    transform: translateY(-7px);
-    border-color: rgba(216, 180, 254, 0.52);
-    box-shadow: 0 28px 60px rgba(124, 58, 237, 0.28), 0 10px 26px rgba(0, 0, 0, 0.55);
-}
+.home-artist-card:hover { /* стиль при наведении курсора */
+    transform: translateY(-7px); /* сдвиг, масштаб или поворот элемента */
+    border-color: rgba(216, 180, 254, 0.52); /* цвет рамки */
+    box-shadow: 0 28px 60px rgba(124, 58, 237, 0.28), 0 10px 26px rgba(0, 0, 0, 0.55); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.home-artist-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 15%;
-    display: block;
-    transition: transform 0.65s var(--ease-silk);
-}
+.home-artist-card img { /* правило оформления для .home-artist-card img */
+    width: 100%; /* ширина элемента */
+    height: 100%; /* высота элемента */
+    object-fit: cover; /* картинка заполняет блок с сохранением пропорций */
+    object-position: center 15%; /* свойство object-position */
+    display: block; /* блочное отображение на всю ширину */
+    transition: transform 0.65s var(--ease-silk); /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.home-artist-card:hover img {
-    transform: scale(1.055);
-}
+.home-artist-card:hover img { /* стиль при наведении курсора */
+    transform: scale(1.055); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
-.home-artist-arrow {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 2;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(12, 9, 20, 0.58);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transform: translate(-4px, 4px);
-    transition: opacity 0.26s ease, transform 0.3s var(--ease-out);
-}
+.home-artist-arrow { /* правило оформления для .home-artist-arrow */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    top: 14px; /* отступ от верхнего края */
+    right: 14px; /* отступ от правого края */
+    z-index: 2; /* слой наложения поверх других элементов */
+    width: 34px; /* ширина элемента */
+    height: 34px; /* высота элемента */
+    border-radius: 50%; /* скругление углов */
+    background: rgba(12, 9, 20, 0.58); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(12px); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(12px); /* размытие фона для Safari */
+    border: 1px solid rgba(255, 255, 255, 0.18); /* рамка вокруг элемента */
+    color: #fff; /* цвет текста или иконки */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    opacity: 0; /* прозрачность элемента (от 0 до 1) */
+    transform: translate(-4px, 4px); /* сдвиг, масштаб или поворот элемента */
+    transition: opacity 0.26s ease, transform 0.3s var(--ease-out); /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.home-artist-card:hover .home-artist-arrow {
-    opacity: 1;
-    transform: translate(0, 0);
-}
+.home-artist-card:hover .home-artist-arrow { /* стиль при наведении курсора */
+    opacity: 1; /* прозрачность элемента (от 0 до 1) */
+    transform: translate(0, 0); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
-.home-artist-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(8, 6, 15, 0) 46%, rgba(8, 6, 15, 0.56) 72%, rgba(8, 6, 15, 0.94) 100%);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 20px;
-}
+.home-artist-overlay { /* правило оформления для .home-artist-overlay */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    inset: 0; /* растягиваем на все четыре стороны */
+    background: linear-gradient(180deg, rgba(8, 6, 15, 0) 46%, rgba(8, 6, 15, 0.56) 72%, rgba(8, 6, 15, 0.94) 100%); /* фон элемента (цвет или градиент) */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    flex-direction: column; /* располагаем элементы вертикально */
+    justify-content: flex-end; /* выравнивание по горизонтали (вдоль оси) */
+    padding: 20px; /* внутренние отступы внутри элемента */
+} /* конец блока */
 
-.home-artist-badge {
-    align-self: flex-start;
-    font-size: 0.7em;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(18, 13, 30, 0.68);
-    border: 1px solid rgba(216, 180, 254, 0.36);
-    color: var(--text-soft);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    margin-bottom: 9px;
-}
+.home-artist-badge { /* правило оформления для .home-artist-badge */
+    align-self: flex-start; /* свойство align-self */
+    font-size: 0.7em; /* размер шрифта */
+    font-weight: 600; /* толщина (насыщенность) шрифта */
+    text-transform: uppercase; /* регистр букв (например, заглавные) */
+    letter-spacing: 0.06em; /* расстояние между буквами */
+    padding: 4px 10px; /* внутренние отступы внутри элемента */
+    border-radius: 999px; /* скругление углов */
+    background: rgba(18, 13, 30, 0.68); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(216, 180, 254, 0.36); /* рамка вокруг элемента */
+    color: var(--text-soft); /* цвет текста или иконки */
+    backdrop-filter: blur(10px); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(10px); /* размытие фона для Safari */
+    margin-bottom: 9px; /* внешний отступ снизу */
+} /* конец блока */
 
-.home-artist-overlay h3 {
-    font-size: 1.24em;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 3px;
-    line-height: 1.2;
-}
+.home-artist-overlay h3 { /* правило оформления для .home-artist-overlay h3 */
+    font-size: 1.24em; /* размер шрифта */
+    font-weight: 700; /* толщина (насыщенность) шрифта */
+    color: #fff; /* цвет текста или иконки */
+    margin-bottom: 3px; /* внешний отступ снизу */
+    line-height: 1.2; /* межстрочный интервал */
+} /* конец блока */
 
-.home-artist-meta {
-    font-size: 0.82em;
-    color: rgba(226, 218, 252, 0.78);
-    font-variant-numeric: tabular-nums;
-}
+.home-artist-meta { /* правило оформления для .home-artist-meta */
+    font-size: 0.82em; /* размер шрифта */
+    color: rgba(226, 218, 252, 0.78); /* цвет текста или иконки */
+    font-variant-numeric: tabular-nums; /* цифры одинаковой ширины, чтобы таймеры не дёргались */
+} /* конец блока */
 
 /* Недавние пользовательские треки */
-.recent-tracks-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-    gap: 14px;
-}
+.recent-tracks-grid { /* правило оформления для .recent-tracks-grid */
+    display: grid; /* сетка для карточек или колонок */
+    grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); /* количество и ширина колонок сетки */
+    gap: 14px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.recent-track-card {
-    background: var(--surface);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    cursor: pointer;
-    transition: all 0.25s var(--ease-out);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
+.recent-track-card { /* правило оформления для .recent-track-card */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(20px); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(20px); /* размытие фона для Safari */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    border-radius: var(--radius-md); /* скругление углов */
+    padding: 12px 14px; /* внутренние отступы внутри элемента */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 14px; /* расстояние между дочерними элементами */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    transition: all 0.25s var(--ease-out); /* плавный переход при изменении свойств */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.recent-track-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--border-strong);
-    background: var(--surface-hover);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
-}
+.recent-track-card:hover { /* стиль при наведении курсора */
+    transform: translateY(-3px); /* сдвиг, масштаб или поворот элемента */
+    border-color: var(--border-strong); /* цвет рамки */
+    background: var(--surface-hover); /* фон элемента (цвет или градиент) */
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.recent-track-card.active {
-    border-color: var(--accent-bright);
-    background: rgba(124, 58, 237, 0.18);
-    box-shadow: 0 12px 30px rgba(124, 58, 237, 0.22);
-}
+.recent-track-card.active { /* стиль активного (выбранного) элемента */
+    border-color: var(--accent-bright); /* цвет рамки */
+    background: rgba(124, 58, 237, 0.18); /* фон элемента (цвет или градиент) */
+    box-shadow: 0 12px 30px rgba(124, 58, 237, 0.22); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.recent-track-cover {
-    position: relative;
-    width: 56px;
-    height: 56px;
-    border-radius: 11px;
-    background: var(--surface-alt);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent-bright);
-    flex-shrink: 0;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
+.recent-track-cover { /* правило оформления для .recent-track-cover */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    width: 56px; /* ширина элемента */
+    height: 56px; /* высота элемента */
+    border-radius: 11px; /* скругление углов */
+    background: var(--surface-alt); /* фон элемента (цвет или градиент) */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    flex-shrink: 0; /* запрещаем или разрешаем сжатие элемента */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    border: 1px solid rgba(255, 255, 255, 0.1); /* рамка вокруг элемента */
+} /* конец блока */
 
-.recent-track-cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+.recent-track-cover img { /* правило оформления для .recent-track-cover img */
+    width: 100%; /* ширина элемента */
+    height: 100%; /* высота элемента */
+    object-fit: cover; /* картинка заполняет блок с сохранением пропорций */
+} /* конец блока */
 
-.recent-track-play-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(6, 5, 11, 0.56);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
+.recent-track-play-overlay { /* правило оформления для .recent-track-play-overlay */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    inset: 0; /* растягиваем на все четыре стороны */
+    background: rgba(6, 5, 11, 0.56); /* фон элемента (цвет или градиент) */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    color: #fff; /* цвет текста или иконки */
+    opacity: 0; /* прозрачность элемента (от 0 до 1) */
+    transition: opacity 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.recent-track-card:hover .recent-track-play-overlay,
-.recent-track-card.active .recent-track-play-overlay {
-    opacity: 1;
-}
+.recent-track-card:hover .recent-track-play-overlay, /* элемент правила */
+.recent-track-card.active .recent-track-play-overlay { /* стиль активного (выбранного) элемента */
+    opacity: 1; /* прозрачность элемента (от 0 до 1) */
+} /* конец блока */
 
-.recent-track-info {
-    flex: 1;
-    min-width: 0;
-}
+.recent-track-info { /* правило оформления для .recent-track-info */
+    flex: 1; /* гибкость ширины внутри flex-контейнера */
+    min-width: 0; /* минимальная ширина */
+} /* конец блока */
 
-.recent-track-title {
-    font-weight: 600;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 0.94em;
-}
+.recent-track-title { /* правило оформления для .recent-track-title */
+    font-weight: 600; /* толщина (насыщенность) шрифта */
+    color: var(--text); /* цвет текста или иконки */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-overflow: ellipsis; /* добавляем «...», если текст не поместился */
+    font-size: 0.94em; /* размер шрифта */
+} /* конец блока */
 
-.recent-track-artist {
-    font-size: 0.82em;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 2px;
-}
+.recent-track-artist { /* правило оформления для .recent-track-artist */
+    font-size: 0.82em; /* размер шрифта */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-overflow: ellipsis; /* добавляем «...», если текст не поместился */
+    margin-top: 2px; /* внешний отступ сверху */
+} /* конец блока */
 
 /* Карточки возможностей */
-.features-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-}
+.features-grid { /* правило оформления для .features-grid */
+    display: grid; /* сетка для карточек или колонок */
+    grid-template-columns: repeat(4, 1fr); /* количество и ширина колонок сетки */
+    gap: 18px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.feature-card {
-    position: relative;
-    overflow: hidden;
-    background: var(--surface);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 26px 24px;
-    transition: transform 0.3s var(--ease-out), border-color 0.3s ease, box-shadow 0.3s ease;
-    box-shadow: var(--shadow-glass);
-}
+.feature-card { /* правило оформления для .feature-card */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(22px); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(22px); /* размытие фона для Safari */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    border-radius: var(--radius-lg); /* скругление углов */
+    padding: 26px 24px; /* внутренние отступы внутри элемента */
+    transition: transform 0.3s var(--ease-out), border-color 0.3s ease, box-shadow 0.3s ease; /* плавный переход при изменении свойств */
+    box-shadow: var(--shadow-glass); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.feature-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 20%;
-    right: 20%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.7), transparent);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
+.feature-card::before { /* декоративный псевдоэлемент */
+    content: ""; /* содержимое псевдоэлемента ::before / ::after */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    top: 0; /* отступ от верхнего края */
+    left: 20%; /* отступ от левого края */
+    right: 20%; /* отступ от правого края */
+    height: 1px; /* высота элемента */
+    background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.7), transparent); /* фон элемента (цвет или градиент) */
+    opacity: 0; /* прозрачность элемента (от 0 до 1) */
+    transition: opacity 0.3s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.feature-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--border-strong);
-    box-shadow: 0 22px 46px rgba(124, 58, 237, 0.18);
-}
+.feature-card:hover { /* стиль при наведении курсора */
+    transform: translateY(-5px); /* сдвиг, масштаб или поворот элемента */
+    border-color: var(--border-strong); /* цвет рамки */
+    box-shadow: 0 22px 46px rgba(124, 58, 237, 0.18); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.feature-card:hover::before {
-    opacity: 1;
-}
+.feature-card:hover::before { /* стиль при наведении курсора */
+    opacity: 1; /* прозрачность элемента (от 0 до 1) */
+} /* конец блока */
 
-.feature-icon-badge {
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
-    background: linear-gradient(145deg, rgba(124, 58, 237, 0.28), rgba(192, 132, 252, 0.09));
-    border: 1px solid rgba(216, 180, 254, 0.24);
-    color: var(--accent-bright);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 18px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
+.feature-icon-badge { /* правило оформления для .feature-icon-badge */
+    width: 44px; /* ширина элемента */
+    height: 44px; /* высота элемента */
+    border-radius: 13px; /* скругление углов */
+    background: linear-gradient(145deg, rgba(124, 58, 237, 0.28), rgba(192, 132, 252, 0.09)); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(216, 180, 254, 0.24); /* рамка вокруг элемента */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    margin-bottom: 18px; /* внешний отступ снизу */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.feature-card h3 {
-    font-size: 1.06em;
-    color: #fff;
-    margin-bottom: 7px;
-}
+.feature-card h3 { /* правило оформления для .feature-card h3 */
+    font-size: 1.06em; /* размер шрифта */
+    color: #fff; /* цвет текста или иконки */
+    margin-bottom: 7px; /* внешний отступ снизу */
+} /* конец блока */
 
-.feature-card p {
-    color: var(--text-secondary);
-    line-height: 1.55;
-    font-size: 0.89em;
-}
+.feature-card p { /* правило оформления для .feature-card p */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    line-height: 1.55; /* межстрочный интервал */
+    font-size: 0.89em; /* размер шрифта */
+} /* конец блока */
 
 /* Адаптив под планшеты и телефоны */
-@media (max-width: 1024px) {
-    .stats-dock,
-    .home-artists-grid,
-    .features-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+@media (max-width: 1024px) { /* адаптивные стили под размер экрана */
+    .stats-dock, /* элемент правила */
+    .home-artists-grid, /* элемент правила */
+    .features-grid { /* правило оформления для .features-grid */
+        grid-template-columns: repeat(2, 1fr); /* количество и ширина колонок сетки */
+    } /* конец блока */
 
-    .stat-cell:nth-child(2)::after {
-        display: none;
-    }
+    .stat-cell:nth-child(2)::after { /* декоративный псевдоэлемент */
+        display: none; /* скрываем элемент со страницы */
+    } /* конец блока */
 
-    .stat-cell:nth-child(1),
-    .stat-cell:nth-child(2) {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-}
+    .stat-cell:nth-child(1), /* элемент правила */
+    .stat-cell:nth-child(2) { /* правило оформления для .stat-cell:nth-child(2) */
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06); /* нижняя граница */
+    } /* конец блока */
+} /* конец блока */
 
-@media (max-width: 768px) {
-    .hero {
-        padding: 52px 18px 28px;
-    }
+@media (max-width: 768px) { /* адаптивные стили под размер экрана */
+    .hero { /* правило оформления для .hero */
+        padding: 52px 18px 28px; /* внутренние отступы внутри элемента */
+    } /* конец блока */
 
-    .section {
-        padding: 28px 18px;
-    }
+    .section { /* правило оформления для .section */
+        padding: 28px 18px; /* внутренние отступы внутри элемента */
+    } /* конец блока */
 
-    .stats-dock,
-    .features-grid,
-    .recent-tracks-grid {
-        grid-template-columns: 1fr;
-    }
+    .stats-dock, /* элемент правила */
+    .features-grid, /* элемент правила */
+    .recent-tracks-grid { /* правило оформления для .recent-tracks-grid */
+        grid-template-columns: 1fr; /* количество и ширина колонок сетки */
+    } /* конец блока */
 
-    .stat-cell::after {
-        display: none;
-    }
+    .stat-cell::after { /* декоративный псевдоэлемент */
+        display: none; /* скрываем элемент со страницы */
+    } /* конец блока */
 
-    .stat-cell:not(:last-child) {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
+    .stat-cell:not(:last-child) { /* правило оформления для .stat-cell:not(:last-child) */
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06); /* нижняя граница */
+    } /* конец блока */
 
-    .home-artists-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-    }
-}
+    .home-artists-grid { /* правило оформления для .home-artists-grid */
+        grid-template-columns: repeat(2, 1fr); /* количество и ширина колонок сетки */
+        gap: 14px; /* расстояние между дочерними элементами */
+    } /* конец блока */
+} /* конец блока */
 
-@media (max-width: 480px) {
-    .home-artists-grid {
-        grid-template-columns: 1fr;
-    }
+@media (max-width: 480px) { /* адаптивные стили под размер экрана */
+    .home-artists-grid { /* правило оформления для .home-artists-grid */
+        grid-template-columns: 1fr; /* количество и ширина колонок сетки */
+    } /* конец блока */
 
-    .home-artist-card {
-        aspect-ratio: 1 / 1;
-    }
-}
+    .home-artist-card { /* правило оформления для .home-artist-card */
+        aspect-ratio: 1 / 1; /* свойство aspect-ratio */
+    } /* конец блока */
+} /* конец блока */

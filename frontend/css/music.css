@@ -4,736 +4,740 @@
  * вкладки (Все треки / Избранное), поиск, сортировка и сетка карточек.
  */
 
-.main-content {
-    max-width: 1220px;
-    margin: 0 auto;
-    padding: 32px 32px 60px;
-}
+.main-content { /* правило оформления для .main-content */
+    max-width: 1220px; /* максимальная ширина контейнера */
+    margin: 0 auto; /* внешние отступы вокруг элемента */
+    padding: 32px 32px 60px; /* внутренние отступы внутри элемента */
+} /* конец блока */
 
 /* Большой плеер */
-.player-section {
-    position: relative;
-    overflow: hidden;
-    background: var(--surface);
-    backdrop-filter: blur(26px) saturate(1.35);
-    -webkit-backdrop-filter: blur(26px) saturate(1.35);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-xl);
-    padding: 32px 34px;
-    margin-bottom: 26px;
-    box-shadow: var(--shadow-elevated);
-    animation: fadeIn 0.65s var(--ease-out);
-}
+.player-section { /* правило оформления для .player-section */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(26px) saturate(1.35); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(26px) saturate(1.35); /* размытие фона для Safari */
+    border: 1px solid rgba(255, 255, 255, 0.1); /* рамка вокруг элемента */
+    border-radius: var(--radius-xl); /* скругление углов */
+    padding: 32px 34px; /* внутренние отступы внутри элемента */
+    margin-bottom: 26px; /* внешний отступ снизу */
+    box-shadow: var(--shadow-elevated); /* тень и внутренний блик элемента */
+    animation: fadeIn 0.65s var(--ease-out); /* подключаем ключевую анимацию */
+} /* конец блока */
 
-.player-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(10, 8, 18, 0.56) 0%, rgba(16, 12, 28, 0.78) 100%);
-    z-index: 0;
-    pointer-events: none;
-}
+.player-section::before { /* декоративный псевдоэлемент */
+    content: ''; /* содержимое псевдоэлемента ::before / ::after */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    inset: 0; /* растягиваем на все четыре стороны */
+    background: linear-gradient(135deg, rgba(10, 8, 18, 0.56) 0%, rgba(16, 12, 28, 0.78) 100%); /* фон элемента (цвет или градиент) */
+    z-index: 0; /* слой наложения поверх других элементов */
+    pointer-events: none; /* включаем или отключаем реакцию на клики мыши */
+} /* конец блока */
 
-.player-section::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 16%;
-    right: 16%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.42), transparent);
-    z-index: 2;
-    pointer-events: none;
-}
+.player-section::after { /* декоративный псевдоэлемент */
+    content: ''; /* содержимое псевдоэлемента ::before / ::after */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    top: 0; /* отступ от верхнего края */
+    left: 16%; /* отступ от левого края */
+    right: 16%; /* отступ от правого края */
+    height: 1px; /* высота элемента */
+    background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.42), transparent); /* фон элемента (цвет или градиент) */
+    z-index: 2; /* слой наложения поверх других элементов */
+    pointer-events: none; /* включаем или отключаем реакцию на клики мыши */
+} /* конец блока */
 
-.player-ambient-bg {
-    position: absolute;
-    inset: -44px;
-    background-size: cover;
-    background-position: center;
-    filter: blur(64px) saturate(1.5);
-    opacity: 0;
-    transition: opacity 0.9s var(--ease-silk);
-    z-index: 0;
-    pointer-events: none;
-}
+.player-ambient-bg { /* правило оформления для .player-ambient-bg */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    inset: -44px; /* растягиваем на все четыре стороны */
+    background-size: cover; /* масштаб фоновой картинки */
+    background-position: center; /* позиция фоновой картинки */
+    filter: blur(64px) saturate(1.5); /* визуальный фильтр (размытие, свечение или яркость) */
+    opacity: 0; /* прозрачность элемента (от 0 до 1) */
+    transition: opacity 0.9s var(--ease-silk); /* плавный переход при изменении свойств */
+    z-index: 0; /* слой наложения поверх других элементов */
+    pointer-events: none; /* включаем или отключаем реакцию на клики мыши */
+} /* конец блока */
 
-.player-ambient-bg.active {
-    opacity: 0.44;
-}
+.player-ambient-bg.active { /* стиль активного (выбранного) элемента */
+    opacity: 0.44; /* прозрачность элемента (от 0 до 1) */
+} /* конец блока */
 
-.player-content {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    gap: 32px;
-    align-items: center;
-}
+.player-content { /* правило оформления для .player-content */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    z-index: 1; /* слой наложения поверх других элементов */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    gap: 32px; /* расстояние между дочерними элементами */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+} /* конец блока */
 
-.player-cover {
-    width: 180px;
-    height: 180px;
-    border-radius: 18px;
-    background: linear-gradient(145deg, rgba(124, 58, 237, 0.3), rgba(14, 10, 24, 0.88));
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent-bright);
-    flex-shrink: 0;
-    overflow: hidden;
-    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    transition: box-shadow 0.4s ease, transform 0.35s var(--ease-out);
-}
+.player-cover { /* правило оформления для .player-cover */
+    width: 180px; /* ширина элемента */
+    height: 180px; /* высота элемента */
+    border-radius: 18px; /* скругление углов */
+    background: linear-gradient(145deg, rgba(124, 58, 237, 0.3), rgba(14, 10, 24, 0.88)); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(255, 255, 255, 0.16); /* рамка вокруг элемента */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    flex-shrink: 0; /* запрещаем или разрешаем сжатие элемента */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); /* тень и внутренний блик элемента */
+    transition: box-shadow 0.4s ease, transform 0.35s var(--ease-out); /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.player-cover.playing {
-    animation: pulseGlow 3.2s ease-in-out infinite;
-    box-shadow: 0 22px 54px rgba(124, 58, 237, 0.45);
-}
+.player-cover.playing { /* стиль во время воспроизведения */
+    animation: pulseGlow 3.2s ease-in-out infinite; /* подключаем ключевую анимацию */
+    box-shadow: 0 22px 54px rgba(124, 58, 237, 0.45); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.player-cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+.player-cover img { /* правило оформления для .player-cover img */
+    width: 100%; /* ширина элемента */
+    height: 100%; /* высота элемента */
+    object-fit: cover; /* картинка заполняет блок с сохранением пропорций */
+} /* конец блока */
 
-.player-info {
-    flex: 1;
-    min-width: 0;
-}
+.player-info { /* правило оформления для .player-info */
+    flex: 1; /* гибкость ширины внутри flex-контейнера */
+    min-width: 0; /* минимальная ширина */
+} /* конец блока */
 
-.player-title {
-    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    font-size: 1.5em;
-    font-weight: 700;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 5px;
-}
+.player-title { /* правило оформления для .player-title */
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; /* шрифт текста */
+    font-size: 1.5em; /* размер шрифта */
+    font-weight: 700; /* толщина (насыщенность) шрифта */
+    color: #fff; /* цвет текста или иконки */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-overflow: ellipsis; /* добавляем «...», если текст не поместился */
+    margin-bottom: 5px; /* внешний отступ снизу */
+} /* конец блока */
 
-.player-artist {
-    color: var(--accent-bright);
-    font-size: 1em;
-    font-weight: 500;
-    margin-bottom: 3px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+.player-artist { /* правило оформления для .player-artist */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    font-size: 1em; /* размер шрифта */
+    font-weight: 500; /* толщина (насыщенность) шрифта */
+    margin-bottom: 3px; /* внешний отступ снизу */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-overflow: ellipsis; /* добавляем «...», если текст не поместился */
+} /* конец блока */
 
-.player-album {
-    color: var(--text-muted);
-    font-size: 0.86em;
-    margin-bottom: 20px;
-    min-height: 1.2em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+.player-album { /* правило оформления для .player-album */
+    color: var(--text-muted); /* цвет текста или иконки */
+    font-size: 0.86em; /* размер шрифта */
+    margin-bottom: 20px; /* внешний отступ снизу */
+    min-height: 1.2em; /* минимальная высота */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-overflow: ellipsis; /* добавляем «...», если текст не поместился */
+} /* конец блока */
 
-.progress-container {
-    width: 100%;
-    margin-bottom: 16px;
-}
+.progress-container { /* правило оформления для .progress-container */
+    width: 100%; /* ширина элемента */
+    margin-bottom: 16px; /* внешний отступ снизу */
+} /* конец блока */
 
-.progress-bar {
-    width: 100%;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    cursor: pointer;
-    position: relative;
-    touch-action: none;
-    transition: height 0.15s ease;
-}
+.progress-bar { /* правило оформления для .progress-bar */
+    width: 100%; /* ширина элемента */
+    height: 6px; /* высота элемента */
+    background: rgba(255, 255, 255, 0.12); /* фон элемента (цвет или градиент) */
+    border-radius: 999px; /* скругление углов */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    touch-action: none; /* свойство touch-action */
+    transition: height 0.15s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.progress-bar:hover,
-.progress-bar.dragging {
-    height: 7px;
-}
+.progress-bar:hover, /* элемент правила */
+.progress-bar.dragging { /* правило оформления для .progress-bar.dragging */
+    height: 7px; /* высота элемента */
+} /* конец блока */
 
-.progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #8b5cf6, #c084fc, #e879f9);
-    border-radius: 999px;
-    width: 0%;
-    position: relative;
-    box-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
-    transition: width 0.08s linear;
-}
+.progress-fill { /* правило оформления для .progress-fill */
+    height: 100%; /* высота элемента */
+    background: linear-gradient(90deg, #8b5cf6, #c084fc, #e879f9); /* фон элемента (цвет или градиент) */
+    border-radius: 999px; /* скругление углов */
+    width: 0%; /* ширина элемента */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.55); /* тень и внутренний блик элемента */
+    transition: width 0.08s linear; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.progress-fill::after {
-    content: '';
-    position: absolute;
-    right: -6px;
-    top: 50%;
-    transform: translateY(-50%) scale(0);
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 10px rgba(192, 132, 252, 0.9);
-    transition: transform 0.15s ease;
-}
+.progress-fill::after { /* декоративный псевдоэлемент */
+    content: ''; /* содержимое псевдоэлемента ::before / ::after */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    right: -6px; /* отступ от правого края */
+    top: 50%; /* отступ от верхнего края */
+    transform: translateY(-50%) scale(0); /* сдвиг, масштаб или поворот элемента */
+    width: 13px; /* ширина элемента */
+    height: 13px; /* высота элемента */
+    border-radius: 50%; /* скругление углов */
+    background: #fff; /* фон элемента (цвет или градиент) */
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.9); /* тень и внутренний блик элемента */
+    transition: transform 0.15s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.progress-bar:hover .progress-fill::after,
-.progress-bar.dragging .progress-fill::after {
-    transform: translateY(-50%) scale(1);
-}
+.progress-bar:hover .progress-fill::after, /* элемент правила */
+.progress-bar.dragging .progress-fill::after { /* декоративный псевдоэлемент */
+    transform: translateY(-50%) scale(1); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
-.progress-bar.dragging .progress-fill {
-    transition: none;
-}
+.progress-bar.dragging .progress-fill { /* правило оформления для .progress-bar.dragging .progress-fill */
+    transition: none; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.time-display {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.78em;
-    color: var(--text-muted);
-    margin-top: 7px;
-    font-variant-numeric: tabular-nums;
-}
+.time-display { /* правило оформления для .time-display */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    justify-content: space-between; /* выравнивание по горизонтали (вдоль оси) */
+    font-size: 0.78em; /* размер шрифта */
+    color: var(--text-muted); /* цвет текста или иконки */
+    margin-top: 7px; /* внешний отступ сверху */
+    font-variant-numeric: tabular-nums; /* цифры одинаковой ширины, чтобы таймеры не дёргались */
+} /* конец блока */
 
-.player-controls-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-}
+.player-controls-row { /* правило оформления для .player-controls-row */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: space-between; /* выравнивание по горизонтали (вдоль оси) */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+    gap: 16px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.player-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
+.player-controls { /* правило оформления для .player-controls */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 10px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.control-btn {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    color: var(--text-secondary);
-    cursor: pointer;
-    border-radius: 50%;
-    transition: all 0.2s var(--ease-out);
-    width: 40px;
-    height: 40px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
+.control-btn { /* правило оформления для .control-btn */
+    background: rgba(255, 255, 255, 0.04); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(255, 255, 255, 0.06); /* рамка вокруг элемента */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    border-radius: 50%; /* скругление углов */
+    transition: all 0.2s var(--ease-out); /* плавный переход при изменении свойств */
+    width: 40px; /* ширина элемента */
+    height: 40px; /* высота элемента */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+} /* конец блока */
 
-.control-btn:hover {
-    color: #fff;
-    background: rgba(157, 92, 255, 0.2);
-    border-color: var(--border-strong);
-    transform: scale(1.06);
-}
+.control-btn:hover { /* стиль при наведении курсора */
+    color: #fff; /* цвет текста или иконки */
+    background: rgba(157, 92, 255, 0.2); /* фон элемента (цвет или градиент) */
+    border-color: var(--border-strong); /* цвет рамки */
+    transform: scale(1.06); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
-.control-btn.play-btn {
-    background: var(--accent-grad);
-    border: none;
-    color: #fff;
-    width: 52px;
-    height: 52px;
-    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-}
+.control-btn.play-btn { /* правило оформления для .control-btn.play-btn */
+    background: var(--accent-grad); /* фон элемента (цвет или градиент) */
+    border: none; /* рамка вокруг элемента */
+    color: #fff; /* цвет текста или иконки */
+    width: 52px; /* ширина элемента */
+    height: 52px; /* высота элемента */
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.control-btn.play-btn:hover {
-    transform: scale(1.08);
-    box-shadow: 0 10px 30px rgba(192, 132, 252, 0.68);
-}
+.control-btn.play-btn:hover { /* стиль при наведении курсора */
+    transform: scale(1.08); /* сдвиг, масштаб или поворот элемента */
+    box-shadow: 0 10px 30px rgba(192, 132, 252, 0.68); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.control-btn.active {
-    color: var(--accent-bright);
-    background: rgba(157, 92, 255, 0.2);
-    border-color: var(--border-strong);
-}
+.control-btn.active { /* стиль активного (выбранного) элемента */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    background: rgba(157, 92, 255, 0.2); /* фон элемента (цвет или градиент) */
+    border-color: var(--border-strong); /* цвет рамки */
+} /* конец блока */
 
-.volume-control {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
+.volume-control { /* правило оформления для .volume-control */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 10px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.volume-icon {
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    cursor: pointer;
-    padding: 6px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: color 0.2s ease, background 0.2s ease;
-}
+.volume-icon { /* правило оформления для .volume-icon */
+    background: none; /* фон элемента (цвет или градиент) */
+    border: none; /* рамка вокруг элемента */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    padding: 6px; /* внутренние отступы внутри элемента */
+    border-radius: 50%; /* скругление углов */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    transition: color 0.2s ease, background 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.volume-icon:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.08);
-}
+.volume-icon:hover { /* стиль при наведении курсора */
+    color: #fff; /* цвет текста или иконки */
+    background: rgba(255, 255, 255, 0.08); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-.volume-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 112px;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-    outline: none;
-    cursor: pointer;
-}
+.volume-slider { /* правило оформления для .volume-slider */
+    -webkit-appearance: none; /* убираем стандартный вид в Chrome/Safari */
+    appearance: none; /* убираем стандартный системный вид элемента */
+    width: 112px; /* ширина элемента */
+    height: 4px; /* высота элемента */
+    background: rgba(255, 255, 255, 0.14); /* фон элемента (цвет или градиент) */
+    border-radius: 999px; /* скругление углов */
+    outline: none; /* внешняя обводка при фокусе */
+    cursor: pointer; /* вид курсора мыши при наведении */
+} /* конец блока */
 
-.volume-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 13px;
-    height: 13px;
-    background: #fff;
-    border-radius: 50%;
-    cursor: pointer;
-    box-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
-}
+.volume-slider::-webkit-slider-thumb { /* правило оформления для .volume-slider::-webkit-slider-thumb */
+    -webkit-appearance: none; /* убираем стандартный вид в Chrome/Safari */
+    width: 13px; /* ширина элемента */
+    height: 13px; /* высота элемента */
+    background: #fff; /* фон элемента (цвет или градиент) */
+    border-radius: 50%; /* скругление углов */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.85); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.volume-slider::-moz-range-thumb {
-    width: 13px;
-    height: 13px;
-    background: #fff;
-    border-radius: 50%;
-    cursor: pointer;
-    border: none;
-    box-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
-}
+.volume-slider::-moz-range-thumb { /* правило оформления для .volume-slider::-moz-range-thumb */
+    width: 13px; /* ширина элемента */
+    height: 13px; /* высота элемента */
+    background: #fff; /* фон элемента (цвет или градиент) */
+    border-radius: 50%; /* скругление углов */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    border: none; /* рамка вокруг элемента */
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.85); /* тень и внутренний блик элемента */
+} /* конец блока */
 
 /* Блок загрузки музыки */
-.upload-section {
-    background: var(--surface);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 24px 26px;
-    margin-bottom: 28px;
-    box-shadow: var(--shadow-glass);
-    animation: fadeIn 0.65s var(--ease-out) 0.08s both;
-}
+.upload-section { /* правило оформления для .upload-section */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(20px); /* размытие фона под элементом (эффект матового стекла) */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    border-radius: var(--radius-lg); /* скругление углов */
+    padding: 24px 26px; /* внутренние отступы внутри элемента */
+    margin-bottom: 28px; /* внешний отступ снизу */
+    box-shadow: var(--shadow-glass); /* тень и внутренний блик элемента */
+    animation: fadeIn 0.65s var(--ease-out) 0.08s both; /* подключаем ключевую анимацию */
+} /* конец блока */
 
-.upload-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-}
+.upload-top { /* правило оформления для .upload-top */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: space-between; /* выравнивание по горизонтали (вдоль оси) */
+    gap: 16px; /* расстояние между дочерними элементами */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+    margin-bottom: 16px; /* внешний отступ снизу */
+} /* конец блока */
 
-.upload-top h2 {
-    font-size: 1.2em;
-    color: var(--text);
-}
+.upload-top h2 { /* правило оформления для .upload-top h2 */
+    font-size: 1.2em; /* размер шрифта */
+    color: var(--text); /* цвет текста или иконки */
+} /* конец блока */
 
-.formats-note {
-    font-size: 0.8em;
-    color: var(--text-muted);
-}
+.formats-note { /* правило оформления для .formats-note */
+    font-size: 0.8em; /* размер шрифта */
+    color: var(--text-muted); /* цвет текста или иконки */
+} /* конец блока */
 
-.upload-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 14px;
-}
+.upload-actions { /* правило оформления для .upload-actions */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+    gap: 10px; /* расстояние между дочерними элементами */
+    margin-bottom: 14px; /* внешний отступ снизу */
+} /* конец блока */
 
-.drop-zone {
-    border: 1.5px dashed rgba(192, 132, 252, 0.3);
-    border-radius: var(--radius-md);
-    padding: 22px 20px;
-    text-align: center;
-    transition: all 0.25s var(--ease-out);
-    color: var(--text-secondary);
-    background: rgba(255, 255, 255, 0.02);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    font-size: 0.92em;
-}
+.drop-zone { /* правило оформления для .drop-zone */
+    border: 1.5px dashed rgba(192, 132, 252, 0.3); /* рамка вокруг элемента */
+    border-radius: var(--radius-md); /* скругление углов */
+    padding: 22px 20px; /* внутренние отступы внутри элемента */
+    text-align: center; /* выравнивание текста */
+    transition: all 0.25s var(--ease-out); /* плавный переход при изменении свойств */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    background: rgba(255, 255, 255, 0.02); /* фон элемента (цвет или градиент) */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    gap: 12px; /* расстояние между дочерними элементами */
+    font-size: 0.92em; /* размер шрифта */
+} /* конец блока */
 
-.drop-zone:hover,
-.drop-zone.drag-over {
-    border-color: var(--accent-bright);
-    background: rgba(157, 92, 255, 0.12);
-    color: #fff;
-}
+.drop-zone:hover, /* элемент правила */
+.drop-zone.drag-over { /* правило оформления для .drop-zone.drag-over */
+    border-color: var(--accent-bright); /* цвет рамки */
+    background: rgba(157, 92, 255, 0.12); /* фон элемента (цвет или градиент) */
+    color: #fff; /* цвет текста или иконки */
+} /* конец блока */
 
-.upload-progress {
-    display: none;
-    margin-top: 14px;
-}
+.upload-progress { /* правило оформления для .upload-progress */
+    display: none; /* скрываем элемент со страницы */
+    margin-top: 14px; /* внешний отступ сверху */
+} /* конец блока */
 
-.upload-progress.active {
-    display: block;
-}
+.upload-progress.active { /* стиль активного (выбранного) элемента */
+    display: block; /* блочное отображение на всю ширину */
+} /* конец блока */
 
-.upload-progress-track {
-    width: 100%;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 7px;
-}
+.upload-progress-track { /* правило оформления для .upload-progress-track */
+    width: 100%; /* ширина элемента */
+    height: 6px; /* высота элемента */
+    background: rgba(255, 255, 255, 0.1); /* фон элемента (цвет или градиент) */
+    border-radius: 999px; /* скругление углов */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    margin-bottom: 7px; /* внешний отступ снизу */
+} /* конец блока */
 
-.upload-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #7c3aed, #c084fc);
-    transition: width 0.2s ease;
-}
+.upload-progress-fill { /* правило оформления для .upload-progress-fill */
+    height: 100%; /* высота элемента */
+    width: 0%; /* ширина элемента */
+    background: linear-gradient(90deg, #7c3aed, #c084fc); /* фон элемента (цвет или градиент) */
+    transition: width 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.upload-progress-text {
-    font-size: 0.83em;
-    color: var(--text-soft);
-}
+.upload-progress-text { /* правило оформления для .upload-progress-text */
+    font-size: 0.83em; /* размер шрифта */
+    color: var(--text-soft); /* цвет текста или иконки */
+} /* конец блока */
 
 /* Медиатека */
-.library-section {
-    animation: fadeIn 0.65s var(--ease-out) 0.16s both;
-}
+.library-section { /* правило оформления для .library-section */
+    animation: fadeIn 0.65s var(--ease-out) 0.16s both; /* подключаем ключевую анимацию */
+} /* конец блока */
 
-.library-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-}
+.library-header { /* правило оформления для .library-header */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    justify-content: space-between; /* выравнивание по горизонтали (вдоль оси) */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 15px; /* расстояние между дочерними элементами */
+    margin-bottom: 16px; /* внешний отступ снизу */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+} /* конец блока */
 
-.library-header h2 {
-    font-size: 1.45em;
-    color: var(--text);
-}
+.library-header h2 { /* правило оформления для .library-header h2 */
+    font-size: 1.45em; /* размер шрифта */
+    color: var(--text); /* цвет текста или иконки */
+} /* конец блока */
 
-.library-count {
-    font-size: 0.65em;
-    color: var(--text-muted);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
+.library-count { /* правило оформления для .library-count */
+    font-size: 0.65em; /* размер шрифта */
+    color: var(--text-muted); /* цвет текста или иконки */
+    font-weight: 500; /* толщина (насыщенность) шрифта */
+    font-variant-numeric: tabular-nums; /* цифры одинаковой ширины, чтобы таймеры не дёргались */
+} /* конец блока */
 
-.library-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+.library-actions { /* правило оформления для .library-actions */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    gap: 10px; /* расстояние между дочерними элементами */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+} /* конец блока */
 
-.library-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
-    align-items: center;
-}
+.library-tabs { /* правило оформления для .library-tabs */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+    gap: 8px; /* расстояние между дочерними элементами */
+    margin-bottom: 16px; /* внешний отступ снизу */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+} /* конец блока */
 
-.tab-pill {
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    color: var(--text-secondary);
-    font-size: 0.86em;
-    font-weight: 500;
-    font-family: inherit;
-    cursor: pointer;
-    transition: all 0.2s var(--ease-out);
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-}
+.tab-pill { /* правило оформления для .tab-pill */
+    padding: 8px 16px; /* внутренние отступы внутри элемента */
+    border-radius: 999px; /* скругление углов */
+    background: rgba(255, 255, 255, 0.04); /* фон элемента (цвет или градиент) */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    font-size: 0.86em; /* размер шрифта */
+    font-weight: 500; /* толщина (насыщенность) шрифта */
+    font-family: inherit; /* шрифт текста */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    transition: all 0.2s var(--ease-out); /* плавный переход при изменении свойств */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 7px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.tab-pill:hover {
-    border-color: var(--border-strong);
-    color: #fff;
-    background: rgba(255, 255, 255, 0.07);
-}
+.tab-pill:hover { /* стиль при наведении курсора */
+    border-color: var(--border-strong); /* цвет рамки */
+    color: #fff; /* цвет текста или иконки */
+    background: rgba(255, 255, 255, 0.07); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-.tab-pill.active {
-    background: var(--accent-grad);
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
+.tab-pill.active { /* стиль активного (выбранного) элемента */
+    background: var(--accent-grad); /* фон элемента (цвет или градиент) */
+    border-color: transparent; /* цвет рамки */
+    color: #fff; /* цвет текста или иконки */
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.library-toolbar {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-}
+.library-toolbar { /* правило оформления для .library-toolbar */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    gap: 12px; /* расстояние между дочерними элементами */
+    margin-bottom: 20px; /* внешний отступ снизу */
+    flex-wrap: wrap; /* разрешаем перенос элементов на новую строку */
+} /* конец блока */
 
-.search-wrap {
-    position: relative;
-    flex: 1;
-    min-width: 240px;
-}
+.search-wrap { /* правило оформления для .search-wrap */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    flex: 1; /* гибкость ширины внутри flex-контейнера */
+    min-width: 240px; /* минимальная ширина */
+} /* конец блока */
 
-.search-wrap svg {
-    position: absolute;
-    left: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    pointer-events: none;
-}
+.search-wrap svg { /* правило оформления для .search-wrap svg */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    left: 16px; /* отступ от левого края */
+    top: 50%; /* отступ от верхнего края */
+    transform: translateY(-50%); /* сдвиг, масштаб или поворот элемента */
+    color: var(--text-muted); /* цвет текста или иконки */
+    pointer-events: none; /* включаем или отключаем реакцию на клики мыши */
+} /* конец блока */
 
-.library-search {
-    width: 100%;
-    padding: 11px 18px 11px 44px;
-    background: var(--surface);
-    backdrop-filter: blur(18px);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--text);
-    font-size: 0.94em;
-    outline: none;
-    font-family: inherit;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
-}
+.library-search { /* правило оформления для .library-search */
+    width: 100%; /* ширина элемента */
+    padding: 11px 18px 11px 44px; /* внутренние отступы внутри элемента */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(18px); /* размытие фона под элементом (эффект матового стекла) */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    border-radius: 999px; /* скругление углов */
+    color: var(--text); /* цвет текста или иконки */
+    font-size: 0.94em; /* размер шрифта */
+    outline: none; /* внешняя обводка при фокусе */
+    font-family: inherit; /* шрифт текста */
+    transition: border-color 0.25s ease, box-shadow 0.25s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.library-search:focus {
-    border-color: var(--accent-bright);
-    box-shadow: 0 0 0 3px rgba(157, 92, 255, 0.18);
-}
+.library-search:focus { /* стиль при фокусе с клавиатуры или клике */
+    border-color: var(--accent-bright); /* цвет рамки */
+    box-shadow: 0 0 0 3px rgba(157, 92, 255, 0.18); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.library-sort {
-    padding: 11px 38px 11px 18px;
-    background: var(--surface);
-    backdrop-filter: blur(18px);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--text);
-    font-size: 0.9em;
-    font-family: inherit;
-    outline: none;
-    cursor: pointer;
-    -webkit-appearance: none;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23b6aec9' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 15px center;
-}
+.library-sort { /* правило оформления для .library-sort */
+    padding: 11px 38px 11px 18px; /* внутренние отступы внутри элемента */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(18px); /* размытие фона под элементом (эффект матового стекла) */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    border-radius: 999px; /* скругление углов */
+    color: var(--text); /* цвет текста или иконки */
+    font-size: 0.9em; /* размер шрифта */
+    font-family: inherit; /* шрифт текста */
+    outline: none; /* внешняя обводка при фокусе */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    -webkit-appearance: none; /* убираем стандартный вид в Chrome/Safari */
+    appearance: none; /* убираем стандартный системный вид элемента */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23b6aec9' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); /* фоновая картинка или градиент */
+    background-repeat: no-repeat; /* повтор фоновой картинки */
+    background-position: right 15px center; /* позиция фоновой картинки */
+} /* конец блока */
 
-.library-sort option {
-    background: var(--bg-deep);
-    color: var(--text);
-}
+.library-sort option { /* правило оформления для .library-sort option */
+    background: var(--bg-deep); /* фон элемента (цвет или градиент) */
+    color: var(--text); /* цвет текста или иконки */
+} /* конец блока */
 
-.tracks-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
-    gap: 14px;
-}
+.tracks-grid { /* правило оформления для .tracks-grid */
+    display: grid; /* сетка для карточек или колонок */
+    grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); /* количество и ширина колонок сетки */
+    gap: 14px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.track-card {
-    background: var(--surface);
-    backdrop-filter: blur(18px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    cursor: pointer;
-    transition: transform 0.38s var(--ease-silk), border-color 0.3s ease, background 0.3s ease, box-shadow 0.38s var(--ease-silk);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
+.track-card { /* правило оформления для .track-card */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(18px); /* размытие фона под элементом (эффект матового стекла) */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    border-radius: var(--radius-md); /* скругление углов */
+    padding: 12px 14px; /* внутренние отступы внутри элемента */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 13px; /* расстояние между дочерними элементами */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    transition: transform 0.38s var(--ease-silk), border-color 0.3s ease, background 0.3s ease, box-shadow 0.38s var(--ease-silk); /* плавный переход при изменении свойств */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.track-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-strong);
-    background: var(--surface-hover);
-}
+.track-card:hover { /* стиль при наведении курсора */
+    transform: translateY(-2px); /* сдвиг, масштаб или поворот элемента */
+    border-color: var(--border-strong); /* цвет рамки */
+    background: var(--surface-hover); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-.track-card.active {
-    border-color: var(--accent-bright);
-    background: rgba(124, 58, 237, 0.2);
-    box-shadow: 0 10px 28px rgba(124, 58, 237, 0.22);
-}
+.track-card.active { /* стиль активного (выбранного) элемента */
+    border-color: var(--accent-bright); /* цвет рамки */
+    background: rgba(124, 58, 237, 0.2); /* фон элемента (цвет или градиент) */
+    box-shadow: 0 10px 28px rgba(124, 58, 237, 0.22); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.track-cover {
-    position: relative;
-    width: 54px;
-    height: 54px;
-    border-radius: 10px;
-    background: var(--surface-alt);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent-bright);
-    flex-shrink: 0;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
+.track-cover { /* правило оформления для .track-cover */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    width: 54px; /* ширина элемента */
+    height: 54px; /* высота элемента */
+    border-radius: 10px; /* скругление углов */
+    background: var(--surface-alt); /* фон элемента (цвет или градиент) */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    flex-shrink: 0; /* запрещаем или разрешаем сжатие элемента */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    border: 1px solid rgba(255, 255, 255, 0.08); /* рамка вокруг элемента */
+} /* конец блока */
 
-.track-cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+.track-cover img { /* правило оформления для .track-cover img */
+    width: 100%; /* ширина элемента */
+    height: 100%; /* высота элемента */
+    object-fit: cover; /* картинка заполняет блок с сохранением пропорций */
+} /* конец блока */
 
-.track-cover-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(7, 6, 11, 0.62);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    opacity: 0;
-    transition: opacity 0.18s ease;
-}
+.track-cover-overlay { /* правило оформления для .track-cover-overlay */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    inset: 0; /* растягиваем на все четыре стороны */
+    background: rgba(7, 6, 11, 0.62); /* фон элемента (цвет или градиент) */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    color: #fff; /* цвет текста или иконки */
+    opacity: 0; /* прозрачность элемента (от 0 до 1) */
+    transition: opacity 0.18s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.track-card:hover .track-cover-overlay,
-.track-card.active .track-cover-overlay {
-    opacity: 1;
-}
+.track-card:hover .track-cover-overlay, /* элемент правила */
+.track-card.active .track-cover-overlay { /* стиль активного (выбранного) элемента */
+    opacity: 1; /* прозрачность элемента (от 0 до 1) */
+} /* конец блока */
 
-.track-info {
-    flex: 1;
-    min-width: 0;
-}
+.track-info { /* правило оформления для .track-info */
+    flex: 1; /* гибкость ширины внутри flex-контейнера */
+    min-width: 0; /* минимальная ширина */
+} /* конец блока */
 
-.track-info .track-name {
-    font-weight: 600;
-    font-size: 0.94em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--text);
-}
+.track-info .track-name { /* правило оформления для .track-info .track-name */
+    font-weight: 600; /* толщина (насыщенность) шрифта */
+    font-size: 0.94em; /* размер шрифта */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-overflow: ellipsis; /* добавляем «...», если текст не поместился */
+    color: var(--text); /* цвет текста или иконки */
+} /* конец блока */
 
-.track-info .track-artist {
-    font-size: 0.82em;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+.track-info .track-artist { /* правило оформления для .track-info .track-artist */
+    font-size: 0.82em; /* размер шрифта */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-overflow: ellipsis; /* добавляем «...», если текст не поместился */
+} /* конец блока */
 
-.track-info .track-meta {
-    font-size: 0.76em;
-    color: var(--text-muted);
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-variant-numeric: tabular-nums;
-}
+.track-info .track-meta { /* правило оформления для .track-info .track-meta */
+    font-size: 0.76em; /* размер шрифта */
+    color: var(--text-muted); /* цвет текста или иконки */
+    margin-top: 2px; /* внешний отступ сверху */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+    text-overflow: ellipsis; /* добавляем «...», если текст не поместился */
+    font-variant-numeric: tabular-nums; /* цифры одинаковой ширины, чтобы таймеры не дёргались */
+} /* конец блока */
 
-.track-card-actions {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    flex-shrink: 0;
-    opacity: 0.72;
-    transition: opacity 0.2s ease;
-}
+/* Кнопки действий на карточке (избранное, редактирование, удаление) */
+.track-card-actions { /* правило оформления для .track-card-actions */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 3px; /* расстояние между дочерними элементами */
+    flex-shrink: 0; /* запрещаем или разрешаем сжатие элемента */
+    opacity: 0.72; /* прозрачность элемента (от 0 до 1) */
+    transition: opacity 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.track-card:hover .track-card-actions,
-.track-card.active .track-card-actions {
-    opacity: 1;
-}
+.track-card:hover .track-card-actions, /* элемент правила */
+.track-card.active /* Кнопки действий на карточке (избранное, редактирование, удаление) */
+.track-card-actions { /* правило оформления для .track-card-actions */
+    opacity: 1; /* прозрачность элемента (от 0 до 1) */
+} /* конец блока */
 
-.track-action-btn {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    width: 31px;
-    height: 31px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s var(--ease-out);
-}
+.track-action-btn { /* правило оформления для .track-action-btn */
+    background: none; /* фон элемента (цвет или градиент) */
+    border: none; /* рамка вокруг элемента */
+    color: var(--text-muted); /* цвет текста или иконки */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    width: 31px; /* ширина элемента */
+    height: 31px; /* высота элемента */
+    border-radius: 50%; /* скругление углов */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    transition: all 0.2s var(--ease-out); /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.track-action-btn:hover {
-    color: #fff;
-    background: rgba(157, 92, 255, 0.22);
-    transform: scale(1.08);
-}
+.track-action-btn:hover { /* стиль при наведении курсора */
+    color: #fff; /* цвет текста или иконки */
+    background: rgba(157, 92, 255, 0.22); /* фон элемента (цвет или градиент) */
+    transform: scale(1.08); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
-.track-action-btn.fav-active {
-    color: var(--fav);
-    filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.55));
-}
+.track-action-btn.fav-active { /* правило оформления для .track-action-btn.fav-active */
+    color: var(--fav); /* цвет текста или иконки */
+    filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.55)); /* визуальный фильтр (размытие, свечение или яркость) */
+} /* конец блока */
 
-.track-action-btn.delete:hover {
-    color: var(--danger);
-    background: rgba(251, 113, 133, 0.18);
-}
+.track-action-btn.delete:hover { /* стиль при наведении курсора */
+    color: var(--danger); /* цвет текста или иконки */
+    background: rgba(251, 113, 133, 0.18); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-.empty-library {
-    text-align: center;
-    padding: 58px 20px;
-    color: var(--text-secondary);
-}
+/* Пустое состояние библиотеки (если треков нет или ничего не найдено) */
+.empty-library { /* правило оформления для .empty-library */
+    text-align: center; /* выравнивание текста */
+    padding: 58px 20px; /* внутренние отступы внутри элемента */
+    color: var(--text-secondary); /* цвет текста или иконки */
+} /* конец блока */
 
-.empty-library .empty-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 18px;
-    background: rgba(157, 92, 255, 0.12);
-    border: 1px solid rgba(192, 132, 252, 0.22);
-    color: var(--accent-bright);
-    margin-bottom: 14px;
-}
+.empty-library .empty-icon { /* правило оформления для .empty-library .empty-icon */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    width: 64px; /* ширина элемента */
+    height: 64px; /* высота элемента */
+    border-radius: 18px; /* скругление углов */
+    background: rgba(157, 92, 255, 0.12); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(192, 132, 252, 0.22); /* рамка вокруг элемента */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    margin-bottom: 14px; /* внешний отступ снизу */
+} /* конец блока */
 
-@media (max-width: 768px) {
-    .main-content {
-        padding: 20px 16px 40px;
-    }
+/* Адаптив под мобильные экраны (до 768px) */
+@media (max-width: 768px) { /* адаптивные стили под размер экрана */
+    .main-content { /* правило оформления для .main-content */
+        padding: 20px 16px 40px; /* внутренние отступы внутри элемента */
+    } /* конец блока */
 
-    .player-section {
-        padding: 24px 20px;
-    }
+    .player-section { /* правило оформления для .player-section */
+        padding: 24px 20px; /* внутренние отступы внутри элемента */
+    } /* конец блока */
 
-    .player-content {
-        flex-direction: column;
-        text-align: center;
-    }
+    .player-content { /* правило оформления для .player-content */
+        flex-direction: column; /* располагаем элементы вертикально */
+        text-align: center; /* выравнивание текста */
+    } /* конец блока */
 
-    .player-cover {
-        width: 140px;
-        height: 140px;
-    }
+    .player-cover { /* правило оформления для .player-cover */
+        width: 140px; /* ширина элемента */
+        height: 140px; /* высота элемента */
+    } /* конец блока */
 
-    .player-controls-row,
-    .player-controls,
-    .volume-control {
-        justify-content: center;
-    }
+    .player-controls-row, /* элемент правила */
+    .player-controls, /* элемент правила */
+    .volume-control { /* правило оформления для .volume-control */
+        justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    } /* конец блока */
 
-    .upload-actions {
-        flex-direction: column;
-    }
+    .upload-actions { /* правило оформления для .upload-actions */
+        flex-direction: column; /* располагаем элементы вертикально */
+    } /* конец блока */
 
-    .tracks-grid {
-        grid-template-columns: 1fr;
-    }
+    .tracks-grid { /* правило оформления для .tracks-grid */
+        grid-template-columns: 1fr; /* количество и ширина колонок сетки */
+    } /* конец блока */
 
-    .library-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+    .library-header { /* правило оформления для .library-header */
+        flex-direction: column; /* располагаем элементы вертикально */
+        align-items: flex-start; /* выравнивание по вертикали (поперёк оси) */
+    } /* конец блока */
 
-    .library-toolbar {
-        flex-direction: column;
-    }
-}
+    .library-toolbar { /* правило оформления для .library-toolbar */
+        flex-direction: column; /* располагаем элементы вертикально */
+    } /* конец блока */
+} /* конец блока */

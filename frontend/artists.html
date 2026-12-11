@@ -1,99 +1,102 @@
-<!DOCTYPE html>
+<!DOCTYPE html> <!-- Объявляем стандарт HTML5 -->
 <!-- Страница каталога исполнителей: фильтры, дискографии и просмотр треклистов альбомов -->
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amethyst Music — Исполнители</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="player.css">
-    <link rel="stylesheet" href="css/artists.css">
-</head>
-<body>
+<html lang="ru"> <!-- Основной язык страницы — русский -->
+<head> <!-- Служебный заголовок страницы -->
+    <meta charset="UTF-8"> <!-- Кодировка UTF-8 для корректной кириллицы -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Адаптивный масштаб на смартфонах -->
+    <title>Amethyst Music — Исполнители</title> <!-- Заголовок вкладки браузера -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E"> <!-- Фавиконка аметиста -->
+    <!-- Шрифты и стили: общие (styles.css), нижний плеер (player.css) и каталог артистов (artists.css) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"> <!-- Ускоряем соединение с Google Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <!-- Ускоряем загрузку шрифтовых файлов -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"> <!-- Подключаем шрифты Inter и Plus Jakarta Sans -->
+    <link rel="stylesheet" href="styles.css"> <!-- Общие стили сайта -->
+    <link rel="stylesheet" href="player.css"> <!-- Стили нижнего мини-плеера -->
+    <link rel="stylesheet" href="css/artists.css"> <!-- Стили карточек артистов, фильтров и модалки альбома -->
+</head> <!-- Конец служебного блока -->
+<body> <!-- Начало видимой части страницы -->
     <!-- Шапка сайта -->
-    <nav class="navbar">
-        <a href="index.html" class="navbar-brand">
-            <span class="brand-gem" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <defs>
-                        <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#f5f3ff"/>
-                            <stop offset="52%" stop-color="#c084fc"/>
-                            <stop offset="100%" stop-color="#7c3aed"/>
-                        </linearGradient>
-                    </defs>
-                    <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)"/>
-                    <polygon points="12,2 17,9 12,13 7,9" fill="rgba(255,255,255,0.28)"/>
-                </svg>
-            </span>
-            <span class="brand-text">Amethyst Music</span>
-        </a>
-        <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false">
-            <span></span><span></span><span></span>
-        </button>
-        <ul class="nav-links" id="navLinks">
-            <li><a href="index.html">Главная</a></li>
-            <li><a href="music.html">Моя музыка</a></li>
-            <li><a href="artists.html" class="active">Исполнители</a></li>
-        </ul>
-    </nav>
+    <nav class="navbar"> <!-- Верхняя панель навигации -->
+        <a href="index.html" class="navbar-brand"> <!-- Логотип со ссылкой на главную -->
+            <span class="brand-gem" aria-hidden="true"> <!-- Контейнер SVG-логотипа -->
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"> <!-- Иконка кристалла -->
+                    <defs> <!-- Определение градиента -->
+                        <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"> <!-- Перелив от белого к фиолетовому -->
+                            <stop offset="0%" stop-color="#f5f3ff"/> <!-- Верхняя светлая точка -->
+                            <stop offset="52%" stop-color="#c084fc"/> <!-- Средний сиреневый цвет -->
+                            <stop offset="100%" stop-color="#7c3aed"/> <!-- Нижний глубокий фиолетовый -->
+                        </linearGradient> <!-- Конец градиента -->
+                    </defs> <!-- Конец определений -->
+                    <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)"/> <!-- Основная форма кристалла -->
+                    <polygon points="12,2 17,9 12,13 7,9" fill="rgba(255,255,255,0.28)"/> <!-- Светлая верхняя грань -->
+                </svg> <!-- Конец SVG -->
+            </span> <!-- Конец обёртки логотипа -->
+            <span class="brand-text">Amethyst Music</span> <!-- Название сайта -->
+        </a> <!-- Конец ссылки логотипа -->
+        <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false"> <!-- Кнопка мобильного меню -->
+            <span></span><span></span><span></span> <!-- Три полоски бургера -->
+        </button> <!-- Конец кнопки -->
+        <ul class="nav-links" id="navLinks"> <!-- Ссылки навигации -->
+            <li><a href="index.html">Главная</a></li> <!-- Переход на главную -->
+            <li><a href="music.html">Моя музыка</a></li> <!-- Переход в медиатеку -->
+            <li><a href="artists.html" class="active">Исполнители</a></li> <!-- Текущая активная вкладка -->
+        </ul> <!-- Конец списка ссылок -->
+    </nav> <!-- Конец шапки -->
 
-    <section class="page-header">
-        <div>
-            <h1>Исполнители</h1>
-            <p>Дискографии, альбомы и треклисты</p>
-        </div>
-        <div class="catalog-summary-pill" id="catalogSummaryPill" style="display: none;"></div>
-    </section>
+    <!-- Заголовок раздела и общий счётчик каталога (заполняется скриптом) -->
+    <section class="page-header"> <!-- Верхний заголовок страницы -->
+        <div> <!-- Левая часть: заголовок и подзаголовок -->
+            <h1>Исполнители</h1> <!-- Главный заголовок раздела -->
+            <p>Дискографии, альбомы и треклисты</p> <!-- Подзаголовок -->
+        </div> <!-- Конец левой части -->
+        <div class="catalog-summary-pill" id="catalogSummaryPill" style="display: none;"></div> <!-- Плашка «16 артистов · 85 альб. · 1080 треков» -->
+    </section> <!-- Конец заголовка -->
 
     <!-- Поиск и фильтры -->
-    <div class="filters">
-        <div class="search-wrap">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="filter-input" id="searchInput" placeholder="Поиск по имени, жанру или стране...">
-        </div>
-        <select class="filter-select" id="genreFilter" aria-label="Фильтр по жанру">
-            <option value="">Все жанры</option>
-        </select>
-        <select class="filter-select" id="eraFilter" aria-label="Фильтр по эпохе">
-            <option value="">Все эпохи</option>
-        </select>
-    </div>
+    <div class="filters"> <!-- Панель поиска, жанра и эпохи -->
+        <div class="search-wrap"> <!-- Обёртка для поля поиска с иконкой лупы -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> <!-- Иконка лупы -->
+            <input type="text" class="filter-input" id="searchInput" placeholder="Поиск по имени, жанру или стране..."> <!-- Поле живого поиска -->
+        </div> <!-- Конец обёртки поиска -->
+        <select class="filter-select" id="genreFilter" aria-label="Фильтр по жанру"> <!-- Выпадающий список жанров -->
+            <option value="">Все жанры</option> <!-- Вариант по умолчанию (остальные добавит JS) -->
+        </select> <!-- Конец фильтра жанров -->
+        <select class="filter-select" id="eraFilter" aria-label="Фильтр по эпохе"> <!-- Выпадающий список эпох -->
+            <option value="">Все эпохи</option> <!-- Вариант по умолчанию (остальные добавит JS) -->
+        </select> <!-- Конец фильтра эпох -->
+    </div> <!-- Конец панели фильтров -->
 
     <!-- Список артистов и детальная карточка -->
-    <div class="content-container">
-        <div id="artistsListView">
-            <div class="artists-grid" id="artistsGrid">
-                <div class="loading-text">Загрузка исполнителей...</div>
-            </div>
-        </div>
+    <div class="content-container"> <!-- Основной контейнер контента -->
+        <div id="artistsListView"> <!-- Экран 1: общая сетка исполнителей -->
+            <div class="artists-grid" id="artistsGrid"> <!-- Сетка карточек (заполняется через artists.js) -->
+                <div class="loading-text">Загрузка исполнителей...</div> <!-- Заглушка на время загрузки с сервера -->
+            </div> <!-- Конец сетки -->
+        </div> <!-- Конец общего списка -->
 
-        <div class="artist-detail" id="artistDetailView">
-            <button type="button" class="back-btn" id="backToListBtn">← Назад к исполнителям</button>
-            <div id="artistDetailContent"></div>
-        </div>
-    </div>
+        <div class="artist-detail" id="artistDetailView"> <!-- Экран 2: подробная страница выбранного артиста -->
+            <button type="button" class="back-btn" id="backToListBtn">← Назад к исполнителям</button> <!-- Кнопка возврата к списку -->
+            <div id="artistDetailContent"></div> <!-- Сюда JS рисует биографию и альбомы -->
+        </div> <!-- Конец детальной страницы -->
+    </div> <!-- Конец контейнера контента -->
 
     <!-- Модальное окно альбома -->
-    <div class="modal-overlay" id="albumModal" role="dialog" aria-modal="true" aria-labelledby="albumModalTitle">
-        <div class="modal">
-            <button type="button" class="modal-close" id="closeModalBtn" aria-label="Закрыть окно">×</button>
-            <div id="albumModalContent">
-                <div class="loading-text">Загрузка...</div>
-            </div>
-        </div>
-    </div>
+    <div class="modal-overlay" id="albumModal" role="dialog" aria-modal="true" aria-labelledby="albumModalTitle"> <!-- Полупрозрачный фон модалки -->
+        <div class="modal"> <!-- Само окно альбома -->
+            <button type="button" class="modal-close" id="closeModalBtn" aria-label="Закрыть окно">×</button> <!-- Кнопка-крестик закрытия -->
+            <div id="albumModalContent"> <!-- Сюда JS подставляет обложку, описание и треклист -->
+                <div class="loading-text">Загрузка...</div> <!-- Заглушка на время запроса /api/albums/:id -->
+            </div> <!-- Конец содержимого модалки -->
+        </div> <!-- Конец окна -->
+    </div> <!-- Конец модального оверлея -->
 
-    <footer class="footer">
-        <div class="footer-brand">Amethyst Music</div>
-        <p>© 2026 Amethyst Music. Персональный музыкальный портал.</p>
-    </footer>
+    <footer class="footer"> <!-- Подвал страницы -->
+        <div class="footer-brand">Amethyst Music</div> <!-- Название бренда -->
+        <p>© 2026 Amethyst Music. Персональный музыкальный портал.</p> <!-- Копирайт -->
+    </footer> <!-- Конец подвала -->
 
-    <script src="player.js"></script>
-    <script src="js/artists.js"></script>
-</body>
-</html>
+    <!-- Сначала подключаем общий плеер, затем логику каталога и модалок альбомов -->
+    <script src="player.js"></script> <!-- Глобальный нижний плеер -->
+    <script src="js/artists.js"></script> <!-- Скрипт фильтров, карточек артистов и модалки альбома -->
+</body> <!-- Конец тела страницы -->
+</html> <!-- Конец HTML-документа -->

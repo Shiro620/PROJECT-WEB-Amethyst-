@@ -1,206 +1,202 @@
-<!doctype html>
+<!doctype html> <!-- Говорим браузеру, что это современный HTML5-документ -->
 <!-- Главная страница Amethyst Music: приветствие, статистика, витрина артистов и недавние треки -->
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Amethyst Music — Музыкальный портал</title>
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="player.css" />
-    <link rel="stylesheet" href="css/index.css" />
-  </head>
-  <body>
+<html lang="ru"> <!-- Основной язык страницы — русский -->
+  <head> <!-- Служебный блок: кодировка, заголовок вкладки, шрифты и стили -->
+    <meta charset="UTF-8" /> <!-- Кодировка UTF-8, чтобы кириллица отображалась без иероглифов -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Масштаб 1:1 для корректного вида на телефонах -->
+    <title>Amethyst Music — Музыкальный портал</title> <!-- Текст на вкладке браузера -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E" /> <!-- Иконка аметиста во вкладке браузера -->
+    <!-- Шрифты Google (Inter для текста и Plus Jakarta Sans для заголовков) и стили: общие, плеер и стили главной -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" /> <!-- Заранее подключаемся к серверу шрифтов Google -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <!-- Ускоряем загрузку самих файлов шрифтов -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" /> <!-- Подключаем шрифты Inter и Plus Jakarta Sans -->
+    <link rel="stylesheet" href="styles.css" /> <!-- Общие стили темы, фона, шапки и кнопок -->
+    <link rel="stylesheet" href="player.css" /> <!-- Стили нижнего парящего мини-плеера -->
+    <link rel="stylesheet" href="css/index.css" /> <!-- Стили конкретно для главной страницы -->
+  </head> <!-- Конец служебного блока -->
+  <body> <!-- Видимое содержимое страницы -->
     <!-- Шапка сайта -->
-    <nav class="navbar">
-      <a href="index.html" class="navbar-brand">
-        <span class="brand-gem" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <defs>
-              <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#f5f3ff" />
-                <stop offset="52%" stop-color="#c084fc" />
-                <stop offset="100%" stop-color="#7c3aed" />
-              </linearGradient>
-            </defs>
-            <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)" />
-            <polygon points="12,2 17,9 12,13 7,9" fill="rgba(255,255,255,0.28)" />
-          </svg>
-        </span>
-        <span class="brand-text">Amethyst Music</span>
-      </a>
-      <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="index.html" class="active">Главная</a></li>
-        <li><a href="music.html">Моя музыка</a></li>
-        <li><a href="artists.html">Исполнители</a></li>
-      </ul>
-    </nav>
+    <nav class="navbar"> <!-- Фиксированная верхняя панель навигации -->
+      <a href="index.html" class="navbar-brand"> <!-- Логотип-ссылка на главную -->
+        <span class="brand-gem" aria-hidden="true"> <!-- Контейнер для SVG-кристалла -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"> <!-- Векторная иконка аметиста -->
+            <defs> <!-- Описание градиента заливки -->
+              <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"> <!-- Фиолетовый перелив -->
+                <stop offset="0%" stop-color="#f5f3ff" /> <!-- Светлый верхний край -->
+                <stop offset="52%" stop-color="#c084fc" /> <!-- Средний сиреневый оттенок -->
+                <stop offset="100%" stop-color="#7c3aed" /> <!-- Насыщенный фиолетовый низ -->
+              </linearGradient> <!-- Конец градиента -->
+            </defs> <!-- Конец определений -->
+            <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)" /> <!-- Основной пятиугольник кристалла -->
+            <polygon points="12,2 17,9 12,13 7,9" fill="rgba(255,255,255,0.28)" /> <!-- Верхняя грань с бликом -->
+          </svg> <!-- Конец SVG -->
+        </span> <!-- Конец обёртки логотипа -->
+        <span class="brand-text">Amethyst Music</span> <!-- Название портала рядом с кристаллом -->
+      </a> <!-- Конец ссылки логотипа -->
+      <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false"> <!-- Кнопка-бургер для телефонов -->
+        <span></span><span></span><span></span> <!-- Три полоски иконки бургера -->
+      </button> <!-- Конец кнопки меню -->
+      <ul class="nav-links" id="navLinks"> <!-- Список ссылок меню -->
+        <li><a href="index.html" class="active">Главная</a></li> <!-- Активная ссылка на текущую страницу -->
+        <li><a href="music.html">Моя музыка</a></li> <!-- Переход в личную медиатеку -->
+        <li><a href="artists.html">Исполнители</a></li> <!-- Переход в каталог артистов -->
+      </ul> <!-- Конец списка ссылок -->
+    </nav> <!-- Конец шапки -->
 
     <!-- Приветственный блок -->
-    <section class="hero">
-      <div class="hero-halo" aria-hidden="true"></div>
-      <div class="hero-pill">
-        <span class="hero-pill-dot"></span>
-        <span>Amethyst Music</span>
-      </div>
-      <h1>
-        Твоя музыка.
-        <span class="hero-title-accent">Ничего лишнего.</span>
-      </h1>
-      <p class="hero-lead">Личная медиатека и дискографии любимых исполнителей.</p>
-      <div class="hero-cta">
-        <a href="music.html" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z" /></svg>
-          Открыть мою музыку
-        </a>
-        <a href="artists.html" class="btn btn-secondary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            <line x1="12" y1="19" x2="12" y2="23" />
-            <line x1="8" y1="23" x2="16" y2="23" />
-          </svg>
-          Исполнители
-        </a>
-      </div>
-    </section>
+    <section class="hero"> <!-- Главный экран с заголовком и кнопками -->
+      <div class="hero-halo" aria-hidden="true"></div> <!-- Размытое фиолетовое свечение за заголовком -->
+      <div class="hero-pill"> <!-- Небольшой бейдж над заголовком -->
+        <span class="hero-pill-dot"></span> <!-- Светящаяся точка слева -->
+        <span>Amethyst Music</span> <!-- Текст бейджа -->
+      </div> <!-- Конец бейджа -->
+      <h1> <!-- Главный заголовок страницы -->
+        Твоя музыка. <!-- Первая строка заголовка -->
+        <span class="hero-title-accent">Ничего лишнего.</span> <!-- Вторая строка с градиентом -->
+      </h1> <!-- Конец заголовка -->
+      <p class="hero-lead">Личная медиатека и дискографии любимых исполнителей.</p> <!-- Короткое описание под заголовком -->
+      <div class="hero-cta"> <!-- Блок с двумя главными кнопками -->
+        <a href="music.html" class="btn btn-primary"> <!-- Основная кнопка перехода в медиатеку -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z" /></svg> <!-- Иконка треугольника Play -->
+          Открыть мою музыку <!-- Подпись кнопки -->
+        </a> <!-- Конец первой кнопки -->
+        <a href="artists.html" class="btn btn-secondary"> <!-- Вторая кнопка перехода к артистам -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка микрофона -->
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" /> <!-- Головка микрофона -->
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <!-- Дужка держателя -->
+            <line x1="12" y1="19" x2="12" y2="23" /> <!-- Стойка -->
+            <line x1="8" y1="23" x2="16" y2="23" /> <!-- Подставка -->
+          </svg> <!-- Конец SVG микрофона -->
+          Исполнители <!-- Подпись второй кнопки -->
+        </a> <!-- Конец второй кнопки -->
+      </div> <!-- Конец блока кнопок -->
+    </section> <!-- Конец приветственного блока -->
 
     <!-- Панель статистики из базы данных -->
-    <section class="section">
-      <div class="stats-dock">
-        <div class="stat-cell">
-          <div class="stat-icon-box">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            </svg>
-          </div>
-          <div>
-            <div class="stat-number" id="statArtists">—</div>
-            <div class="stat-label">Исполнителей</div>
-          </div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-icon-box">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="3" />
-            </svg>
-          </div>
-          <div>
-            <div class="stat-number" id="statAlbums">—</div>
-            <div class="stat-label">Альбомов</div>
-          </div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-icon-box">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
-            </svg>
-          </div>
-          <div>
-            <div class="stat-number" id="statTracks">—</div>
-            <div class="stat-label">Треков в каталоге</div>
-          </div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-icon-box">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-            </svg>
-          </div>
-          <div>
-            <div class="stat-number" id="statUserTracks">—</div>
-            <div class="stat-label">В моей библиотеке</div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <section class="section"> <!-- Секция со счётчиками -->
+      <div class="stats-dock"> <!-- Стеклянная панель с 4 ячейками статистики -->
+        <div class="stat-cell"> <!-- Ячейка 1: количество исполнителей -->
+          <div class="stat-icon-box"> <!-- Контейнер для иконки -->
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка микрофона -->
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" /> <!-- Верх микрофона -->
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <!-- Дужка -->
+            </svg> <!-- Конец иконки -->
+          </div> <!-- Конец коробки иконки -->
+          <div> <!-- Текстовая часть ячейки -->
+            <div class="stat-number" id="statArtists">—</div> <!-- Сюда JS подставит число артистов -->
+            <div class="stat-label">Исполнителей</div> <!-- Подпись счётчика -->
+          </div> <!-- Конец текста -->
+        </div> <!-- Конец 1-й ячейки -->
+        <div class="stat-cell"> <!-- Ячейка 2: количество альбомов -->
+          <div class="stat-icon-box"> <!-- Контейнер иконки -->
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка пластинки -->
+              <circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="3" /> <!-- Внешний круг и центр диска -->
+            </svg> <!-- Конец иконки -->
+          </div> <!-- Конец коробки иконки -->
+          <div> <!-- Текстовая часть -->
+            <div class="stat-number" id="statAlbums">—</div> <!-- Сюда JS подставит число альбомов -->
+            <div class="stat-label">Альбомов</div> <!-- Подпись счётчика -->
+          </div> <!-- Конец текста -->
+        </div> <!-- Конец 2-й ячейки -->
+        <div class="stat-cell"> <!-- Ячейка 3: количество треков в каталоге -->
+          <div class="stat-icon-box"> <!-- Контейнер иконки -->
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка ноты -->
+              <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /> <!-- Две восьмые ноты -->
+            </svg> <!-- Конец иконки -->
+          </div> <!-- Конец коробки иконки -->
+          <div> <!-- Текстовая часть -->
+            <div class="stat-number" id="statTracks">—</div> <!-- Сюда JS подставит число треков -->
+            <div class="stat-label">Треков в каталоге</div> <!-- Подпись счётчика -->
+          </div> <!-- Конец текста -->
+        </div> <!-- Конец 3-й ячейки -->
+        <div class="stat-cell"> <!-- Ячейка 4: треки, загруженные пользователем -->
+          <div class="stat-icon-box"> <!-- Контейнер иконки -->
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка наушников -->
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6" /> <!-- Дуга наушников -->
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" /> <!-- Амбушюры -->
+            </svg> <!-- Конец иконки -->
+          </div> <!-- Конец коробки иконки -->
+          <div> <!-- Текстовая часть -->
+            <div class="stat-number" id="statUserTracks">—</div> <!-- Сюда JS подставит число загруженных песен -->
+            <div class="stat-label">В моей библиотеке</div> <!-- Подпись счётчика -->
+          </div> <!-- Конец текста -->
+        </div> <!-- Конец 4-й ячейки -->
+      </div> <!-- Конец панели статистики -->
+    </section> <!-- Конец секции статистики -->
 
     <!-- Витрина исполнителей (показывается, когда данные загрузились) -->
-    <section class="section" id="featuredArtistsSection" style="display: none">
-      <div class="section-head">
-        <h2 class="section-title">Исполнители</h2>
-        <a href="artists.html" class="section-link">Все артисты →</a>
-      </div>
-      <div class="home-artists-grid" id="homeArtistsGrid"></div>
-    </section>
+    <section class="section" id="featuredArtistsSection" style="display: none"> <!-- Скрыта до получения ответа от /api/artists -->
+      <div class="section-head"> <!-- Шапка секции -->
+        <h2 class="section-title">Исполнители</h2> <!-- Заголовок блока -->
+        <a href="artists.html" class="section-link">Все артисты →</a> <!-- Ссылка на полный каталог -->
+      </div> <!-- Конец шапки секции -->
+      <div class="home-artists-grid" id="homeArtistsGrid"></div> <!-- Сетка из 6 карточек, заполняется через index.js -->
+    </section> <!-- Конец витрины артистов -->
 
     <!-- Недавние загруженные треки -->
-    <section class="section" id="recentTracksSection" style="display: none">
-      <div class="section-head">
-        <h2 class="section-title">Недавние треки</h2>
-        <a href="music.html" class="section-link">Вся медиатека →</a>
-      </div>
-      <div class="recent-tracks-grid" id="recentTracksGrid"></div>
-    </section>
+    <section class="section" id="recentTracksSection" style="display: none"> <!-- Скрыта, если пользователь ещё не загрузил треки -->
+      <div class="section-head"> <!-- Шапка секции -->
+        <h2 class="section-title">Недавние треки</h2> <!-- Заголовок блока -->
+        <a href="music.html" class="section-link">Вся медиатека →</a> <!-- Ссылка в раздел «Моя музыка» -->
+      </div> <!-- Конец шапки секции -->
+      <div class="recent-tracks-grid" id="recentTracksGrid"></div> <!-- Сетка из 4 последних песен, заполняется через index.js -->
+    </section> <!-- Конец секции недавних треков -->
 
     <!-- Основные возможности -->
-    <section class="section">
-      <div class="section-head">
-        <h2 class="section-title">Возможности</h2>
-      </div>
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon-badge">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-          </div>
-          <h3>Умная загрузка</h3>
-          <p>Drag &amp; drop треков и авточтение тегов.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon-badge">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" /><polygon points="10 8 16 12 10 16 10 8" />
-            </svg>
-          </div>
-          <h3>Каталог артистов</h3>
-          <p>Дискографии, альбомы и истории релизов.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon-badge">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-          </div>
-          <h3>Избранное и поиск</h3>
-          <p>Любимые треки, фильтры и редактор тегов.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon-badge">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" />
-              <polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" />
-            </svg>
-          </div>
-          <h3>Общий плеер</h3>
-          <p>Очередь, перемешивание и сохранение позиции.</p>
-        </div>
-      </div>
-    </section>
+    <section class="section"> <!-- Секция преимуществ портала -->
+      <div class="section-head"> <!-- Заголовок секции -->
+        <h2 class="section-title">Возможности</h2> <!-- Заголовок блока -->
+      </div> <!-- Конец шапки секции -->
+      <div class="features-grid"> <!-- Сетка из 4 карточек возможностей -->
+        <div class="feature-card"> <!-- Карточка 1: загрузка -->
+          <div class="feature-icon-badge"> <!-- Бейдж с иконкой -->
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка загрузки -->
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <!-- Лоток -->
+              <polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /> <!-- Стрелка вверх -->
+            </svg> <!-- Конец SVG -->
+          </div> <!-- Конец бейджа -->
+          <h3>Умная загрузка</h3> <!-- Заголовок карточки -->
+          <p>Drag &amp; drop треков и авточтение тегов.</p> <!-- Краткое описание -->
+        </div> <!-- Конец 1-й карточки -->
+        <div class="feature-card"> <!-- Карточка 2: каталог -->
+          <div class="feature-icon-badge"> <!-- Бейдж с иконкой -->
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка Play в круге -->
+              <circle cx="12" cy="12" r="10" /><polygon points="10 8 16 12 10 16 10 8" /> <!-- Круг и треугольник -->
+            </svg> <!-- Конец SVG -->
+          </div> <!-- Конец бейджа -->
+          <h3>Каталог артистов</h3> <!-- Заголовок карточки -->
+          <p>Дискографии, альбомы и истории релизов.</p> <!-- Краткое описание -->
+        </div> <!-- Конец 2-й карточки -->
+        <div class="feature-card"> <!-- Карточка 3: избранное -->
+          <div class="feature-icon-badge"> <!-- Бейдж с иконкой -->
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка сердечка -->
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /> <!-- Контур сердца -->
+            </svg> <!-- Конец SVG -->
+          </div> <!-- Конец бейджа -->
+          <h3>Избранное и поиск</h3> <!-- Заголовок карточки -->
+          <p>Любимые треки, фильтры и редактор тегов.</p> <!-- Краткое описание -->
+        </div> <!-- Конец 3-й карточки -->
+        <div class="feature-card"> <!-- Карточка 4: сквозной плеер -->
+          <div class="feature-icon-badge"> <!-- Бейдж с иконкой -->
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <!-- Иконка перемешивания -->
+              <polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" /> <!-- Первая стрелка -->
+              <polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" /> <!-- Вторая стрелка -->
+            </svg> <!-- Конец SVG -->
+          </div> <!-- Конец бейджа -->
+          <h3>Общий плеер</h3> <!-- Заголовок карточки -->
+          <p>Очередь, перемешивание и сохранение позиции.</p> <!-- Краткое описание -->
+        </div> <!-- Конец 4-й карточки -->
+      </div> <!-- Конец сетки возможностей -->
+    </section> <!-- Конец секции возможностей -->
 
-    <footer class="footer">
-      <div class="footer-brand">Amethyst Music</div>
-      <p>© 2026 Amethyst Music. Персональный музыкальный портал.</p>
-    </footer>
+    <!-- Подвал страницы -->
+    <footer class="footer"> <!-- Нижний блок с брендом -->
+      <div class="footer-brand">Amethyst Music</div> <!-- Логотип в подвале -->
+      <p>© 2026 Amethyst Music. Персональный музыкальный портал.</p> <!-- Подпись авторских прав -->
+    </footer> <!-- Конец подвала -->
 
-    <script src="player.js"></script>
-    <script src="js/index.js"></script>
-  </body>
-</html>
+    <!-- Сначала подключаем общий плеер (создаёт window.AmethystPlayer), затем скрипт этой страницы -->
+    <script src="player.js"></script> <!-- Глобальный нижний плеер и общие утилиты -->
+    <script src="js/index.js"></script> <!-- Скрипт загрузки статистики, артистов и недавних треков -->
+  </body> <!-- Конец тела документа -->
+</html> <!-- Конец HTML-документа -->

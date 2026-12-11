@@ -6,705 +6,705 @@
  */
 
 /* Основные переменные темы: цвета, скругления, плавность анимаций и тени */
-:root {
-    --bg-dark: #06050b;
-    --bg-deep: #0f0b1a;
-    --bg-nav: rgba(9, 7, 16, 0.72);
-    --surface: rgba(18, 15, 30, 0.64);
-    --surface-elevated: rgba(24, 19, 40, 0.78);
-    --surface-hover: rgba(30, 23, 50, 0.8);
-    --surface-alt: rgba(25, 19, 42, 0.64);
-    --border: rgba(255, 255, 255, 0.08);
-    --border-light: rgba(255, 255, 255, 0.13);
-    --border-strong: rgba(192, 132, 252, 0.44);
-    --primary: #7c3aed;
-    --accent: #9d5cff;
-    --accent-bright: #c084fc;
-    --accent-soft: #d8b4fe;
-    --accent-rose: #e879f9;
-    --accent-grad: linear-gradient(135deg, #7c3aed 0%, #9d5cff 52%, #c084fc 100%);
-    --text: #f8f7ff;
-    --text-secondary: #b5adc9;
-    --text-soft: #e2dafc;
-    --text-muted: #766e8d;
-    --danger: #fb7185;
-    --success: #34d399;
-    --fav: #f472b6;
-    --radius-sm: 10px;
-    --radius-md: 16px;
-    --radius-lg: 22px;
-    --radius-xl: 28px;
-    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-    --shadow-elevated: 0 28px 68px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.13);
-}
+:root { /* глобальные CSS-переменные темы */
+    --bg-dark: #06050b; /* CSS-переменная палитры/темы */
+    --bg-deep: #0f0b1a; /* CSS-переменная палитры/темы */
+    --bg-nav: rgba(9, 7, 16, 0.72); /* CSS-переменная палитры/темы */
+    --surface: rgba(18, 15, 30, 0.64); /* CSS-переменная палитры/темы */
+    --surface-elevated: rgba(24, 19, 40, 0.78); /* CSS-переменная палитры/темы */
+    --surface-hover: rgba(30, 23, 50, 0.8); /* CSS-переменная палитры/темы */
+    --surface-alt: rgba(25, 19, 42, 0.64); /* CSS-переменная палитры/темы */
+    --border: rgba(255, 255, 255, 0.08); /* CSS-переменная палитры/темы */
+    --border-light: rgba(255, 255, 255, 0.13); /* CSS-переменная палитры/темы */
+    --border-strong: rgba(192, 132, 252, 0.44); /* CSS-переменная палитры/темы */
+    --primary: #7c3aed; /* CSS-переменная палитры/темы */
+    --accent: #9d5cff; /* CSS-переменная палитры/темы */
+    --accent-bright: #c084fc; /* CSS-переменная палитры/темы */
+    --accent-soft: #d8b4fe; /* CSS-переменная палитры/темы */
+    --accent-rose: #e879f9; /* CSS-переменная палитры/темы */
+    --accent-grad: linear-gradient(135deg, #7c3aed 0%, #9d5cff 52%, #c084fc 100%); /* CSS-переменная палитры/темы */
+    --text: #f8f7ff; /* CSS-переменная палитры/темы */
+    --text-secondary: #b5adc9; /* CSS-переменная палитры/темы */
+    --text-soft: #e2dafc; /* CSS-переменная палитры/темы */
+    --text-muted: #766e8d; /* CSS-переменная палитры/темы */
+    --danger: #fb7185; /* CSS-переменная палитры/темы */
+    --success: #34d399; /* CSS-переменная палитры/темы */
+    --fav: #f472b6; /* CSS-переменная палитры/темы */
+    --radius-sm: 10px; /* CSS-переменная палитры/темы */
+    --radius-md: 16px; /* CSS-переменная палитры/темы */
+    --radius-lg: 22px; /* CSS-переменная палитры/темы */
+    --radius-xl: 28px; /* CSS-переменная палитры/темы */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* CSS-переменная палитры/темы */
+    --ease-silk: cubic-bezier(0.16, 1, 0.3, 1); /* CSS-переменная палитры/темы */
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* CSS-переменная палитры/темы */
+    --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09); /* CSS-переменная палитры/темы */
+    --shadow-elevated: 0 28px 68px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.13); /* CSS-переменная палитры/темы */
+} /* конец блока */
 
 /* Сброс отступов и единая блочная модель */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { /* правило оформления для * */
+    margin: 0; /* внешние отступы вокруг элемента */
+    padding: 0; /* внутренние отступы внутри элемента */
+    box-sizing: border-box; /* включаем рамки и padding в общую ширину блока */
+} /* конец блока */
 
-html {
-    scroll-behavior: smooth;
-    color-scheme: dark;
-}
+html { /* правило оформления для html */
+    scroll-behavior: smooth; /* плавная прокрутка страницы к якорям */
+    color-scheme: dark; /* сообщаем браузеру, что сайт в тёмной теме */
+} /* конец блока */
 
-body {
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-dark);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.55;
-    position: relative;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
+body { /* правило оформления для body */
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; /* шрифт текста */
+    background-color: var(--bg-dark); /* сплошной цвет фона */
+    color: var(--text); /* цвет текста или иконки */
+    min-height: 100vh; /* минимальная высота */
+    line-height: 1.55; /* межстрочный интервал */
+    position: relative; /* относительное позиционирование (точка отсчёта для дочерних) */
+    overflow-x: hidden; /* горизонтальная прокрутка/обрезка */
+    -webkit-font-smoothing: antialiased; /* сглаживание шрифтов в Chrome/macOS */
+    -moz-osx-font-smoothing: grayscale; /* сглаживание шрифтов в Firefox/macOS */
+} /* конец блока */
 
-::selection {
-    background: rgba(157, 92, 255, 0.36);
-    color: #fff;
-}
+::selection { /* правило оформления для ::selection */
+    background: rgba(157, 92, 255, 0.36); /* фон элемента (цвет или градиент) */
+    color: #fff; /* цвет текста или иконки */
+} /* конец блока */
 
 /* Задний фон сайта состоит из двух слоёв: статичное аметистовое свечение (::before)
    и два очень медленно плавающих световых пятна (::after), которые не мешают кликам (pointer-events: none) */
-body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    background:
-        radial-gradient(ellipse 72% 48% at 18% -8%, rgba(124, 58, 237, 0.24), transparent 64%),
-        radial-gradient(ellipse 58% 42% at 86% 6%, rgba(168, 85, 247, 0.15), transparent 60%),
-        radial-gradient(ellipse 52% 45% at 50% 108%, rgba(79, 70, 229, 0.17), transparent 65%),
-        linear-gradient(180deg, #06050b 0%, #0b0815 48%, #06050b 100%);
-}
+body::before { /* декоративный псевдоэлемент */
+    content: ''; /* содержимое псевдоэлемента ::before / ::after */
+    position: fixed; /* фиксируем элемент поверх окна браузера */
+    inset: 0; /* растягиваем на все четыре стороны */
+    z-index: -2; /* слой наложения поверх других элементов */
+    pointer-events: none; /* включаем или отключаем реакцию на клики мыши */
+    background: /* элемент правила */
+        radial-gradient(ellipse 72% 48% at 18% -8%, rgba(124, 58, 237, 0.24), transparent 64%), /* элемент правила */
+        radial-gradient(ellipse 58% 42% at 86% 6%, rgba(168, 85, 247, 0.15), transparent 60%), /* элемент правила */
+        radial-gradient(ellipse 52% 45% at 50% 108%, rgba(79, 70, 229, 0.17), transparent 65%), /* элемент правила */
+        linear-gradient(180deg, #06050b 0%, #0b0815 48%, #06050b 100%); /* элемент правила */
+} /* конец блока */
 
-body::after {
-    content: '';
-    position: fixed;
-    inset: -12%;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        radial-gradient(circle 380px at 26% 24%, rgba(157, 92, 255, 0.085), transparent 70%),
-        radial-gradient(circle 340px at 76% 66%, rgba(232, 121, 249, 0.055), transparent 72%);
-    animation: auroraFloat 28s ease-in-out infinite alternate;
-    will-change: transform;
-}
+body::after { /* декоративный псевдоэлемент */
+    content: ''; /* содержимое псевдоэлемента ::before / ::after */
+    position: fixed; /* фиксируем элемент поверх окна браузера */
+    inset: -12%; /* растягиваем на все четыре стороны */
+    z-index: -1; /* слой наложения поверх других элементов */
+    pointer-events: none; /* включаем или отключаем реакцию на клики мыши */
+    background: /* элемент правила */
+        radial-gradient(circle 380px at 26% 24%, rgba(157, 92, 255, 0.085), transparent 70%), /* элемент правила */
+        radial-gradient(circle 340px at 76% 66%, rgba(232, 121, 249, 0.055), transparent 72%); /* элемент правила */
+    animation: auroraFloat 28s ease-in-out infinite alternate; /* подключаем ключевую анимацию */
+    will-change: transform; /* подсказка браузеру для плавной отрисовки */
+} /* конец блока */
 
-h1, h2, h3, h4, .navbar-brand, .footer-brand {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.025em;
-}
+h1, h2, h3, h4, .navbar-brand, .footer-brand { /* правило оформления для h1, h2, h3, h4, .navbar-brand, .footer-brand */
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; /* шрифт текста */
+    letter-spacing: -0.025em; /* расстояние между буквами */
+} /* конец блока */
 
-:focus-visible {
-    outline: 2px solid var(--accent-bright);
-    outline-offset: 2px;
-}
+:focus-visible { /* стиль при фокусе с клавиатуры или клике */
+    outline: 2px solid var(--accent-bright); /* внешняя обводка при фокусе */
+    outline-offset: 2px; /* отступ обводки фокуса от элемента */
+} /* конец блока */
 
 /* Кастомная полоса прокрутки для WebKit/Chromium */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
+::-webkit-scrollbar { /* правило оформления для ::-webkit-scrollbar */
+    width: 8px; /* ширина элемента */
+    height: 8px; /* высота элемента */
+} /* конец блока */
 
-::-webkit-scrollbar-track {
-    background: rgba(6, 5, 11, 0.9);
-}
+::-webkit-scrollbar-track { /* правило оформления для ::-webkit-scrollbar-track */
+    background: rgba(6, 5, 11, 0.9); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-::-webkit-scrollbar-thumb {
-    background: rgba(157, 92, 255, 0.26);
-    border-radius: 999px;
-}
+::-webkit-scrollbar-thumb { /* правило оформления для ::-webkit-scrollbar-thumb */
+    background: rgba(157, 92, 255, 0.26); /* фон элемента (цвет или градиент) */
+    border-radius: 999px; /* скругление углов */
+} /* конец блока */
 
-::-webkit-scrollbar-thumb:hover {
-    background: rgba(192, 132, 252, 0.5);
-}
+::-webkit-scrollbar-thumb:hover { /* стиль при наведении курсора */
+    background: rgba(192, 132, 252, 0.5); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
 /* Анимации */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
+@keyframes fadeIn { /* описание кадров анимации */
+    from { opacity: 0; transform: translateY(12px); } /* элемент правила */
+    to { opacity: 1; transform: translateY(0); } /* элемент правила */
+} /* конец блока */
 
-@keyframes fadeInScale {
-    from { opacity: 0; transform: translateY(8px) scale(0.975); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
+@keyframes fadeInScale { /* описание кадров анимации */
+    from { opacity: 0; transform: translateY(8px) scale(0.975); } /* элемент правила */
+    to { opacity: 1; transform: translateY(0) scale(1); } /* элемент правила */
+} /* конец блока */
 
-@keyframes overlayFade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
+@keyframes overlayFade { /* описание кадров анимации */
+    from { opacity: 0; } /* элемент правила */
+    to { opacity: 1; } /* элемент правила */
+} /* конец блока */
 
-@keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-7px); }
-}
+@keyframes float { /* описание кадров анимации */
+    0%, 100% { transform: translateY(0); } /* элемент правила */
+    50% { transform: translateY(-7px); } /* элемент правила */
+} /* конец блока */
 
-@keyframes pulseGlow {
-    0%, 100% { box-shadow: 0 14px 38px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
-    50% { box-shadow: 0 18px 48px rgba(168, 85, 247, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
-}
+@keyframes pulseGlow { /* описание кадров анимации */
+    0%, 100% { box-shadow: 0 14px 38px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1); } /* элемент правила */
+    50% { box-shadow: 0 18px 48px rgba(168, 85, 247, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14); } /* элемент правила */
+} /* конец блока */
 
-@keyframes toastIn {
-    from { opacity: 0; transform: translateY(14px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
+@keyframes toastIn { /* описание кадров анимации */
+    from { opacity: 0; transform: translateY(14px) scale(0.97); } /* элемент правила */
+    to { opacity: 1; transform: translateY(0) scale(1); } /* элемент правила */
+} /* конец блока */
 
-@keyframes toastOut {
-    from { opacity: 1; transform: translateY(0) scale(1); }
-    to { opacity: 0; transform: translateY(14px) scale(0.97); }
-}
+@keyframes toastOut { /* описание кадров анимации */
+    from { opacity: 1; transform: translateY(0) scale(1); } /* элемент правила */
+    to { opacity: 0; transform: translateY(14px) scale(0.97); } /* элемент правила */
+} /* конец блока */
 
-@keyframes eqBounce {
-    0%, 100% { transform: scaleY(0.28); }
-    50% { transform: scaleY(1); }
-}
+@keyframes eqBounce { /* описание кадров анимации */
+    0%, 100% { transform: scaleY(0.28); } /* элемент правила */
+    50% { transform: scaleY(1); } /* элемент правила */
+} /* конец блока */
 
-@keyframes amethystSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
+@keyframes amethystSpin { /* описание кадров анимации */
+    from { transform: rotate(0deg); } /* элемент правила */
+    to { transform: rotate(360deg); } /* элемент правила */
+} /* конец блока */
 
-@keyframes auroraFloat {
-    0% { transform: translate3d(-2%, -1%, 0) scale(1); }
-    50% { transform: translate3d(2%, 1.8%, 0) scale(1.05); }
-    100% { transform: translate3d(-1%, 2.5%, 0) scale(0.99); }
-}
+@keyframes auroraFloat { /* описание кадров анимации */
+    0% { transform: translate3d(-2%, -1%, 0) scale(1); } /* элемент правила */
+    50% { transform: translate3d(2%, 1.8%, 0) scale(1.05); } /* элемент правила */
+    100% { transform: translate3d(-1%, 2.5%, 0) scale(0.99); } /* элемент правила */
+} /* конец блока */
 
 /* Отключаем фоновую анимацию, если в ОС включено «Уменьшение движения» */
-@media (prefers-reduced-motion: reduce) {
-    body::after,
-    .amethyst-eq span,
-    .amethyst-spinner {
-        animation: none !important;
-    }
-}
+@media (prefers-reduced-motion: reduce) { /* адаптивные стили под размер экрана */
+    body::after, /* элемент правила */
+    .amethyst-eq span, /* элемент правила */
+    .amethyst-spinner { /* правило оформления для .amethyst-spinner */
+        animation: none !important; /* подключаем ключевую анимацию */
+    } /* конец блока */
+} /* конец блока */
 
 /* Анимированный мини-эквалайзер (3 прыгающие полоски у играющего трека) и крутящийся спиннер загрузки */
-.amethyst-eq {
-    display: inline-flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 2.5px;
-    width: 14px;
-    height: 14px;
-}
+.amethyst-eq { /* правило оформления для .amethyst-eq */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: flex-end; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    gap: 2.5px; /* расстояние между дочерними элементами */
+    width: 14px; /* ширина элемента */
+    height: 14px; /* высота элемента */
+} /* конец блока */
 
-.amethyst-eq span {
-    width: 2.5px;
-    height: 100%;
-    border-radius: 2px;
-    background: var(--accent-bright);
-    transform-origin: bottom;
-    animation: eqBounce 0.76s ease-in-out infinite;
-}
+.amethyst-eq span { /* правило оформления для .amethyst-eq span */
+    width: 2.5px; /* ширина элемента */
+    height: 100%; /* высота элемента */
+    border-radius: 2px; /* скругление углов */
+    background: var(--accent-bright); /* фон элемента (цвет или градиент) */
+    transform-origin: bottom; /* свойство transform-origin */
+    animation: eqBounce 0.76s ease-in-out infinite; /* подключаем ключевую анимацию */
+} /* конец блока */
 
-.amethyst-eq span:nth-child(2) {
-    animation-delay: 0.18s;
-}
+.amethyst-eq span:nth-child(2) { /* правило оформления для .amethyst-eq span:nth-child(2) */
+    animation-delay: 0.18s; /* свойство animation-delay */
+} /* конец блока */
 
-.amethyst-eq span:nth-child(3) {
-    animation-delay: 0.38s;
-}
+.amethyst-eq span:nth-child(3) { /* правило оформления для .amethyst-eq span:nth-child(3) */
+    animation-delay: 0.38s; /* свойство animation-delay */
+} /* конец блока */
 
-.amethyst-spinner {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: amethystSpin 0.72s linear infinite;
-}
+.amethyst-spinner { /* правило оформления для .amethyst-spinner */
+    display: inline-block; /* блочное отображение на всю ширину */
+    width: 16px; /* ширина элемента */
+    height: 16px; /* высота элемента */
+    border: 2px solid rgba(255, 255, 255, 0.25); /* рамка вокруг элемента */
+    border-top-color: #fff; /* свойство border-top-color */
+    border-radius: 50%; /* скругление углов */
+    animation: amethystSpin 0.72s linear infinite; /* подключаем ключевую анимацию */
+} /* конец блока */
 
 /* Стеклянные карточки */
-.glass-card {
-    background: var(--surface);
-    backdrop-filter: blur(22px) saturate(1.25);
-    -webkit-backdrop-filter: blur(22px) saturate(1.25);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-glass);
-}
+.glass-card { /* правило оформления для .glass-card */
+    background: var(--surface); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(22px) saturate(1.25); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(22px) saturate(1.25); /* размытие фона для Safari */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    box-shadow: var(--shadow-glass); /* тень и внутренний блик элемента */
+} /* конец блока */
 
 /* Навигация */
-.navbar {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    background: var(--bg-nav);
-    backdrop-filter: blur(26px) saturate(1.45);
-    -webkit-backdrop-filter: blur(26px) saturate(1.45);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.065);
-    padding: 13px max(24px, calc((100% - 1220px) / 2 + 32px));
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
+.navbar { /* правило оформления для .navbar */
+    position: sticky; /* липкое позиционирование при прокрутке */
+    top: 0; /* отступ от верхнего края */
+    z-index: 1000; /* слой наложения поверх других элементов */
+    background: var(--bg-nav); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(26px) saturate(1.45); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(26px) saturate(1.45); /* размытие фона для Safari */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.065); /* нижняя граница */
+    padding: 13px max(24px, calc((100% - 1220px) / 2 + 32px)); /* внутренние отступы внутри элемента */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: space-between; /* выравнивание по горизонтали (вдоль оси) */
+} /* конец блока */
 
-.navbar::after {
-    content: '';
-    position: absolute;
-    left: 12%;
-    right: 12%;
-    bottom: -1px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.28), transparent);
-    pointer-events: none;
-}
+.navbar::after { /* декоративный псевдоэлемент */
+    content: ''; /* содержимое псевдоэлемента ::before / ::after */
+    position: absolute; /* абсолютное позиционирование внутри родителя */
+    left: 12%; /* отступ от левого края */
+    right: 12%; /* отступ от правого края */
+    bottom: -1px; /* отступ от нижнего края */
+    height: 1px; /* высота элемента */
+    background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.28), transparent); /* фон элемента (цвет или градиент) */
+    pointer-events: none; /* включаем или отключаем реакцию на клики мыши */
+} /* конец блока */
 
-.navbar-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 11px;
-    text-decoration: none;
-    font-size: 1.24em;
-    font-weight: 700;
-    color: var(--text);
-    transition: opacity 0.2s ease;
-}
+.navbar-brand { /* правило оформления для .navbar-brand */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 11px; /* расстояние между дочерними элементами */
+    text-decoration: none; /* убираем стандартное подчёркивание ссылок */
+    font-size: 1.24em; /* размер шрифта */
+    font-weight: 700; /* толщина (насыщенность) шрифта */
+    color: var(--text); /* цвет текста или иконки */
+    transition: opacity 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.brand-gem {
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(145deg, rgba(139, 92, 246, 0.36), rgba(192, 132, 252, 0.14));
-    border: 1px solid rgba(216, 180, 254, 0.34);
-    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    flex-shrink: 0;
-    transition: transform 0.35s var(--ease-spring), box-shadow 0.3s ease;
-}
+.brand-gem { /* правило оформления для .brand-gem */
+    width: 34px; /* ширина элемента */
+    height: 34px; /* высота элемента */
+    border-radius: 11px; /* скругление углов */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.36), rgba(192, 132, 252, 0.14)); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(216, 180, 254, 0.34); /* рамка вокруг элемента */
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25); /* тень и внутренний блик элемента */
+    flex-shrink: 0; /* запрещаем или разрешаем сжатие элемента */
+    transition: transform 0.35s var(--ease-spring), box-shadow 0.3s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.navbar-brand:hover .brand-gem {
-    transform: translateY(-1px) scale(1.05);
-    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
+.navbar-brand:hover .brand-gem { /* стиль при наведении курсора */
+    transform: translateY(-1px) scale(1.05); /* сдвиг, масштаб или поворот элемента */
+    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.brand-text {
-    background: linear-gradient(135deg, #ffffff 15%, #e9d5ff 62%, #c084fc 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
+.brand-text { /* правило оформления для .brand-text */
+    background: linear-gradient(135deg, #ffffff 15%, #e9d5ff 62%, #c084fc 100%); /* фон элемента (цвет или градиент) */
+    -webkit-background-clip: text; /* обрезаем фон по тексту (для WebKit/Chrome) */
+    -webkit-text-fill-color: transparent; /* делаем сам текст прозрачным, чтобы просвечивал градиент */
+    background-clip: text; /* обрезаем фон по контуру текста */
+} /* конец блока */
 
-.nav-links {
-    display: flex;
-    list-style: none;
-    gap: 4px;
-    background: rgba(255, 255, 255, 0.038);
-    padding: 4px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.075);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
+.nav-links { /* правило оформления для .nav-links */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    list-style: none; /* убираем маркеры списка */
+    gap: 4px; /* расстояние между дочерними элементами */
+    background: rgba(255, 255, 255, 0.038); /* фон элемента (цвет или градиент) */
+    padding: 4px; /* внутренние отступы внутри элемента */
+    border-radius: 999px; /* скругление углов */
+    border: 1px solid rgba(255, 255, 255, 0.075); /* рамка вокруг элемента */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.nav-links a {
-    text-decoration: none;
-    color: var(--text-secondary);
-    padding: 8px 18px;
-    border-radius: 999px;
-    transition: color 0.3s var(--ease-silk), background 0.3s var(--ease-silk), box-shadow 0.32s var(--ease-silk), transform 0.25s var(--ease-silk);
-    font-size: 0.89em;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-}
+.nav-links a { /* правило оформления для .nav-links a */
+    text-decoration: none; /* убираем стандартное подчёркивание ссылок */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    padding: 8px 18px; /* внутренние отступы внутри элемента */
+    border-radius: 999px; /* скругление углов */
+    transition: color 0.3s var(--ease-silk), background 0.3s var(--ease-silk), box-shadow 0.32s var(--ease-silk), transform 0.25s var(--ease-silk); /* плавный переход при изменении свойств */
+    font-size: 0.89em; /* размер шрифта */
+    font-weight: 500; /* толщина (насыщенность) шрифта */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 7px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.nav-links a:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.06);
-}
+.nav-links a:hover { /* стиль при наведении курсора */
+    color: #fff; /* цвет текста или иконки */
+    background: rgba(255, 255, 255, 0.06); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-.nav-links a.active {
-    background: var(--accent-grad);
-    color: #fff;
-    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-}
+.nav-links a.active { /* стиль активного (выбранного) элемента */
+    background: var(--accent-grad); /* фон элемента (цвет или градиент) */
+    color: #fff; /* цвет текста или иконки */
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.hamburger {
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    cursor: pointer;
-    padding: 9px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    transition: background 0.2s ease, border-color 0.2s ease;
-}
+.hamburger { /* правило оформления для .hamburger */
+    display: none; /* скрываем элемент со страницы */
+    flex-direction: column; /* располагаем элементы вертикально */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    gap: 5px; /* расстояние между дочерними элементами */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    padding: 9px; /* внутренние отступы внутри элемента */
+    background: rgba(255, 255, 255, 0.04); /* фон элемента (цвет или градиент) */
+    border: 1px solid var(--border); /* рамка вокруг элемента */
+    border-radius: 12px; /* скругление углов */
+    transition: background 0.2s ease, border-color 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.hamburger:hover {
-    background: rgba(157, 92, 255, 0.18);
-    border-color: var(--border-strong);
-}
+.hamburger:hover { /* стиль при наведении курсора */
+    background: rgba(157, 92, 255, 0.18); /* фон элемента (цвет или градиент) */
+    border-color: var(--border-strong); /* цвет рамки */
+} /* конец блока */
 
-.hamburger span {
-    display: block;
-    width: 22px;
-    height: 2px;
-    background: var(--text);
-    border-radius: 2px;
-    transition: transform 0.28s var(--ease-out), opacity 0.2s ease;
-}
+.hamburger span { /* правило оформления для .hamburger span */
+    display: block; /* блочное отображение на всю ширину */
+    width: 22px; /* ширина элемента */
+    height: 2px; /* высота элемента */
+    background: var(--text); /* фон элемента (цвет или градиент) */
+    border-radius: 2px; /* скругление углов */
+    transition: transform 0.28s var(--ease-out), opacity 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.hamburger.active span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-}
+.hamburger.active span:nth-child(1) { /* стиль активного (выбранного) элемента */
+    transform: translateY(7px) rotate(45deg); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
-.hamburger.active span:nth-child(2) {
-    opacity: 0;
-}
+.hamburger.active span:nth-child(2) { /* стиль активного (выбранного) элемента */
+    opacity: 0; /* прозрачность элемента (от 0 до 1) */
+} /* конец блока */
 
-.hamburger.active span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
-}
+.hamburger.active span:nth-child(3) { /* стиль активного (выбранного) элемента */
+    transform: translateY(-7px) rotate(-45deg); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
 /* Кнопки */
-.btn {
-    padding: 10px 21px;
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    font-size: 0.91em;
-    font-family: inherit;
-    font-weight: 500;
-    transition: transform 0.34s var(--ease-silk), background 0.3s var(--ease-silk), border-color 0.3s ease, box-shadow 0.36s var(--ease-silk), color 0.25s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-decoration: none;
-    white-space: nowrap;
-}
+.btn { /* правило оформления для .btn */
+    padding: 10px 21px; /* внутренние отступы внутри элемента */
+    border: none; /* рамка вокруг элемента */
+    border-radius: 999px; /* скругление углов */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    font-size: 0.91em; /* размер шрифта */
+    font-family: inherit; /* шрифт текста */
+    font-weight: 500; /* толщина (насыщенность) шрифта */
+    transition: transform 0.34s var(--ease-silk), background 0.3s var(--ease-silk), border-color 0.3s ease, box-shadow 0.36s var(--ease-silk), color 0.25s ease; /* плавный переход при изменении свойств */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    gap: 8px; /* расстояние между дочерними элементами */
+    text-decoration: none; /* убираем стандартное подчёркивание ссылок */
+    white-space: nowrap; /* запрещаем или настраиваем перенос строк */
+} /* конец блока */
 
-.btn:active:not(:disabled) {
-    transform: scale(0.97);
-}
+.btn:active:not(:disabled) { /* стиль в момент нажатия */
+    transform: scale(0.97); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
-.btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none !important;
-    box-shadow: none !important;
-}
+.btn:disabled { /* правило оформления для .btn:disabled */
+    opacity: 0.5; /* прозрачность элемента (от 0 до 1) */
+    cursor: not-allowed; /* вид курсора мыши при наведении */
+    transform: none !important; /* сдвиг, масштаб или поворот элемента */
+    box-shadow: none !important; /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.btn-primary {
-    background: var(--accent-grad);
-    color: #fff;
-    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
+.btn-primary { /* правило оформления для .btn-primary */
+    background: var(--accent-grad); /* фон элемента (цвет или градиент) */
+    color: #fff; /* цвет текста или иконки */
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.btn-primary:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(157, 92, 255, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-}
+.btn-primary:hover:not(:disabled) { /* стиль при наведении курсора */
+    transform: translateY(-2px); /* сдвиг, масштаб или поворот элемента */
+    box-shadow: 0 12px 32px rgba(157, 92, 255, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.38); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.btn-secondary {
-    background: rgba(255, 255, 255, 0.055);
-    color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
+.btn-secondary { /* правило оформления для .btn-secondary */
+    background: rgba(255, 255, 255, 0.055); /* фон элемента (цвет или градиент) */
+    color: var(--text); /* цвет текста или иконки */
+    border: 1px solid rgba(255, 255, 255, 0.11); /* рамка вокруг элемента */
+    backdrop-filter: blur(14px); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(14px); /* размытие фона для Safari */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.btn-secondary:hover:not(:disabled) {
-    background: rgba(157, 92, 255, 0.16);
-    border-color: var(--border-strong);
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
+.btn-secondary:hover:not(:disabled) { /* стиль при наведении курсора */
+    background: rgba(157, 92, 255, 0.16); /* фон элемента (цвет или градиент) */
+    border-color: var(--border-strong); /* цвет рамки */
+    color: #fff; /* цвет текста или иконки */
+    transform: translateY(-2px); /* сдвиг, масштаб или поворот элемента */
+    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.btn-danger {
-    background: rgba(251, 113, 133, 0.12);
-    color: var(--danger);
-    border: 1px solid rgba(251, 113, 133, 0.26);
-}
+.btn-danger { /* правило оформления для .btn-danger */
+    background: rgba(251, 113, 133, 0.12); /* фон элемента (цвет или градиент) */
+    color: var(--danger); /* цвет текста или иконки */
+    border: 1px solid rgba(251, 113, 133, 0.26); /* рамка вокруг элемента */
+} /* конец блока */
 
-.btn-danger:hover:not(:disabled) {
-    background: rgba(251, 113, 133, 0.24);
-    border-color: rgba(251, 113, 133, 0.55);
-    transform: translateY(-2px);
-}
+.btn-danger:hover:not(:disabled) { /* стиль при наведении курсора */
+    background: rgba(251, 113, 133, 0.24); /* фон элемента (цвет или градиент) */
+    border-color: rgba(251, 113, 133, 0.55); /* цвет рамки */
+    transform: translateY(-2px); /* сдвиг, масштаб или поворот элемента */
+} /* конец блока */
 
-.btn-ghost {
-    background: transparent;
-    color: var(--text-secondary);
-    border: 1px solid transparent;
-}
+.btn-ghost { /* правило оформления для .btn-ghost */
+    background: transparent; /* фон элемента (цвет или градиент) */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    border: 1px solid transparent; /* рамка вокруг элемента */
+} /* конец блока */
 
-.btn-ghost:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--text);
-}
+.btn-ghost:hover:not(:disabled) { /* стиль при наведении курсора */
+    background: rgba(255, 255, 255, 0.06); /* фон элемента (цвет или градиент) */
+    color: var(--text); /* цвет текста или иконки */
+} /* конец блока */
 
-.loading-text {
-    text-align: center;
-    color: var(--text-secondary);
-    font-size: 0.96em;
-    padding: 56px 20px;
-}
+.loading-text { /* правило оформления для .loading-text */
+    text-align: center; /* выравнивание текста */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    font-size: 0.96em; /* размер шрифта */
+    padding: 56px 20px; /* внутренние отступы внутри элемента */
+} /* конец блока */
 
-.empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--text-secondary);
-}
+.empty-state { /* правило оформления для .empty-state */
+    text-align: center; /* выравнивание текста */
+    padding: 60px 20px; /* внутренние отступы внутри элемента */
+    color: var(--text-secondary); /* цвет текста или иконки */
+} /* конец блока */
 
-.empty-state .empty-icon {
-    font-size: 2.4em;
-    margin-bottom: 16px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 68px;
-    height: 68px;
-    border-radius: 20px;
-    background: linear-gradient(145deg, rgba(139, 92, 246, 0.2), rgba(192, 132, 252, 0.06));
-    border: 1px solid rgba(192, 132, 252, 0.24);
-    color: var(--accent-bright);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
+.empty-state .empty-icon { /* правило оформления для .empty-state .empty-icon */
+    font-size: 2.4em; /* размер шрифта */
+    margin-bottom: 16px; /* внешний отступ снизу */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    width: 68px; /* ширина элемента */
+    height: 68px; /* высота элемента */
+    border-radius: 20px; /* скругление углов */
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.2), rgba(192, 132, 252, 0.06)); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(192, 132, 252, 0.24); /* рамка вокруг элемента */
+    color: var(--accent-bright); /* цвет текста или иконки */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.empty-state p {
-    margin-bottom: 18px;
-}
+.empty-state p { /* правило оформления для .empty-state p */
+    margin-bottom: 18px; /* внешний отступ снизу */
+} /* конец блока */
 
 /* Футер */
-.footer {
-    text-align: center;
-    padding: 46px 20px 38px;
-    margin-top: 56px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    color: var(--text-secondary);
-    background: linear-gradient(180deg, rgba(10, 8, 18, 0.25), rgba(6, 5, 11, 0.7));
-}
+.footer { /* правило оформления для .footer */
+    text-align: center; /* выравнивание текста */
+    padding: 46px 20px 38px; /* внутренние отступы внутри элемента */
+    margin-top: 56px; /* внешний отступ сверху */
+    border-top: 1px solid rgba(255, 255, 255, 0.06); /* верхняя граница */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    background: linear-gradient(180deg, rgba(10, 8, 18, 0.25), rgba(6, 5, 11, 0.7)); /* фон элемента (цвет или градиент) */
+} /* конец блока */
 
-.footer .footer-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.15em;
-    font-weight: 700;
-    background: linear-gradient(135deg, #fff 20%, #d8b4fe 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 6px;
-}
+.footer .footer-brand { /* правило оформления для .footer .footer-brand */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 8px; /* расстояние между дочерними элементами */
+    font-size: 1.15em; /* размер шрифта */
+    font-weight: 700; /* толщина (насыщенность) шрифта */
+    background: linear-gradient(135deg, #fff 20%, #d8b4fe 100%); /* фон элемента (цвет или градиент) */
+    -webkit-background-clip: text; /* обрезаем фон по тексту (для WebKit/Chrome) */
+    -webkit-text-fill-color: transparent; /* делаем сам текст прозрачным, чтобы просвечивал градиент */
+    background-clip: text; /* обрезаем фон по контуру текста */
+    margin-bottom: 6px; /* внешний отступ снизу */
+} /* конец блока */
 
-.footer p {
-    font-size: 0.84em;
-    color: var(--text-muted);
-}
+.footer p { /* правило оформления для .footer p */
+    font-size: 0.84em; /* размер шрифта */
+    color: var(--text-muted); /* цвет текста или иконки */
+} /* конец блока */
 
 /* Стили всплывающих уведомлений внизу справа (зелёная/красная/фиолетовая рамка под тип сообщения) */
-.amethyst-toast {
-    position: fixed;
-    bottom: 112px;
-    right: 24px;
-    background: rgba(18, 14, 30, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 16px;
-    padding: 13px 18px;
-    color: var(--text);
-    font-size: 0.89em;
-    z-index: 100001;
-    backdrop-filter: blur(24px) saturate(1.4);
-    -webkit-backdrop-filter: blur(24px) saturate(1.4);
-    max-width: 380px;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    display: none;
-    line-height: 1.45;
-}
+.amethyst-toast { /* правило оформления для .amethyst-toast */
+    position: fixed; /* фиксируем элемент поверх окна браузера */
+    bottom: 112px; /* отступ от нижнего края */
+    right: 24px; /* отступ от правого края */
+    background: rgba(18, 14, 30, 0.92); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(255, 255, 255, 0.12); /* рамка вокруг элемента */
+    border-radius: 16px; /* скругление углов */
+    padding: 13px 18px; /* внутренние отступы внутри элемента */
+    color: var(--text); /* цвет текста или иконки */
+    font-size: 0.89em; /* размер шрифта */
+    z-index: 100001; /* слой наложения поверх других элементов */
+    backdrop-filter: blur(24px) saturate(1.4); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(24px) saturate(1.4); /* размытие фона для Safari */
+    max-width: 380px; /* максимальная ширина контейнера */
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12); /* тень и внутренний блик элемента */
+    display: none; /* скрываем элемент со страницы */
+    line-height: 1.45; /* межстрочный интервал */
+} /* конец блока */
 
-.amethyst-toast.show {
-    display: block;
-    animation: toastIn 0.28s var(--ease-out) forwards;
-}
+.amethyst-toast.show { /* правило оформления для .amethyst-toast.show */
+    display: block; /* блочное отображение на всю ширину */
+    animation: toastIn 0.28s var(--ease-out) forwards; /* подключаем ключевую анимацию */
+} /* конец блока */
 
-.amethyst-toast.hiding {
-    animation: toastOut 0.25s ease forwards;
-}
+.amethyst-toast.hiding { /* правило оформления для .amethyst-toast.hiding */
+    animation: toastOut 0.25s ease forwards; /* подключаем ключевую анимацию */
+} /* конец блока */
 
-.amethyst-toast.success {
-    border-color: rgba(52, 211, 153, 0.45);
-}
+.amethyst-toast.success { /* правило оформления для .amethyst-toast.success */
+    border-color: rgba(52, 211, 153, 0.45); /* цвет рамки */
+} /* конец блока */
 
-.amethyst-toast.error {
-    border-color: rgba(251, 113, 133, 0.55);
-}
+.amethyst-toast.error { /* правило оформления для .amethyst-toast.error */
+    border-color: rgba(251, 113, 133, 0.55); /* цвет рамки */
+} /* конец блока */
 
-.amethyst-toast.info {
-    border-color: rgba(192, 132, 252, 0.48);
-}
+.amethyst-toast.info { /* правило оформления для .amethyst-toast.info */
+    border-color: rgba(192, 132, 252, 0.48); /* цвет рамки */
+} /* конец блока */
 
 /* Стеклянные модальные окна (подтверждения, создание/редактирование) */
-.amethyst-modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(4, 3, 8, 0.78);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    z-index: 100002;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
+.amethyst-modal-overlay { /* правило оформления для .amethyst-modal-overlay */
+    display: none; /* скрываем элемент со страницы */
+    position: fixed; /* фиксируем элемент поверх окна браузера */
+    inset: 0; /* растягиваем на все четыре стороны */
+    background: rgba(4, 3, 8, 0.78); /* фон элемента (цвет или градиент) */
+    backdrop-filter: blur(12px); /* размытие фона под элементом (эффект матового стекла) */
+    -webkit-backdrop-filter: blur(12px); /* размытие фона для Safari */
+    z-index: 100002; /* слой наложения поверх других элементов */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    padding: 20px; /* внутренние отступы внутри элемента */
+} /* конец блока */
 
-.amethyst-modal-overlay.active {
-    display: flex;
-    animation: overlayFade 0.28s var(--ease-silk);
-}
+.amethyst-modal-overlay.active { /* стиль активного (выбранного) элемента */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    animation: overlayFade 0.28s var(--ease-silk); /* подключаем ключевую анимацию */
+} /* конец блока */
 
-.amethyst-modal {
-    background: linear-gradient(160deg, rgba(26, 20, 42, 0.96), rgba(12, 9, 20, 0.98));
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 24px;
-    width: 100%;
-    max-width: 460px;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    animation: fadeInScale 0.36s var(--ease-silk);
-    overflow: hidden;
-}
+.amethyst-modal { /* правило оформления для .amethyst-modal */
+    background: linear-gradient(160deg, rgba(26, 20, 42, 0.96), rgba(12, 9, 20, 0.98)); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(255, 255, 255, 0.12); /* рамка вокруг элемента */
+    border-radius: 24px; /* скругление углов */
+    width: 100%; /* ширина элемента */
+    max-width: 460px; /* максимальная ширина контейнера */
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14); /* тень и внутренний блик элемента */
+    animation: fadeInScale 0.36s var(--ease-silk); /* подключаем ключевую анимацию */
+    overflow: hidden; /* что делать с содержимым, выходящим за границы */
+} /* конец блока */
 
-.amethyst-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 22px 24px 12px;
-}
+.amethyst-modal-header { /* правило оформления для .amethyst-modal-header */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: space-between; /* выравнивание по горизонтали (вдоль оси) */
+    padding: 22px 24px 12px; /* внутренние отступы внутри элемента */
+} /* конец блока */
 
-.amethyst-modal-header h3 {
-    font-size: 1.12em;
-    color: var(--text);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
+.amethyst-modal-header h3 { /* правило оформления для .amethyst-modal-header h3 */
+    font-size: 1.12em; /* размер шрифта */
+    color: var(--text); /* цвет текста или иконки */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    gap: 8px; /* расстояние между дочерними элементами */
+} /* конец блока */
 
-.amethyst-modal-close {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    color: var(--text-secondary);
-    font-size: 1.3em;
-    cursor: pointer;
-    line-height: 1;
-    width: 32px;
-    height: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-}
+.amethyst-modal-close { /* правило оформления для .amethyst-modal-close */
+    background: rgba(255, 255, 255, 0.05); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(255, 255, 255, 0.09); /* рамка вокруг элемента */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    font-size: 1.3em; /* размер шрифта */
+    cursor: pointer; /* вид курсора мыши при наведении */
+    line-height: 1; /* межстрочный интервал */
+    width: 32px; /* ширина элемента */
+    height: 32px; /* высота элемента */
+    display: inline-flex; /* гибкое выравнивание элементов в ряд/колонку */
+    align-items: center; /* выравнивание по вертикали (поперёк оси) */
+    justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    border-radius: 50%; /* скругление углов */
+    transition: all 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.amethyst-modal-close:hover {
-    color: #fff;
-    background: rgba(157, 92, 255, 0.26);
-    border-color: var(--border-strong);
-}
+.amethyst-modal-close:hover { /* стиль при наведении курсора */
+    color: #fff; /* цвет текста или иконки */
+    background: rgba(157, 92, 255, 0.26); /* фон элемента (цвет или градиент) */
+    border-color: var(--border-strong); /* цвет рамки */
+} /* конец блока */
 
-.amethyst-modal-body {
-    padding: 10px 24px 20px;
-    color: var(--text-secondary);
-    font-size: 0.94em;
-}
+.amethyst-modal-body { /* правило оформления для .amethyst-modal-body */
+    padding: 10px 24px 20px; /* внутренние отступы внутри элемента */
+    color: var(--text-secondary); /* цвет текста или иконки */
+    font-size: 0.94em; /* размер шрифта */
+} /* конец блока */
 
-.amethyst-field {
-    margin-bottom: 14px;
-}
+.amethyst-field { /* правило оформления для .amethyst-field */
+    margin-bottom: 14px; /* внешний отступ снизу */
+} /* конец блока */
 
-.amethyst-field:last-child {
-    margin-bottom: 0;
-}
+.amethyst-field:last-child { /* правило оформления для .amethyst-field:last-child */
+    margin-bottom: 0; /* внешний отступ снизу */
+} /* конец блока */
 
-.amethyst-field label {
-    display: block;
-    font-size: 0.82em;
-    font-weight: 500;
-    color: var(--text-soft);
-    margin-bottom: 6px;
-}
+.amethyst-field label { /* правило оформления для .amethyst-field label */
+    display: block; /* блочное отображение на всю ширину */
+    font-size: 0.82em; /* размер шрифта */
+    font-weight: 500; /* толщина (насыщенность) шрифта */
+    color: var(--text-soft); /* цвет текста или иконки */
+    margin-bottom: 6px; /* внешний отступ снизу */
+} /* конец блока */
 
-.amethyst-field input {
-    width: 100%;
-    padding: 11px 14px;
-    background: rgba(6, 5, 11, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.94em;
-    outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
+.amethyst-field input { /* правило оформления для .amethyst-field input */
+    width: 100%; /* ширина элемента */
+    padding: 11px 14px; /* внутренние отступы внутри элемента */
+    background: rgba(6, 5, 11, 0.82); /* фон элемента (цвет или градиент) */
+    border: 1px solid rgba(255, 255, 255, 0.1); /* рамка вокруг элемента */
+    border-radius: 12px; /* скругление углов */
+    color: var(--text); /* цвет текста или иконки */
+    font-family: inherit; /* шрифт текста */
+    font-size: 0.94em; /* размер шрифта */
+    outline: none; /* внешняя обводка при фокусе */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease; /* плавный переход при изменении свойств */
+} /* конец блока */
 
-.amethyst-field input:focus {
-    border-color: var(--accent-bright);
-    box-shadow: 0 0 0 3px rgba(157, 92, 255, 0.2);
-}
+.amethyst-field input:focus { /* стиль при фокусе с клавиатуры или клике */
+    border-color: var(--accent-bright); /* цвет рамки */
+    box-shadow: 0 0 0 3px rgba(157, 92, 255, 0.2); /* тень и внутренний блик элемента */
+} /* конец блока */
 
-.amethyst-modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    padding: 14px 24px 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
+.amethyst-modal-footer { /* правило оформления для .amethyst-modal-footer */
+    display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    justify-content: flex-end; /* выравнивание по горизонтали (вдоль оси) */
+    gap: 10px; /* расстояние между дочерними элементами */
+    padding: 14px 24px 20px; /* внутренние отступы внутри элемента */
+    border-top: 1px solid rgba(255, 255, 255, 0.06); /* верхняя граница */
+} /* конец блока */
 
 /* Адаптация шапки и тостов для экранов <= 768px (бургер-меню) */
-@media (max-width: 768px) {
-    .navbar {
-        padding: 12px 18px;
-    }
+@media (max-width: 768px) { /* адаптивные стили под размер экрана */
+    .navbar { /* правило оформления для .navbar */
+        padding: 12px 18px; /* внутренние отступы внутри элемента */
+    } /* конец блока */
 
-    .hamburger {
-        display: flex;
-    }
+    .hamburger { /* правило оформления для .hamburger */
+        display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    } /* конец блока */
 
-    .nav-links {
-        display: none;
-        position: absolute;
-        top: calc(100% + 8px);
-        left: 16px;
-        right: 16px;
-        flex-direction: column;
-        background: rgba(14, 11, 24, 0.96);
-        backdrop-filter: blur(24px);
-        padding: 10px;
-        border-radius: 18px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
-    }
+    .nav-links { /* правило оформления для .nav-links */
+        display: none; /* скрываем элемент со страницы */
+        position: absolute; /* абсолютное позиционирование внутри родителя */
+        top: calc(100% + 8px); /* отступ от верхнего края */
+        left: 16px; /* отступ от левого края */
+        right: 16px; /* отступ от правого края */
+        flex-direction: column; /* располагаем элементы вертикально */
+        background: rgba(14, 11, 24, 0.96); /* фон элемента (цвет или градиент) */
+        backdrop-filter: blur(24px); /* размытие фона под элементом (эффект матового стекла) */
+        padding: 10px; /* внутренние отступы внутри элемента */
+        border-radius: 18px; /* скругление углов */
+        border: 1px solid rgba(255, 255, 255, 0.1); /* рамка вокруг элемента */
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78); /* тень и внутренний блик элемента */
+    } /* конец блока */
 
-    .nav-links.open {
-        display: flex;
-    }
+    .nav-links.open { /* правило оформления для .nav-links.open */
+        display: flex; /* гибкое выравнивание элементов в ряд/колонку */
+    } /* конец блока */
 
-    .nav-links a {
-        padding: 12px 18px;
-        justify-content: center;
-    }
+    .nav-links a { /* правило оформления для .nav-links a */
+        padding: 12px 18px; /* внутренние отступы внутри элемента */
+        justify-content: center; /* выравнивание по горизонтали (вдоль оси) */
+    } /* конец блока */
 
-    .amethyst-toast {
-        bottom: 106px;
-        left: 12px;
-        right: 12px;
-        max-width: none;
-    }
-}
+    .amethyst-toast { /* правило оформления для .amethyst-toast */
+        bottom: 106px; /* отступ от нижнего края */
+        left: 12px; /* отступ от левого края */
+        right: 12px; /* отступ от правого края */
+        max-width: none; /* максимальная ширина контейнера */
+    } /* конец блока */
+} /* конец блока */

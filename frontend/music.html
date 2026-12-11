@@ -1,215 +1,217 @@
-<!DOCTYPE html>
+<!DOCTYPE html> <!-- Объявляем стандарт HTML5 -->
 <!-- Страница «Моя музыка»: большой плеер, загрузка треков, избранное, поиск и редактор тегов -->
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amethyst Music — Моя музыка</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="player.css">
-    <link rel="stylesheet" href="css/music.css">
-</head>
-<body>
+<html lang="ru"> <!-- Основной язык страницы — русский -->
+<head> <!-- Служебная часть документа -->
+    <meta charset="UTF-8"> <!-- Кодировка UTF-8 для корректной кириллицы -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Корректный масштаб на мобильных экранах -->
+    <title>Amethyst Music — Моя музыка</title> <!-- Заголовок вкладки браузера -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E"> <!-- Фавиконка аметиста -->
+    <!-- Шрифты и стили: общие (styles.css), нижний плеер (player.css) и страница медиатеки (music.css) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"> <!-- Ускоряем подключение к Google Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <!-- Ускоряем скачивание шрифтов -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"> <!-- Шрифты Inter и Plus Jakarta Sans -->
+    <link rel="stylesheet" href="styles.css"> <!-- Общие стили темы -->
+    <link rel="stylesheet" href="player.css"> <!-- Стили нижнего мини-плеера -->
+    <link rel="stylesheet" href="css/music.css"> <!-- Стили большого плеера, загрузки и карточек треков -->
+</head> <!-- Конец служебной части -->
+<body> <!-- Начало видимой части страницы -->
     <!-- Шапка сайта -->
-    <nav class="navbar">
-        <a href="index.html" class="navbar-brand">
-            <span class="brand-gem" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <defs>
-                        <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#f5f3ff"/>
-                            <stop offset="52%" stop-color="#c084fc"/>
-                            <stop offset="100%" stop-color="#7c3aed"/>
-                        </linearGradient>
-                    </defs>
-                    <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)"/>
-                    <polygon points="12,2 17,9 12,13 7,9" fill="rgba(255,255,255,0.28)"/>
-                </svg>
-            </span>
-            <span class="brand-text">Amethyst Music</span>
-        </a>
-        <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false">
-            <span></span><span></span><span></span>
-        </button>
-        <ul class="nav-links" id="navLinks">
-            <li><a href="index.html">Главная</a></li>
-            <li><a href="music.html" class="active">Моя музыка</a></li>
-            <li><a href="artists.html">Исполнители</a></li>
-        </ul>
-    </nav>
+    <nav class="navbar"> <!-- Верхняя навигационная панель -->
+        <a href="index.html" class="navbar-brand"> <!-- Логотип-ссылка на главную -->
+            <span class="brand-gem" aria-hidden="true"> <!-- Контейнер SVG-кристалла -->
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"> <!-- Векторный кристалл -->
+                    <defs> <!-- Градиенты кристалла -->
+                        <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"> <!-- Диагональный перелив -->
+                            <stop offset="0%" stop-color="#f5f3ff"/> <!-- Светлый верх -->
+                            <stop offset="52%" stop-color="#c084fc"/> <!-- Средний сиреневый -->
+                            <stop offset="100%" stop-color="#7c3aed"/> <!-- Глубокий фиолетовый низ -->
+                        </linearGradient> <!-- Конец градиента -->
+                    </defs> <!-- Конец определений -->
+                    <polygon points="12,2 21,9 17,22 7,22 3,9" fill="url(#gemGrad)"/> <!-- Основной контур кристалла -->
+                    <polygon points="12,2 17,9 12,13 7,9" fill="rgba(255,255,255,0.28)"/> <!-- Верхняя светлая грань -->
+                </svg> <!-- Конец SVG -->
+            </span> <!-- Конец обёртки логотипа -->
+            <span class="brand-text">Amethyst Music</span> <!-- Название портала -->
+        </a> <!-- Конец логотипа -->
+        <button type="button" class="hamburger" aria-label="Меню навигации" aria-expanded="false"> <!-- Кнопка меню для телефонов -->
+            <span></span><span></span><span></span> <!-- Три полоски бургера -->
+        </button> <!-- Конец кнопки -->
+        <ul class="nav-links" id="navLinks"> <!-- Список разделов сайта -->
+            <li><a href="index.html">Главная</a></li> <!-- Переход на главную -->
+            <li><a href="music.html" class="active">Моя музыка</a></li> <!-- Текущая активная вкладка -->
+            <li><a href="artists.html">Исполнители</a></li> <!-- Переход к каталогу артистов -->
+        </ul> <!-- Конец меню -->
+    </nav> <!-- Конец шапки -->
 
-    <div class="main-content">
+    <div class="main-content"> <!-- Центральный контейнер страницы -->
         <!-- Большой плеер -->
-        <div class="player-section">
-            <div class="player-ambient-bg" id="playerAmbientBg"></div>
-            <div class="player-content">
-                <div class="player-cover" id="playerCover">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                </div>
-                <div class="player-info">
-                    <div class="player-title" id="playerTitle">Выберите трек</div>
-                    <div class="player-artist" id="playerArtist">—</div>
-                    <div class="player-album" id="playerAlbum"></div>
+        <div class="player-section"> <!-- Карточка большого плеера -->
+            <div class="player-ambient-bg" id="playerAmbientBg"></div> <!-- Размытая обложка на заднем плане -->
+            <div class="player-content"> <!-- Содержимое поверх размытого фона -->
+                <div class="player-cover" id="playerCover"> <!-- Квадратная обложка текущего трека -->
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> <!-- Заглушка-нота, пока трек не выбран -->
+                </div> <!-- Конец обложки -->
+                <div class="player-info"> <!-- Правая часть: название, прогресс и кнопки -->
+                    <div class="player-title" id="playerTitle">Выберите трек</div> <!-- Название играющего трека -->
+                    <div class="player-artist" id="playerArtist">—</div> <!-- Имя исполнителя -->
+                    <div class="player-album" id="playerAlbum"></div> <!-- Название альбома -->
 
-                    <div class="progress-container">
-                        <div class="progress-bar" id="progressBar" title="Перемотка">
-                            <div class="progress-fill" id="progressFill"></div>
-                        </div>
-                        <div class="time-display">
-                            <span id="currentTime">0:00</span>
-                            <span id="totalTime">0:00</span>
-                        </div>
-                    </div>
+                    <div class="progress-container"> <!-- Блок полосы перемотки и времени -->
+                        <div class="progress-bar" id="progressBar" title="Перемотка"> <!-- Кликабельная полоса прогресса -->
+                            <div class="progress-fill" id="progressFill"></div> <!-- Фиолетовое заполнение текущей позиции -->
+                        </div> <!-- Конец полосы -->
+                        <div class="time-display"> <!-- Строка со временем под полосой -->
+                            <span id="currentTime">0:00</span> <!-- Текущая секунда трека -->
+                            <span id="totalTime">0:00</span> <!-- Полная длительность трека -->
+                        </div> <!-- Конец времени -->
+                    </div> <!-- Конец блока прогресса -->
 
-                    <div class="player-controls-row">
-                        <div class="player-controls">
-                            <button type="button" class="control-btn" id="prevBtn" title="Предыдущий (Shift+←)" aria-label="Предыдущий трек"></button>
-                            <button type="button" class="control-btn play-btn" id="playBtn" title="Воспроизвести (Space)" aria-label="Воспроизвести"></button>
-                            <button type="button" class="control-btn" id="nextBtn" title="Следующий (Shift+→)" aria-label="Следующий трек"></button>
-                            <button type="button" class="control-btn" id="shuffleBtn" title="Перемешивание" aria-label="Перемешивание"></button>
-                            <button type="button" class="control-btn" id="repeatBtn" title="Повтор выключен" aria-label="Повтор"></button>
-                        </div>
+                    <div class="player-controls-row"> <!-- Строка с кнопками управления и громкостью -->
+                        <div class="player-controls"> <!-- Кнопки переключения треков -->
+                            <button type="button" class="control-btn" id="prevBtn" title="Предыдущий (Shift+←)" aria-label="Предыдущий трек"></button> <!-- Назад -->
+                            <button type="button" class="control-btn play-btn" id="playBtn" title="Воспроизвести (Space)" aria-label="Воспроизвести"></button> <!-- Play / Pause -->
+                            <button type="button" class="control-btn" id="nextBtn" title="Следующий (Shift+→)" aria-label="Следующий трек"></button> <!-- Вперёд -->
+                            <button type="button" class="control-btn" id="shuffleBtn" title="Перемешивание" aria-label="Перемешивание"></button> <!-- Случайный порядок -->
+                            <button type="button" class="control-btn" id="repeatBtn" title="Повтор выключен" aria-label="Повтор"></button> <!-- Повтор очереди / трека -->
+                        </div> <!-- Конец кнопок плеера -->
 
-                        <div class="volume-control">
-                            <button type="button" class="volume-icon" id="volumeIconBtn" title="Звук (M)" aria-label="Звук"></button>
-                            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" aria-label="Громкость">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                        <div class="volume-control"> <!-- Регулятор громкости справа -->
+                            <button type="button" class="volume-icon" id="volumeIconBtn" title="Звук (M)" aria-label="Звук"></button> <!-- Кнопка выключения звука -->
+                            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" aria-label="Громкость"> <!-- Ползунок громкости -->
+                        </div> <!-- Конец громкости -->
+                    </div> <!-- Конец строки управления -->
+                </div> <!-- Конец player-info -->
+            </div> <!-- Конец player-content -->
+        </div> <!-- Конец большого плеера -->
 
         <!-- Блок загрузки музыки -->
-        <div class="upload-section">
-            <div class="upload-top">
-                <h2>Загрузка и быстрое управление</h2>
-                <span class="formats-note">MP3, WAV, OGG, FLAC, AAC, M4A, OPUS, WEBM, WMA · до 100 МБ</span>
-            </div>
-            <div class="upload-actions">
-                <button type="button" class="btn btn-primary" id="uploadFilesBtn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    Загрузить музыку
-                </button>
-                <button type="button" class="btn btn-secondary" id="randomTrackBtn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    Случайный трек
-                </button>
-                <button type="button" class="btn btn-secondary" id="randomPlaylistBtn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
-                    Случайный микс
-                </button>
-            </div>
-            <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.flac,.aac,.m4a,.opus,.webm,.wma,audio/*" multiple hidden>
+        <div class="upload-section"> <!-- Секция добавления треков с компьютера -->
+            <div class="upload-top"> <!-- Заголовок и подсказка форматов -->
+                <h2>Загрузка и быстрое управление</h2> <!-- Заголовок блока -->
+                <span class="formats-note">MP3, WAV, OGG, FLAC, AAC, M4A, OPUS, WEBM, WMA · до 100 МБ</span> <!-- Поддерживаемые форматы -->
+            </div> <!-- Конец верха загрузки -->
+            <div class="upload-actions"> <!-- Кнопки загрузки и быстрого старта -->
+                <button type="button" class="btn btn-primary" id="uploadFilesBtn"> <!-- Кнопка выбора файлов -->
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> <!-- Иконка загрузки -->
+                    Загрузить музыку <!-- Текст кнопки -->
+                </button> <!-- Конец кнопки загрузки -->
+                <button type="button" class="btn btn-secondary" id="randomTrackBtn"> <!-- Кнопка случайного трека -->
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg> <!-- Иконка Play -->
+                    Случайный трек <!-- Текст кнопки -->
+                </button> <!-- Конец кнопки -->
+                <button type="button" class="btn btn-secondary" id="randomPlaylistBtn"> <!-- Кнопка случайного микса -->
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg> <!-- Иконка перемешивания -->
+                    Случайный микс <!-- Текст кнопки -->
+                </button> <!-- Конец кнопки -->
+            </div> <!-- Конец ряда кнопок -->
+            <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.flac,.aac,.m4a,.opus,.webm,.wma,audio/*" multiple hidden> <!-- Скрытый input для выбора нескольких аудиофайлов -->
 
-            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Перетащите или выберите аудиофайлы">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>Перетащите аудиофайлы сюда — либо нажмите для выбора</span>
-            </div>
+            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Перетащите или выберите аудиофайлы"> <!-- Область для перетаскивания файлов мышкой -->
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> <!-- Иконка облака/стрелки -->
+                <span>Перетащите аудиофайлы сюда — либо нажмите для выбора</span> <!-- Подсказка для пользователя -->
+            </div> <!-- Конец зоны Drag & Drop -->
 
-            <div class="upload-progress" id="uploadProgress">
-                <div class="upload-progress-track">
-                    <div class="upload-progress-fill" id="uploadProgressFill"></div>
-                </div>
-                <div class="upload-progress-text" id="uploadProgressText">Подготовка загрузки...</div>
-            </div>
-        </div>
+            <div class="upload-progress" id="uploadProgress"> <!-- Полоса прогресса загрузки (видна во время отправки на сервер) -->
+                <div class="upload-progress-track"> <!-- Фон полосы -->
+                    <div class="upload-progress-fill" id="uploadProgressFill"></div> <!-- Заполняемая часть -->
+                </div> <!-- Конец трека -->
+                <div class="upload-progress-text" id="uploadProgressText">Подготовка загрузки...</div> <!-- Статус загрузки -->
+            </div> <!-- Конец блока прогресса -->
+        </div> <!-- Конец секции загрузки -->
 
-        <!-- Список треков -->
-        <div class="library-section">
-            <div class="library-header">
-                <h2>Моя медиатека <span id="libraryCount" class="library-count"></span></h2>
-                <div class="library-actions">
-                    <button type="button" class="btn btn-danger" id="clearAllBtn">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-                        Очистить всё
-                    </button>
-                </div>
-            </div>
+        <!-- Список треков: вкладки «Все / Избранное», поиск, сортировка и сетка карточек -->
+        <div class="library-section"> <!-- Секция личной медиатеки -->
+            <div class="library-header"> <!-- Шапка библиотеки -->
+                <h2>Моя медиатека <span id="libraryCount" class="library-count"></span></h2> <!-- Заголовок и счётчик «(N из M)» -->
+                <div class="library-actions"> <!-- Кнопка очистки справа -->
+                    <button type="button" class="btn btn-danger" id="clearAllBtn"> <!-- Опасная кнопка удаления всех треков -->
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg> <!-- Иконка корзины -->
+                        Очистить всё <!-- Подпись кнопки -->
+                    </button> <!-- Конец кнопки -->
+                </div> <!-- Конец действий -->
+            </div> <!-- Конец шапки библиотеки -->
 
-            <div class="library-tabs" id="libraryTabs"></div>
+            <div class="library-tabs" id="libraryTabs"></div> <!-- Вкладки «Все треки» и «Избранное», рисуются из music.js -->
 
-            <div class="library-toolbar">
-                <div class="search-wrap">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="trackSearchInput" class="library-search" placeholder="Поиск по названию трека, исполнителю или альбому...">
-                </div>
-                <select id="sortSelect" class="library-sort" aria-label="Сортировка треков">
-                    <option value="newest">Сначала новые</option>
-                    <option value="title">По названию (А–Я)</option>
-                    <option value="artist">По исполнителю (А–Я)</option>
-                    <option value="duration">По длительности</option>
-                </select>
-            </div>
+            <div class="library-toolbar"> <!-- Панель поиска и сортировки -->
+                <div class="search-wrap"> <!-- Обёртка поля поиска -->
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> <!-- Иконка лупы -->
+                    <input type="text" id="trackSearchInput" class="library-search" placeholder="Поиск по названию трека, исполнителю или альбому..."> <!-- Поле поиска по трекам -->
+                </div> <!-- Конец обёртки поиска -->
+                <select id="sortSelect" class="library-sort" aria-label="Сортировка треков"> <!-- Выбор порядка сортировки -->
+                    <option value="newest">Сначала новые</option> <!-- По дате добавления -->
+                    <option value="title">По названию (А–Я)</option> <!-- По алфавиту названия -->
+                    <option value="artist">По исполнителю (А–Я)</option> <!-- По алфавиту артиста -->
+                    <option value="duration">По длительности</option> <!-- От длинных к коротким -->
+                </select> <!-- Конец списка сортировки -->
+            </div> <!-- Конец тулбара -->
 
-            <div id="tracksContainer">
-                <div class="empty-library">
-                    <span class="empty-icon">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                    </span>
-                    <p>Загрузка библиотеки...</p>
-                </div>
-            </div>
-        </div>
-    </div>
+            <div id="tracksContainer"> <!-- Контейнер для сетки карточек треков -->
+                <div class="empty-library"> <!-- Заглушка на время загрузки с сервера -->
+                    <span class="empty-icon"> <!-- Иконка ноты -->
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> <!-- SVG ноты -->
+                    </span> <!-- Конец иконки -->
+                    <p>Загрузка библиотеки...</p> <!-- Текст загрузки -->
+                </div> <!-- Конец заглушки -->
+            </div> <!-- Конец контейнера треков -->
+        </div> <!-- Конец секции библиотеки -->
+    </div> <!-- Конец main-content -->
 
     <!-- Модалка: Редактирование тегов трека -->
-    <div class="amethyst-modal-overlay" id="editTrackModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
-        <div class="amethyst-modal">
-            <div class="amethyst-modal-header">
-                <h3 id="editModalTitle">Редактировать теги</h3>
-                <button type="button" class="amethyst-modal-close" id="closeEditModalBtn" aria-label="Закрыть">×</button>
-            </div>
-            <form id="editTrackForm">
-                <div class="amethyst-modal-body">
-                    <input type="hidden" id="editTrackId">
-                    <div class="amethyst-field">
-                        <label for="editTrackTitle">Название трека</label>
-                        <input type="text" id="editTrackTitle" maxlength="200" required>
-                    </div>
-                    <div class="amethyst-field">
-                        <label for="editTrackArtist">Исполнитель</label>
-                        <input type="text" id="editTrackArtist" maxlength="200" placeholder="Неизвестный исполнитель">
-                    </div>
-                    <div class="amethyst-field">
-                        <label for="editTrackAlbum">Альбом</label>
-                        <input type="text" id="editTrackAlbum" maxlength="200" placeholder="Локальный файл">
-                    </div>
-                </div>
-                <div class="amethyst-modal-footer">
-                    <button type="button" class="btn btn-secondary" id="cancelEditBtn">Отмена</button>
-                    <button type="submit" class="btn btn-primary" id="saveEditBtn">Сохранить</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    <div class="amethyst-modal-overlay" id="editTrackModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle"> <!-- Затемнённый фон модалки -->
+        <div class="amethyst-modal"> <!-- Стеклянное окно -->
+            <div class="amethyst-modal-header"> <!-- Заголовок окна -->
+                <h3 id="editModalTitle">Редактировать теги</h3> <!-- Название модалки -->
+                <button type="button" class="amethyst-modal-close" id="closeEditModalBtn" aria-label="Закрыть">×</button> <!-- Крестик закрытия -->
+            </div> <!-- Конец шапки модалки -->
+            <form id="editTrackForm"> <!-- Форма редактирования полей трека -->
+                <div class="amethyst-modal-body"> <!-- Поля формы -->
+                    <input type="hidden" id="editTrackId"> <!-- Скрытое поле с ID редактируемого трека -->
+                    <div class="amethyst-field"> <!-- Поле названия -->
+                        <label for="editTrackTitle">Название трека</label> <!-- Подпись поля -->
+                        <input type="text" id="editTrackTitle" maxlength="200" required> <!-- Обязательный ввод названия -->
+                    </div> <!-- Конец поля -->
+                    <div class="amethyst-field"> <!-- Поле артиста -->
+                        <label for="editTrackArtist">Исполнитель</label> <!-- Подпись поля -->
+                        <input type="text" id="editTrackArtist" maxlength="200" placeholder="Неизвестный исполнитель"> <!-- Ввод имени исполнителя -->
+                    </div> <!-- Конец поля -->
+                    <div class="amethyst-field"> <!-- Поле альбома -->
+                        <label for="editTrackAlbum">Альбом</label> <!-- Подпись поля -->
+                        <input type="text" id="editTrackAlbum" maxlength="200" placeholder="Локальный файл"> <!-- Ввод названия альбома -->
+                    </div> <!-- Конец поля -->
+                </div> <!-- Конец тела формы -->
+                <div class="amethyst-modal-footer"> <!-- Кнопки внизу модалки -->
+                    <button type="button" class="btn btn-secondary" id="cancelEditBtn">Отмена</button> <!-- Кнопка отмены -->
+                    <button type="submit" class="btn btn-primary" id="saveEditBtn">Сохранить</button> <!-- Кнопка сохранения (отправляет PATCH) -->
+                </div> <!-- Конец футера модалки -->
+            </form> <!-- Конец формы -->
+        </div> <!-- Конец окна -->
+    </div> <!-- Конец модалки редактирования -->
 
     <!-- Модалка: Подтверждение полной очистки -->
-    <div class="amethyst-modal-overlay" id="confirmClearModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
-        <div class="amethyst-modal">
-            <div class="amethyst-modal-header">
-                <h3 id="clearModalTitle">Очистить библиотеку?</h3>
-                <button type="button" class="amethyst-modal-close" id="closeClearModalBtn" aria-label="Закрыть">×</button>
-            </div>
-            <div class="amethyst-modal-body">
-                <p>Все загруженные аудиофайлы и их обложки будут безвозвратно удалены из вашей библиотеки.</p>
-            </div>
-            <div class="amethyst-modal-footer">
-                <button type="button" class="btn btn-secondary" id="cancelClearBtn">Отмена</button>
-                <button type="button" class="btn btn-danger" id="confirmClearBtn">Удалить всё</button>
-            </div>
-        </div>
-    </div>
+    <div class="amethyst-modal-overlay" id="confirmClearModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle"> <!-- Затемнённый фон -->
+        <div class="amethyst-modal"> <!-- Стеклянное окно подтверждения -->
+            <div class="amethyst-modal-header"> <!-- Заголовок окна -->
+                <h3 id="clearModalTitle">Очистить библиотеку?</h3> <!-- Вопрос пользователю -->
+                <button type="button" class="amethyst-modal-close" id="closeClearModalBtn" aria-label="Закрыть">×</button> <!-- Крестик закрытия -->
+            </div> <!-- Конец шапки -->
+            <div class="amethyst-modal-body"> <!-- Текст предупреждения -->
+                <p>Все загруженные аудиофайлы и их обложки будут безвозвратно удалены из вашей библиотеки.</p> <!-- Предупреждение о необратимости -->
+            </div> <!-- Конец тела -->
+            <div class="amethyst-modal-footer"> <!-- Кнопки подтверждения -->
+                <button type="button" class="btn btn-secondary" id="cancelClearBtn">Отмена</button> <!-- Оставить всё как есть -->
+                <button type="button" class="btn btn-danger" id="confirmClearBtn">Удалить всё</button> <!-- Подтвердить полную очистку -->
+            </div> <!-- Конец футера -->
+        </div> <!-- Конец окна -->
+    </div> <!-- Конец модалки очистки -->
 
-    <footer class="footer">
-        <div class="footer-brand">Amethyst Music</div>
-        <p>© 2026 Amethyst Music. Персональный музыкальный портал.</p>
-    </footer>
+    <footer class="footer"> <!-- Подвал страницы -->
+        <div class="footer-brand">Amethyst Music</div> <!-- Бренд в подвале -->
+        <p>© 2026 Amethyst Music. Персональный музыкальный портал.</p> <!-- Копирайт -->
+    </footer> <!-- Конец подвала -->
 
-    <script src="player.js"></script>
-    <script src="js/music.js"></script>
-</body>
-</html>
+    <!-- Сначала общий плеер, потом логика медиатеки и большого плеера -->
+    <script src="player.js"></script> <!-- Глобальный нижний плеер -->
+    <script src="js/music.js"></script> <!-- Скрипт загрузки, фильтрации и управления медиатекой -->
+</body> <!-- Конец тела страницы -->
+</html> <!-- Конец HTML-документа -->
