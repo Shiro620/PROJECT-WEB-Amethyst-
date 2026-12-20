@@ -112,6 +112,8 @@ function serializeUserTrack(row) {
         duration: row.duration,
         cover: row.cover,
         is_favorite: Boolean(row.is_favorite),
+        lyrics: row.lyrics || '',
+        last_played_at: row.last_played_at || null,
         created_at: row.created_at
     };
 }
@@ -158,6 +160,32 @@ const upload = multer({
         }
 
         const err = new Error('Неподдерживаемый формат файла. Разрешены только аудиофайлы (MP3, WAV, OGG, FLAC, AAC, M4A, OPUS, WEBM, WMA).');
+        err.status = 400;
+        return cb(err);
+    }
+});
+
+// Настройка Multer для загрузки пользовательских обложек (JPG, PNG, WEBP, GIF)
+const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+const coverStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+    filename: (req, file, cb) => {
+        const rawExt = path.extname(file.originalname || '').toLowerCase();
+        const ext = ALLOWED_IMAGE_EXTS.has(rawExt) ? rawExt : '.jpg';
+        cb(null, 'cover-' + Date.now() + '-' + Math.round(Math.random() * 1e6) + ext);
+    }
+});
+
+const uploadCover = multer({
+    storage: coverStorage,
+    limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+    fileFilter: (req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const mime = (file.mimetype || '').toLowerCase();
+        if (ALLOWED_IMAGE_EXTS.has(ext) || mime.startsWith('image/')) {
+            return cb(null, true);
+        }
+        const err = new Error('Разрешены только изображения (JPG, PNG, WEBP, GIF).');
         err.status = 400;
         return cb(err);
     }
@@ -214,6 +242,7 @@ async function extractMetadata(filePath, originalFilename, existing = null, cata
     let album = DEFAULT_ALBUM;
     let duration = existing && existing.duration ? existing.duration : 0;
     let cover = existing && existing.cover && coverExistsOnDisk(existing.cover) ? existing.cover : null;
+    let lyrics = existing && typeof existing.lyrics === 'string' ? existing.lyrics : '';
 
     let hasId3Title = false;
     let hasId3Artist = false;
@@ -234,6 +263,15 @@ async function extractMetadata(filePath, originalFilename, existing = null, cata
             if (meta.common.album && meta.common.album.trim()) {
                 album = meta.common.album.trim();
                 hasId3Album = true;
+            }
+
+            if (!lyrics && Array.isArray(meta.common.lyrics) && meta.common.lyrics.length > 0) {
+                const rawLyrics = meta.common.lyrics
+                    .map(item => (typeof item === 'string' ? item : (item && item.text ? item.text : '')))
+                    .filter(Boolean)
+                    .join('\n')
+                    .trim();
+                if (rawLyrics) lyrics = rawLyrics.slice(0, 20000);
             }
 
             if (!cover && meta.common.picture && meta.common.picture.length > 0) {
@@ -308,7 +346,7 @@ async function extractMetadata(filePath, originalFilename, existing = null, cata
         }
     } catch (e) {}
 
-    return { title, artist, album, duration, cover };
+    return { title, artist, album, duration, cover, lyrics };
 }
 
 // Автообогащение треков с пропущенными тегами при запуске
@@ -1001,17 +1039,32 @@ app.post('/api/user-tracks', upload.any(), async (req, res, next) => {
 
         const catalogCache = await loadCatalogCache();
         const savedTracks = [];
+        let skippedDuplicates = 0;
 
         for (const file of req.files) {
             const originalName = decodeOriginalName(file.originalname);
+
+            // Защита от дубликатов: пропускаем файл, если в библиотеке уже есть трек с таким же именем и размером
+            if (originalName && file.size > 0) {
+                const dup = await db.getAsync(
+                    'SELECT id FROM user_tracks WHERE original_name = ? AND size = ? LIMIT 1',
+                    [originalName, file.size]
+                );
+                if (dup) {
+                    safeUnlink(file.path);
+                    skippedDuplicates++;
+                    continue;
+                }
+            }
+
             const meta = await extractMetadata(file.path, originalName, null, catalogCache);
             if (meta.cover && meta.cover.startsWith('cover-')) {
                 createdCovers.push(meta.cover);
             }
 
             const result = await db.runAsync(
-                `INSERT INTO user_tracks (title, artist, album, filename, filepath, original_name, size, type, duration, cover)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                `INSERT INTO user_tracks (title, artist, album, filename, filepath, original_name, size, type, duration, cover, lyrics)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     meta.title,
                     meta.artist,
@@ -1022,7 +1075,8 @@ app.post('/api/user-tracks', upload.any(), async (req, res, next) => {
                     file.size,
                     file.mimetype,
                     meta.duration,
-                    meta.cover
+                    meta.cover,
+                    meta.lyrics || null
                 ]
             );
 
@@ -1030,9 +1084,17 @@ app.post('/api/user-tracks', upload.any(), async (req, res, next) => {
             savedTracks.push(serializeUserTrack(inserted));
         }
 
-        res.status(201).json({
-            message: `Загружено ${savedTracks.length} трек(ов)`,
-            tracks: savedTracks
+        let message = `Загружено ${savedTracks.length} трек(ов)`;
+        if (skippedDuplicates > 0 && savedTracks.length === 0) {
+            message = `Дубликаты пропущены (${skippedDuplicates}): эти файлы уже есть в библиотеке`;
+        } else if (skippedDuplicates > 0) {
+            message = `Загружено ${savedTracks.length} трек(ов), пропущено дубликатов: ${skippedDuplicates}`;
+        }
+
+        res.status(savedTracks.length > 0 ? 201 : 200).json({
+            message,
+            tracks: savedTracks,
+            skippedDuplicates
         });
     } catch (err) {
         if (req.files && req.files.length) {
@@ -1060,11 +1122,13 @@ app.patch('/api/user-tracks/:id', async (req, res, next) => {
         const hasArtist = Object.prototype.hasOwnProperty.call(body, 'artist');
         const hasAlbum = Object.prototype.hasOwnProperty.call(body, 'album');
         const hasFavorite = Object.prototype.hasOwnProperty.call(body, 'is_favorite');
+        const hasLyrics = Object.prototype.hasOwnProperty.call(body, 'lyrics');
 
         let title = existing.title;
         let artist = existing.artist;
         let album = existing.album;
         let isFavorite = existing.is_favorite ? 1 : 0;
+        let lyrics = existing.lyrics || '';
 
         if (hasTitle) {
             const rawTitle = typeof body.title === 'string' ? body.title.trim() : '';
@@ -1084,14 +1148,61 @@ app.patch('/api/user-tracks/:id', async (req, res, next) => {
         if (hasFavorite) {
             isFavorite = body.is_favorite ? 1 : 0;
         }
+        if (hasLyrics) {
+            lyrics = typeof body.lyrics === 'string' ? body.lyrics.trim().slice(0, 20000) : '';
+        }
 
         await db.runAsync(
-            'UPDATE user_tracks SET title = ?, artist = ?, album = ?, is_favorite = ? WHERE id = ?',
-            [title, artist, album, isFavorite, trackId]
+            'UPDATE user_tracks SET title = ?, artist = ?, album = ?, is_favorite = ?, lyrics = ? WHERE id = ?',
+            [title, artist, album, isFavorite, lyrics || null, trackId]
         );
 
         const updated = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [trackId]);
         res.json({ message: 'Данные трека обновлены', track: serializeUserTrack(updated) });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Загрузка пользовательской обложки для трека
+app.post('/api/user-tracks/:id/cover', uploadCover.single('cover'), async (req, res, next) => {
+    try {
+        const trackId = parsePositiveInt(req.params.id);
+        if (!trackId) {
+            if (req.file) safeUnlink(req.file.path);
+            return res.status(400).json({ error: 'Некорректный ID трека' });
+        }
+        if (!req.file) {
+            return res.status(400).json({ error: 'Файл обложки не выбран' });
+        }
+
+        const existing = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [trackId]);
+        if (!existing) {
+            safeUnlink(req.file.path);
+            return res.status(404).json({ error: 'Трек не найден' });
+        }
+
+        if (existing.cover && existing.cover.startsWith('cover-')) {
+            safeUnlink(resolveUploadPath(existing.cover));
+        }
+
+        await db.runAsync('UPDATE user_tracks SET cover = ? WHERE id = ?', [req.file.filename, trackId]);
+        const updated = await db.getAsync('SELECT * FROM user_tracks WHERE id = ?', [trackId]);
+        res.json({ message: 'Обложка обновлена', track: serializeUserTrack(updated) });
+    } catch (err) {
+        if (req.file) safeUnlink(req.file.path);
+        next(err);
+    }
+});
+
+// Отметка времени последнего прослушивания трека (для блока «Недавно прослушанные»)
+app.post('/api/user-tracks/:id/play', async (req, res, next) => {
+    try {
+        const trackId = parsePositiveInt(req.params.id);
+        if (!trackId) return res.status(400).json({ error: 'Некорректный ID трека' });
+
+        await db.runAsync('UPDATE user_tracks SET last_played_at = CURRENT_TIMESTAMP WHERE id = ?', [trackId]);
+        res.json({ ok: true });
     } catch (err) {
         next(err);
     }

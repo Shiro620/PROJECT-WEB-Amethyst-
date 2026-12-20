@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0814" />
+    <link rel="manifest" href="manifest.json" />
     <title>Amethyst Music — Музыкальный портал</title>
     <link
       rel="icon"
@@ -1069,8 +1071,16 @@
           if (tracksRes.ok) {
             const userTracks = await tracksRes.json();
             if (Array.isArray(userTracks) && userTracks.length > 0) {
-              recentTracksList = userTracks.slice(0, 4);
+              const played = userTracks
+                .filter((t) => Boolean(t.last_played_at))
+                .sort((a, b) => String(b.last_played_at).localeCompare(String(a.last_played_at)));
+              const unplayed = userTracks.filter((t) => !t.last_played_at);
+              recentTracksList = [...played, ...unplayed].slice(0, 4);
               const sec = document.getElementById("recentTracksSection");
+              const titleEl = sec ? sec.querySelector(".section-title") : null;
+              if (titleEl) {
+                titleEl.textContent = played.length > 0 ? "Недавно прослушанные" : "Недавние треки";
+              }
               const grid = document.getElementById("recentTracksGrid");
               sec.style.display = "block";
               grid.innerHTML = recentTracksList

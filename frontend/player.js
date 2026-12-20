@@ -139,6 +139,16 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            transition: color 0.18s ease;
+        }
+
+        .bbp-artist.clickable {
+            cursor: pointer;
+        }
+
+        .bbp-artist.clickable:hover {
+            color: #d8b4fe;
+            text-decoration: underline;
         }
 
         .bbp-source-badge {
@@ -408,6 +418,58 @@
             font-size: 0.9em;
             font-weight: 600;
             color: #f5f3ff;
+        }
+
+        .bbp-queue-head-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bbp-queue-clear {
+            background: rgba(251, 113, 133, 0.1);
+            border: 1px solid rgba(251, 113, 133, 0.25);
+            color: #fda4af;
+            font-size: 0.78em;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.18s ease;
+        }
+
+        .bbp-queue-clear:hover {
+            background: rgba(251, 113, 133, 0.22);
+            color: #fff;
+        }
+
+        .bbp-queue-remove {
+            background: transparent;
+            border: none;
+            color: #7a7191;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-size: 1.05em;
+            line-height: 1;
+            opacity: 0;
+            transition: all 0.15s ease;
+        }
+
+        .bbp-queue-item:hover .bbp-queue-remove,
+        .bbp-queue-remove:focus-visible {
+            opacity: 1;
+        }
+
+        .bbp-queue-remove:hover {
+            color: #fb7185;
+            background: rgba(251, 113, 133, 0.16);
         }
 
         .bbp-queue-close {
@@ -962,8 +1024,60 @@
             row.appendChild(num);
             row.appendChild(thumb);
             row.appendChild(meta);
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'bbp-queue-remove';
+            removeBtn.setAttribute('data-q-remove', String(idx));
+            removeBtn.title = 'Убрать из очереди';
+            removeBtn.setAttribute('aria-label', 'Убрать из очереди');
+            removeBtn.textContent = '×';
+            row.appendChild(removeBtn);
+
             dom.queueList.appendChild(row);
         });
+    }
+
+    // Кэш артистов каталога для перехода к странице артиста по клику в плеере
+    let cachedArtistsList = null;
+    let artistsFetchPromise = null;
+
+    function normArtistName(s) {
+        return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/gi, '');
+    }
+
+    async function ensureArtistsCache() {
+        if (Array.isArray(cachedArtistsList)) return cachedArtistsList;
+        if (!artistsFetchPromise) {
+            artistsFetchPromise = fetch('/api/artists')
+                .then(r => (r.ok ? r.json() : []))
+                .then(list => {
+                    cachedArtistsList = Array.isArray(list) ? list : [];
+                    return cachedArtistsList;
+                })
+                .catch(() => []);
+        }
+        return artistsFetchPromise;
+    }
+
+    function findArtistIdSync(artistName) {
+        if (!Array.isArray(cachedArtistsList) || !artistName) return null;
+        const target = normArtistName(artistName);
+        if (!target || target === normArtistName('Неизвестный исполнитель')) return null;
+        const hit = cachedArtistsList.find(a => {
+            const an = normArtistName(a.name);
+            return an && (an === target || (an.length >= 3 && target.length >= 3 && (an.includes(target) || target.includes(an))));
+        });
+        return hit ? Number(hit.id) : null;
+    }
+
+    async function openArtistByName(artistName) {
+        if (!artistName) return false;
+        await ensureArtistsCache();
+        const id = findArtistIdSync(artistName);
+        if (!id) return false;
+        navigateSoft(`artists.html?artist=${id}`, true);
+        return true;
     }
 
     function updateTrackUI(track) {
@@ -984,6 +1098,9 @@
         }
         dom.titleEl.textContent = track.title || track.filename || 'Без названия';
         dom.artistEl.textContent = track.artist || 'Неизвестный исполнитель';
+        const hasCatalogArtist = Boolean(findArtistIdSync(track.artist));
+        dom.artistEl.classList.toggle('clickable', hasCatalogArtist);
+        dom.artistEl.title = hasCatalogArtist ? `Открыть страницу артиста: ${track.artist}` : '';
         if (dom.sourceBadge) {
             if (isLoadingPreview) {
                 dom.sourceBadge.textContent = 'Поиск…';
@@ -1115,7 +1232,10 @@
         <div id="bbpQueuePopover" class="bbp-queue-popover" role="dialog" aria-label="Очередь воспроизведения">
             <div class="bbp-queue-head">
                 <span>Очередь воспроизведения</span>
-                <button type="button" class="bbp-queue-close" id="bbpQueueClose" aria-label="Закрыть очередь">×</button>
+                <div class="bbp-queue-head-actions">
+                    <button type="button" class="bbp-queue-clear" id="bbpQueueClear" title="Очистить очередь">Очистить</button>
+                    <button type="button" class="bbp-queue-close" id="bbpQueueClose" aria-label="Закрыть очередь">×</button>
+                </div>
             </div>
             <div class="bbp-queue-list" id="bbpQueueList"></div>
         </div>
@@ -1144,6 +1264,7 @@
             queueBtn: document.getElementById('bbpQueueBtn'),
             queueCount: document.getElementById('bbpQueueCount'),
             queuePopover: document.getElementById('bbpQueuePopover'),
+            queueClear: document.getElementById('bbpQueueClear'),
             queueClose: document.getElementById('bbpQueueClose'),
             queueList: document.getElementById('bbpQueueList')
         };
@@ -1274,8 +1395,33 @@
         });
 
         dom.queueClose.addEventListener('click', () => setQueueOpen(false));
+        if (dom.queueClear) {
+            dom.queueClear.addEventListener('click', (e) => {
+                e.stopPropagation();
+                playerAPI.clearQueue();
+            });
+        }
+
+        if (dom.artistEl) {
+            dom.artistEl.addEventListener('click', () => {
+                if (currentTrack && currentTrack.artist) {
+                    openArtistByName(currentTrack.artist);
+                }
+            });
+        }
+
+        ensureArtistsCache().then(() => {
+            if (currentTrack) updateTrackUI(currentTrack);
+        });
 
         dom.queueList.addEventListener('click', (e) => {
+            const removeBtn = e.target.closest('.bbp-queue-remove[data-q-remove]');
+            if (removeBtn) {
+                e.stopPropagation();
+                const idx = Number(removeBtn.getAttribute('data-q-remove'));
+                playerAPI.removeFromQueue(idx);
+                return;
+            }
             const item = e.target.closest('.bbp-queue-item[data-q-index]');
             if (!item) return;
             const idx = Number(item.getAttribute('data-q-index'));
@@ -1430,13 +1576,37 @@
         return nextIdx;
     }
 
+    let originalQueue = [];
+
+    function shuffleList(items, pinTrack = null) {
+        const list = Array.isArray(items) ? items.slice() : [];
+        if (list.length <= 1) return list;
+        let pinned = null;
+        const rest = [];
+        for (const item of list) {
+            if (!pinned && pinTrack && isSameTrack(item, pinTrack)) {
+                pinned = item;
+            } else {
+                rest.push(item);
+            }
+        }
+        for (let i = rest.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = rest[i];
+            rest[i] = rest[j];
+            rest[j] = tmp;
+        }
+        return pinned ? [pinned, ...rest] : rest;
+    }
+
     const playerAPI = {
         playTrack: async function (track, trackList = null, _internal = {}) {
             if (!audio || !track) return;
             const mySeq = ++playRequestSeq;
 
             if (Array.isArray(trackList)) {
-                queue = trackList.slice();
+                originalQueue = trackList.slice();
+                queue = isShuffle ? shuffleList(originalQueue, track) : trackList.slice();
             }
 
             if (queue.length > 0) {
@@ -1510,6 +1680,11 @@
             emit('amethyst:trackchange');
             emit('amethyst:statechange');
 
+            // Фиксируем время прослушивания трека для блока «Недавно прослушанные»
+            if (currentTrack && currentTrack.id && !isCatalogLikeTrack(currentTrack)) {
+                fetch(`/api/user-tracks/${currentTrack.id}/play`, { method: 'POST' }).catch(() => {});
+            }
+
             audio.play().catch(err => {
                 if (err && err.name === 'NotAllowedError') {
                     console.warn('Автовоспроизведение заблокировано браузером до клика:', err);
@@ -1569,9 +1744,7 @@
 
         next: function () {
             if (!queue || queue.length === 0) return;
-            let nextIdx;
-            if (isShuffle) nextIdx = pickShuffleIndex(true);
-            else nextIdx = (currentIndex + 1) % queue.length;
+            const nextIdx = (currentIndex + 1) % queue.length;
             if (nextIdx >= 0 && queue[nextIdx]) {
                 this.playTrack(queue[nextIdx], null, { isAutoAdvance: true, skipCount: 0 });
             }
@@ -1586,22 +1759,21 @@
                 return;
             }
 
-            if (isShuffle) {
-                const nextIdx = pickShuffleIndex(repeatMode === 'all');
-                if (nextIdx !== -1 && queue[nextIdx]) {
-                    this.playTrack(queue[nextIdx], null, { isAutoAdvance: true, skipCount });
-                    return;
+            const nextIdx = currentIndex + 1;
+            if (nextIdx < queue.length) {
+                this.playTrack(queue[nextIdx], null, { isAutoAdvance: true, skipCount });
+                return;
+            }
+            if (repeatMode === 'all') {
+                if (isShuffle && queue.length > 1) {
+                    queue = shuffleList(originalQueue.length ? originalQueue : queue, null);
+                    if (currentTrack && isSameTrack(queue[0], currentTrack)) {
+                        queue.push(queue.shift());
+                    }
+                    renderQueueList();
                 }
-            } else {
-                const nextIdx = currentIndex + 1;
-                if (nextIdx < queue.length) {
-                    this.playTrack(queue[nextIdx], null, { isAutoAdvance: true, skipCount });
-                    return;
-                }
-                if (repeatMode === 'all') {
-                    this.playTrack(queue[0], null, { isAutoAdvance: true, skipCount });
-                    return;
-                }
+                this.playTrack(queue[0], null, { isAutoAdvance: true, skipCount });
+                return;
             }
 
             isPlayingState = false;
@@ -1681,10 +1853,25 @@
         },
 
         setShuffle: function (enabled) {
-            isShuffle = Boolean(enabled);
+            const nextVal = Boolean(enabled);
+            const changed = nextVal !== isShuffle;
+            isShuffle = nextVal;
             shufflePlayedIds.clear();
+
+            if (isShuffle) {
+                if (changed || originalQueue.length === 0) {
+                    originalQueue = queue.slice();
+                }
+                queue = shuffleList(originalQueue.length ? originalQueue : queue, currentTrack);
+            } else if (originalQueue.length > 0) {
+                queue = originalQueue.slice();
+                originalQueue = [];
+            }
+
+            currentIndex = currentTrack ? queue.findIndex(t => isSameTrack(t, currentTrack)) : -1;
             if (currentTrack) shufflePlayedIds.add(getTrackKey(currentTrack, currentIndex));
             updateModeButtonsUI();
+            renderQueueList();
             saveState();
             emit('amethyst:statechange');
             return isShuffle;
@@ -1708,24 +1895,58 @@
         },
 
         setQueue: function (tracks) {
-            queue = Array.isArray(tracks) ? tracks.slice() : [];
+            const list = Array.isArray(tracks) ? tracks.slice() : [];
+            originalQueue = list.slice();
+            queue = isShuffle ? shuffleList(originalQueue, currentTrack) : list;
             if (currentTrack) currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
             else currentIndex = -1;
             renderQueueList();
             emit('amethyst:statechange');
         },
 
+        removeFromQueue: function (idx) {
+            if (!Number.isInteger(idx) || idx < 0 || idx >= queue.length) return;
+            const removed = queue[idx];
+            queue.splice(idx, 1);
+            if (originalQueue.length > 0) {
+                const origIdx = originalQueue.findIndex(t => isSameTrack(t, removed));
+                if (origIdx !== -1) originalQueue.splice(origIdx, 1);
+            }
+            if (currentTrack && isSameTrack(removed, currentTrack)) {
+                currentIndex = -1;
+            } else if (currentTrack) {
+                currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
+            }
+            renderQueueList();
+            saveState();
+            emit('amethyst:statechange');
+        },
+
+        clearQueue: function () {
+            queue = [];
+            originalQueue = [];
+            currentIndex = -1;
+            renderQueueList();
+            saveState();
+            emit('amethyst:statechange');
+            showToast('Очередь очищена', 'info');
+        },
+
         syncTracks: function (tracks) {
             const list = Array.isArray(tracks) ? tracks.slice() : [];
 
             if (isCatalogLikeTrack(currentTrack)) {
-                if (!queue.length) queue = list;
+                if (!queue.length) {
+                    originalQueue = list.slice();
+                    queue = isShuffle ? shuffleList(originalQueue, currentTrack) : list;
+                }
                 renderQueueList();
                 emit('amethyst:statechange');
                 return;
             }
 
-            queue = list;
+            originalQueue = list.slice();
+            queue = isShuffle ? shuffleList(originalQueue, currentTrack) : list;
 
             if (!currentTrack) {
                 currentIndex = -1;
@@ -1753,6 +1974,9 @@
         getState: getPublicState,
         getCurrentTrack: () => currentTrack,
         isPlaying: () => isPlayingState,
+        openArtistByName,
+        findArtistIdSync,
+        ensureArtistsCache,
         getCoverUrl,
         formatTime,
         showToast,
@@ -1952,6 +2176,10 @@
             document.body.appendChild(qWrap.firstElementChild);
 
             initPlayerLogic();
+        }
+        // Регистрация Service Worker для поддержки PWA
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
         }
     }
 

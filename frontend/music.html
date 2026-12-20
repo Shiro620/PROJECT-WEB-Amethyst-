@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0814">
+    <link rel="manifest" href="manifest.json">
     <title>Amethyst Music — Моя музыка</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0814'/%3E%3Cpolygon points='32,12 49,26 42,50 22,50 15,26' fill='url(%23g)'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +16,59 @@
             max-width: 1220px;
             margin: 0 auto;
             padding: 32px 32px 60px;
+        }
+
+        .player-artist.clickable {
+            cursor: pointer;
+            display: inline-block;
+            transition: color 0.18s ease;
+        }
+
+        .player-artist.clickable:hover {
+            color: #e9d5ff;
+            text-decoration: underline;
+        }
+
+        .lyrics-text-view {
+            white-space: pre-wrap;
+            line-height: 1.72;
+            font-size: 0.96em;
+            color: var(--text-soft);
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .amethyst-field textarea {
+            width: 100%;
+            min-height: 110px;
+            resize: vertical;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.92em;
+            outline: none;
+        }
+
+        .amethyst-field textarea:focus {
+            border-color: var(--accent-bright);
+        }
+
+        .cover-upload-input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(192, 132, 252, 0.35);
+            color: var(--text-secondary);
+            font-size: 0.86em;
+            cursor: pointer;
         }
 
         /* Cinematic Main Player */
@@ -944,6 +999,9 @@
                             <button type="button" class="control-btn" id="nextBtn" title="Следующий (Shift+→)" aria-label="Следующий трек"></button>
                             <button type="button" class="control-btn" id="shuffleBtn" title="Перемешивание" aria-label="Перемешивание"></button>
                             <button type="button" class="control-btn" id="repeatBtn" title="Повтор выключен" aria-label="Повтор"></button>
+                            <button type="button" class="control-btn" id="lyricsBtn" title="Текст песни" aria-label="Текст песни">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            </button>
                         </div>
 
                         <div class="volume-control">
@@ -1078,12 +1136,38 @@
                         <label for="editTrackAlbum">Альбом</label>
                         <input type="text" id="editTrackAlbum" maxlength="200" placeholder="Локальный файл">
                     </div>
+                    <div class="amethyst-field">
+                        <label for="editTrackCover">Своя обложка (JPG, PNG, WEBP)</label>
+                        <input type="file" id="editTrackCover" class="cover-upload-input" accept="image/jpeg,image/png,image/webp,image/gif">
+                    </div>
+                    <div class="amethyst-field">
+                        <label for="editTrackLyrics">Текст песни (Lyrics)</label>
+                        <textarea id="editTrackLyrics" maxlength="20000" placeholder="Вставьте текст песни..."></textarea>
+                    </div>
                 </div>
                 <div class="amethyst-modal-footer">
                     <button type="button" class="btn btn-secondary" id="cancelEditBtn">Отмена</button>
                     <button type="submit" class="btn btn-primary" id="saveEditBtn">Сохранить</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal: Track Lyrics -->
+    <div class="amethyst-modal-overlay" id="lyricsModal" role="dialog" aria-modal="true" aria-labelledby="lyricsModalTitle">
+        <div class="amethyst-modal">
+            <div class="amethyst-modal-header">
+                <h3 id="lyricsModalTitle">Текст песни</h3>
+                <button type="button" class="amethyst-modal-close" id="closeLyricsModalBtn" aria-label="Закрыть">×</button>
+            </div>
+            <div class="amethyst-modal-body">
+                <div id="lyricsModalSubtitle" style="color: var(--accent-bright); font-size: 0.9em; margin-bottom: 12px;"></div>
+                <div id="lyricsModalContent" class="lyrics-text-view"></div>
+            </div>
+            <div class="amethyst-modal-footer">
+                <button type="button" class="btn btn-secondary" id="editLyricsFromModalBtn" style="display: none;">Редактировать текст</button>
+                <button type="button" class="btn btn-primary" id="okLyricsModalBtn">Закрыть</button>
+            </div>
         </div>
     </div>
 
@@ -1259,12 +1343,17 @@
             if (track) {
                 playerTitle.textContent = track.title || track.filename || 'Без названия';
                 playerArtist.textContent = track.artist || 'Неизвестный исполнитель';
+                const hasArtistPage = Boolean(player.findArtistIdSync && player.findArtistIdSync(track.artist));
+                playerArtist.classList.toggle('clickable', hasArtistPage);
+                playerArtist.title = hasArtistPage ? `Открыть страницу артиста: ${track.artist}` : '';
                 playerAlbum.textContent = track.album || '';
                 playerPreviewPill.classList.toggle('show', track.source === 'preview');
                 renderMainCover(track.cover);
             } else {
                 playerTitle.textContent = 'Выберите трек';
                 playerArtist.textContent = '—';
+                playerArtist.classList.remove('clickable');
+                playerArtist.title = '';
                 playerAlbum.textContent = '';
                 playerPreviewPill.classList.remove('show');
                 renderMainCover('');
@@ -1811,6 +1900,8 @@
             document.getElementById('editTrackTitle').value = track.title || '';
             document.getElementById('editTrackArtist').value = track.artist && track.artist !== 'Неизвестный исполнитель' ? track.artist : '';
             document.getElementById('editTrackAlbum').value = track.album && track.album !== 'Локальный файл' ? track.album : '';
+            document.getElementById('editTrackLyrics').value = track.lyrics || '';
+            document.getElementById('editTrackCover').value = '';
             document.getElementById('editTrackModal').classList.add('active');
             document.getElementById('editTrackTitle').focus();
         }
@@ -2011,6 +2102,8 @@
             const title = document.getElementById('editTrackTitle').value.trim();
             const artist = document.getElementById('editTrackArtist').value.trim();
             const album = document.getElementById('editTrackAlbum').value.trim();
+            const lyrics = document.getElementById('editTrackLyrics').value.trim();
+            const coverFile = document.getElementById('editTrackCover').files[0] || null;
             if (!title) {
                 player.showToast('Введите название трека', 'error');
                 return;
@@ -2022,17 +2115,27 @@
                 const res = await fetch(`/api/user-tracks/${id}`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ title, artist, album })
+                    body: JSON.stringify({ title, artist, album, lyrics })
                 });
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.error || 'Ошибка сохранения');
 
+                let latestTrack = data.track;
+                if (coverFile) {
+                    const coverFd = new FormData();
+                    coverFd.append('cover', coverFile);
+                    const coverRes = await fetch(`/api/user-tracks/${id}/cover`, { method: 'POST', body: coverFd });
+                    const coverData = await coverRes.json().catch(() => ({}));
+                    if (!coverRes.ok) throw new Error(coverData.error || 'Ошибка загрузки обложки');
+                    if (coverData.track) latestTrack = coverData.track;
+                }
+
                 const idx = tracks.findIndex(t => Number(t.id) === id);
-                if (idx !== -1 && data.track) tracks[idx] = data.track;
+                if (idx !== -1 && latestTrack) tracks[idx] = latestTrack;
                 filterLibrary();
                 player.syncTracks(filteredTracks.length ? filteredTracks : tracks);
                 closeEditModal();
-                player.showToast('Теги трека обновлены', 'success');
+                player.showToast(coverFile ? 'Теги и обложка обновлены' : 'Теги трека обновлены', 'success');
             } catch (err) {
                 player.showToast(err.message || 'Не удалось сохранить изменения', 'error');
             } finally {
@@ -2159,6 +2262,56 @@
 
         window.addEventListener('amethyst:statechange', syncMainPlayerUI, sigOpt);
         window.addEventListener('amethyst:timeupdate', syncMainProgressUI, sigOpt);
+
+        // Клик по имени исполнителя в большом плеере — переход к его странице
+        playerArtist.addEventListener('click', () => {
+            const cur = player.getCurrentTrack();
+            if (cur && cur.artist && player.openArtistByName) {
+                player.openArtistByName(cur.artist);
+            }
+        }, sigOpt);
+        if (player.ensureArtistsCache) {
+            player.ensureArtistsCache().then(syncMainPlayerUI);
+        }
+
+        // Модальное окно текста песни (Lyrics)
+        const lyricsModal = document.getElementById('lyricsModal');
+        const lyricsSubtitle = document.getElementById('lyricsModalSubtitle');
+        const lyricsContent = document.getElementById('lyricsModalContent');
+        const editLyricsFromModalBtn = document.getElementById('editLyricsFromModalBtn');
+        let lyricsTrackId = null;
+
+        function openLyricsModal() {
+            const cur = player.getCurrentTrack();
+            if (!cur) {
+                player.showToast('Сначала выберите трек', 'info');
+                return;
+            }
+            const full = tracks.find(t => Number(t.id) === Number(cur.id)) || cur;
+            lyricsTrackId = full.id ? Number(full.id) : null;
+            document.getElementById('lyricsModalTitle').textContent = full.title || 'Текст песни';
+            lyricsSubtitle.textContent = full.artist || '';
+            lyricsContent.textContent = (full.lyrics && full.lyrics.trim())
+                ? full.lyrics
+                : 'Текст песни пока не добавлен.\nНажмите «Редактировать текст», чтобы вставить его вручную.';
+            editLyricsFromModalBtn.style.display = lyricsTrackId ? 'inline-flex' : 'none';
+            lyricsModal.classList.add('active');
+        }
+
+        function closeLyricsModal() {
+            lyricsModal.classList.remove('active');
+        }
+
+        document.getElementById('lyricsBtn').addEventListener('click', openLyricsModal, sigOpt);
+        document.getElementById('closeLyricsModalBtn').addEventListener('click', closeLyricsModal, sigOpt);
+        document.getElementById('okLyricsModalBtn').addEventListener('click', closeLyricsModal, sigOpt);
+        lyricsModal.addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeLyricsModal();
+        }, sigOpt);
+        editLyricsFromModalBtn.addEventListener('click', () => {
+            closeLyricsModal();
+            if (lyricsTrackId) openEditModal(lyricsTrackId);
+        }, sigOpt);
 
         syncMainPlayerUI();
         loadLibrary();
