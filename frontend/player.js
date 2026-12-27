@@ -589,12 +589,15 @@
         }
 
         .bbp-queue-clear {
-            background: rgba(251, 113, 133, 0.1);
-            border: 1px solid rgba(251, 113, 133, 0.25);
-            color: #fda4af;
+            background: linear-gradient(145deg, rgba(251, 113, 133, 0.22), rgba(225, 29, 72, 0.14));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(253, 164, 175, 0.34);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
+            color: #fecdd3;
             font-size: 0.78em;
             font-weight: 500;
-            padding: 4px 10px;
+            padding: 4px 11px;
             border-radius: 999px;
             cursor: pointer;
             font-family: inherit;
@@ -602,7 +605,9 @@
         }
 
         .bbp-queue-clear:hover {
-            background: rgba(251, 113, 133, 0.22);
+            background: linear-gradient(145deg, rgba(251, 113, 133, 0.36), rgba(225, 29, 72, 0.24));
+            border-color: rgba(254, 205, 211, 0.56);
+            box-shadow: 0 0 16px rgba(244, 63, 94, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.42);
             color: #fff;
         }
 
@@ -635,23 +640,29 @@
         }
 
         .bbp-queue-close {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #b6aec9;
+            background: linear-gradient(145deg, rgba(216, 180, 254, 0.24), rgba(139, 92, 246, 0.16));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(233, 213, 255, 0.32);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36);
+            color: #fff;
             font-size: 1.15em;
             cursor: pointer;
-            width: 26px;
-            height: 26px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             line-height: 1;
+            transition: all 0.18s ease;
         }
 
         .bbp-queue-close:hover {
             color: #fff;
-            background: rgba(157, 92, 255, 0.25);
+            background: linear-gradient(145deg, rgba(216, 180, 254, 0.40), rgba(139, 92, 246, 0.28));
+            border-color: rgba(243, 232, 255, 0.56);
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.52);
         }
 
         .bbp-queue-list {
@@ -947,14 +958,109 @@
         }, 3200);
     }
 
+    function positionNavPill(nav, pill, targetLink, animate = true) {
+        if (!nav || !pill) return;
+        if (!targetLink || window.innerWidth <= 768) {
+            pill.style.opacity = '0';
+            return;
+        }
+        const navRect = nav.getBoundingClientRect();
+        const linkRect = targetLink.getBoundingClientRect();
+        if (!linkRect.width) return;
+        const x = linkRect.left - navRect.left;
+        const w = linkRect.width;
+        if (!animate) pill.classList.add('no-anim');
+        pill.style.width = `${w}px`;
+        pill.style.transform = `translate3d(${x}px, 0, 0)`;
+        pill.style.opacity = '1';
+        if (!animate) {
+            void pill.offsetWidth;
+            pill.classList.remove('no-anim');
+        }
+    }
+
+    function syncNavbarActivePill(targetPathname, animate = true) {
+        const nav = document.getElementById('navLinks');
+        if (!nav) return;
+        const normTarget = normalizeSoftPath(targetPathname || window.location.pathname);
+        let activeLink = null;
+        nav.querySelectorAll('a[href]').forEach(a => {
+            let linkPath = '';
+            try {
+                linkPath = normalizeSoftPath(new URL(a.getAttribute('href'), window.location.href).pathname);
+            } catch (e) {}
+            const isMatch = linkPath === normTarget;
+            a.classList.toggle('active', isMatch);
+            if (isMatch) activeLink = a;
+        });
+        const activePill = nav.querySelector('.nav-active-pill');
+        if (activePill) {
+            positionNavPill(nav, activePill, activeLink, animate);
+        }
+        const hoverPill = nav.querySelector('.nav-hover-pill');
+        if (hoverPill) {
+            hoverPill.style.opacity = '0';
+        }
+    }
+
     function initNavbar() {
         const btn = document.querySelector('.hamburger');
         const nav = document.getElementById('navLinks');
-        if (!btn || !nav || btn.dataset.navBound) return;
-        btn.dataset.navBound = '1';
+        if (!nav) return;
 
-        const sig = pageAbortController ? pageAbortController.signal : undefined;
-        const opt = sig ? { signal: sig } : undefined;
+        // Плавно скользящие стеклянные пилюли для активной вкладки и ховера
+        if (!nav.dataset.pillsBound) {
+            nav.dataset.pillsBound = '1';
+            nav.classList.add('has-sliding-pills');
+
+            const hoverPill = document.createElement('span');
+            hoverPill.className = 'nav-hover-pill';
+            hoverPill.setAttribute('aria-hidden', 'true');
+
+            const activePill = document.createElement('span');
+            activePill.className = 'nav-active-pill';
+            activePill.setAttribute('aria-hidden', 'true');
+
+            nav.prepend(activePill);
+            nav.prepend(hoverPill);
+
+            let hoverVisible = false;
+            nav.addEventListener('pointerover', (e) => {
+                const a = e.target && e.target.closest ? e.target.closest('a') : null;
+                if (!a || window.innerWidth <= 768) return;
+                if (a.classList.contains('active')) {
+                    hoverPill.style.opacity = '0';
+                    hoverVisible = false;
+                    return;
+                }
+                positionNavPill(nav, hoverPill, a, hoverVisible);
+                hoverVisible = true;
+            });
+
+            nav.addEventListener('pointerleave', () => {
+                hoverPill.style.opacity = '0';
+                hoverVisible = false;
+            });
+
+            window.addEventListener('resize', () => {
+                const curActive = nav.querySelector('a.active');
+                positionNavPill(nav, activePill, curActive, false);
+                hoverPill.style.opacity = '0';
+                hoverVisible = false;
+            });
+
+            const initialActive = nav.querySelector('a.active');
+            positionNavPill(nav, activePill, initialActive, false);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    const a = nav.querySelector('a.active');
+                    positionNavPill(nav, activePill, a, false);
+                }).catch(() => {});
+            }
+        }
+
+        if (!btn || btn.dataset.navBound) return;
+        btn.dataset.navBound = '1';
 
         function setOpen(open) {
             btn.classList.toggle('active', open);
@@ -975,13 +1081,13 @@
             if (nav.classList.contains('open') && !e.target.closest('.navbar')) {
                 setOpen(false);
             }
-        }, opt);
+        });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && nav.classList.contains('open')) {
                 setOpen(false);
             }
-        }, opt);
+        });
     }
 
     // ==================== Состояние аудио-движка ====================
@@ -2598,6 +2704,8 @@
         if (dest.href === window.location.href && pushHistory) return;
 
         isSoftNavigating = true;
+        // Сразу плавно переводим аметистовую пилюлю на новую вкладку (без задержки сети)
+        syncNavbarActivePill(dest.pathname, true);
         try {
             const res = await fetch(dest.href, { credentials: 'same-origin' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2622,7 +2730,7 @@
                 document.head.appendChild(clone);
             });
 
-            // Сохраняем постоянные узлы плеера, глобальных модалок и тостов, заменяем только контент страницы
+            // Сохраняем постоянные узлы (шапку, плеер, глобальные модалки и тосты), заменяем только контент страницы
             const keepIds = new Set([
                 'amethystBottomPlayer',
                 'bbpQueuePopover',
@@ -2632,14 +2740,15 @@
                 'amethystSleepPopover',
                 'amethystKeyHud'
             ]);
+            const existingNav = document.querySelector('body > nav.navbar');
             const anchor = document.getElementById('amethystBottomPlayer');
             Array.from(document.body.children).forEach(child => {
-                if (!keepIds.has(child.id)) {
-                    child.remove();
-                }
+                if (child === existingNav || keepIds.has(child.id)) return;
+                child.remove();
             });
 
             const inlineScripts = [];
+            const insertedBlocks = [];
             Array.from(parsed.body.childNodes).forEach(node => {
                 if (node.nodeType === 1 && node.tagName === 'SCRIPT') {
                     if (!node.getAttribute('src') && node.textContent.trim()) {
@@ -2647,7 +2756,14 @@
                     }
                     return;
                 }
+                if (existingNav && node.nodeType === 1 && node.tagName === 'NAV' && node.classList.contains('navbar')) {
+                    return;
+                }
                 const imported = document.importNode(node, true);
+                if (imported.nodeType === 1) {
+                    imported.classList.add('amethyst-page-enter');
+                    insertedBlocks.push(imported);
+                }
                 if (anchor && anchor.parentNode === document.body) {
                     document.body.insertBefore(imported, anchor);
                 } else {
@@ -2662,8 +2778,13 @@
 
             window.scrollTo(0, 0);
             initNavbar();
+            syncNavbarActivePill(dest.pathname, true);
             observeReveals(document);
             window.dispatchEvent(new CustomEvent('amethyst:pageload'));
+
+            setTimeout(() => {
+                insertedBlocks.forEach(el => el.classList.remove('amethyst-page-enter'));
+            }, 380);
 
             for (const code of inlineScripts) {
                 try {

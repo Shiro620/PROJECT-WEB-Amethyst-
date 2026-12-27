@@ -218,22 +218,23 @@
             }
             .af-pills { display: flex; flex-wrap: wrap; gap: 7px; }
             .af-pill {
-                padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(216,180,254,0.24);
-                background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(236,72,153,0.12));
-                backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+                padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(233,213,255,0.28);
+                background: linear-gradient(145deg, rgba(216,180,254,0.18), rgba(139,92,246,0.12));
+                backdrop-filter: blur(18px) saturate(1.7); -webkit-backdrop-filter: blur(18px) saturate(1.7);
                 color: #f3ecff; font-size: 0.82em; font-weight: 500;
-                box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+                box-shadow: 0 4px 14px rgba(10,4,28,0.22), inset 0 1px 1px rgba(255,255,255,0.28);
                 cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
                 transition: all 0.16s ease;
             }
             .af-pill:hover {
-                background: linear-gradient(135deg, rgba(168,85,247,0.32), rgba(236,72,153,0.24));
-                border-color: rgba(244,114,182,0.5); color: #fff;
+                background: linear-gradient(145deg, rgba(216,180,254,0.34), rgba(139,92,246,0.24));
+                border-color: rgba(243,232,255,0.52); color: #fff;
+                box-shadow: 0 6px 20px rgba(168,85,247,0.38), inset 0 1px 1px rgba(255,255,255,0.44);
             }
             .af-pill.active {
-                background: linear-gradient(135deg, rgba(124,58,237,0.94) 0%, rgba(168,85,247,0.94) 50%, rgba(236,72,153,0.9) 100%);
-                border-color: rgba(255,255,255,0.32); color: #fff;
-                box-shadow: 0 6px 22px rgba(168,85,247,0.45), inset 0 1px 0 rgba(255,255,255,0.34);
+                background: linear-gradient(145deg, rgba(216,180,254,0.44) 0%, rgba(139,92,246,0.34) 52%, rgba(192,132,252,0.42) 100%);
+                border-color: rgba(243,232,255,0.60); color: #fff;
+                box-shadow: 0 6px 22px rgba(168,85,247,0.50), inset 0 1px 1px rgba(255,255,255,0.56);
             }
             .af-close-btn {
                 width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(216,180,254,0.3);
