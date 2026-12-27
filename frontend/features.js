@@ -329,17 +329,18 @@
                 width: 40px;
                 height: 40px;
                 font-size: 1.25em;
-                color: rgba(255, 255, 255, 0.92);
-                background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.07) 55%, rgba(216, 180, 254, 0.16) 100%);
+                color: #ffffff;
+                background: linear-gradient(145deg, rgba(216, 180, 254, 0.28) 0%, rgba(139, 92, 246, 0.20) 52%, rgba(192, 132, 252, 0.26) 100%);
                 backdrop-filter: blur(22px) saturate(1.9);
                 -webkit-backdrop-filter: blur(22px) saturate(1.9);
-                border: 1px solid rgba(255, 255, 255, 0.30);
-                box-shadow: 0 10px 26px rgba(10, 4, 28, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(255, 255, 255, 0.10);
+                border: 1px solid rgba(233, 213, 255, 0.42);
+                box-shadow: 0 8px 24px rgba(10, 4, 28, 0.28), 0 0 18px rgba(168, 85, 247, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.52), inset 0 -1px 3px rgba(192, 132, 252, 0.18);
             }
             .af-focus-top .af-close-btn:hover {
-                background: linear-gradient(135deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(216, 180, 254, 0.26) 100%);
-                border-color: rgba(255, 255, 255, 0.48);
-                transform: scale(1.06);
+                background: linear-gradient(145deg, rgba(216, 180, 254, 0.44) 0%, rgba(139, 92, 246, 0.32) 52%, rgba(192, 132, 252, 0.42) 100%);
+                border-color: rgba(243, 232, 255, 0.64);
+                box-shadow: 0 10px 28px rgba(10, 4, 28, 0.34), 0 0 26px rgba(168, 85, 247, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+                transform: scale(1.07);
             }
             .af-focus-main {
                 position: relative;
@@ -603,13 +604,14 @@
             .af-focus-btn-sm {
                 width: 40px;
                 height: 40px;
-                color: rgba(255, 255, 255, 0.54);
+                color: rgba(255, 255, 255, 0.80);
             }
             .af-focus-btn-sm svg { width: 17px; height: 17px; }
             .af-focus-btn-sm:hover {
                 color: #ffffff;
-                background: rgba(255, 255, 255, 0.12);
-                border-color: rgba(255, 255, 255, 0.22);
+                background: rgba(192, 132, 252, 0.18);
+                border-color: rgba(216, 180, 254, 0.34);
+                box-shadow: 0 8px 22px rgba(10, 4, 28, 0.2), 0 0 20px rgba(168, 85, 247, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.38);
             }
             .af-focus-btn-sm.active {
                 color: #f3e8ff;
@@ -699,15 +701,15 @@
                 top: 14px;
                 right: 14px;
                 z-index: 8;
-                width: 38px;
-                height: 38px;
+                width: 40px;
+                height: 40px;
                 border-radius: 50%;
-                border: 1px solid rgba(255, 255, 255, 0.32);
-                background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 55%, rgba(216, 180, 254, 0.18) 100%);
+                border: 1px solid rgba(233, 213, 255, 0.42);
+                background: linear-gradient(145deg, rgba(216, 180, 254, 0.28) 0%, rgba(139, 92, 246, 0.20) 52%, rgba(192, 132, 252, 0.26) 100%);
                 backdrop-filter: blur(22px) saturate(1.9);
                 -webkit-backdrop-filter: blur(22px) saturate(1.9);
-                box-shadow: 0 8px 24px rgba(10, 4, 28, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.48), inset 0 -1px 2px rgba(255, 255, 255, 0.10);
-                color: rgba(255, 255, 255, 0.92);
+                box-shadow: 0 8px 24px rgba(10, 4, 28, 0.28), 0 0 18px rgba(168, 85, 247, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.52), inset 0 -1px 3px rgba(192, 132, 252, 0.18);
+                color: #ffffff;
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
@@ -715,17 +717,17 @@
                 transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, color 0.18s ease, box-shadow 0.2s ease;
             }
             .af-focus-right-toggle:hover {
-                transform: scale(1.08);
+                transform: scale(1.07);
                 color: #fff;
-                background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(216, 180, 254, 0.28) 100%);
-                border-color: rgba(255, 255, 255, 0.50);
-                box-shadow: 0 10px 28px rgba(10, 4, 28, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.58);
+                background: linear-gradient(145deg, rgba(216, 180, 254, 0.44) 0%, rgba(139, 92, 246, 0.32) 52%, rgba(192, 132, 252, 0.42) 100%);
+                border-color: rgba(243, 232, 255, 0.64);
+                box-shadow: 0 10px 28px rgba(10, 4, 28, 0.34), 0 0 26px rgba(168, 85, 247, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.65);
             }
             .af-focus-right-toggle.is-queue {
                 color: #ffffff;
-                background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(192, 132, 252, 0.34) 52%, rgba(244, 114, 182, 0.28) 100%);
-                border-color: rgba(255, 255, 255, 0.52);
-                box-shadow: 0 8px 26px rgba(192, 132, 252, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+                background: linear-gradient(145deg, rgba(216, 180, 254, 0.48) 0%, rgba(139, 92, 246, 0.36) 52%, rgba(192, 132, 252, 0.46) 100%);
+                border-color: rgba(243, 232, 255, 0.68);
+                box-shadow: 0 10px 28px rgba(10, 4, 28, 0.34), 0 0 30px rgba(168, 85, 247, 0.58), inset 0 1px 1px rgba(255, 255, 255, 0.68);
             }
             .af-focus-queue-body {
                 display: none;
