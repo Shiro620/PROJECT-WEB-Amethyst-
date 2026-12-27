@@ -2738,7 +2738,8 @@
                 'amethystSearchModal',
                 'amethystFocusOverlay',
                 'amethystSleepPopover',
-                'amethystKeyHud'
+                'amethystKeyHud',
+                'afGlassSelectMenu'
             ]);
             const existingNav = document.querySelector('body > nav.navbar');
             const anchor = document.getElementById('amethystBottomPlayer');

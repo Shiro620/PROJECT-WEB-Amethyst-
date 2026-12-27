@@ -947,6 +947,202 @@
                 .af-focus-cover { width: 200px; height: 200px; }
                 .af-focus-lyrics-panel { max-height: 44vh; }
             }
+
+            /* ==================== Кастомные стеклянные выпадающие списки (Amethyst Liquid Glass) ==================== */
+            select.af-native-select-hidden {
+                position: absolute !important;
+                width: 1px !important;
+                height: 1px !important;
+                padding: 0 !important;
+                margin: -1px !important;
+                overflow: hidden !important;
+                clip: rect(0, 0, 0, 0) !important;
+                clip-path: inset(50%) !important;
+                white-space: nowrap !important;
+                border: 0 !important;
+                opacity: 0 !important;
+                pointer-events: none !important;
+            }
+            .af-gs-wrap {
+                position: relative;
+                display: inline-flex;
+                align-items: stretch;
+                flex-shrink: 0;
+                max-width: 100%;
+            }
+            .af-gs-trigger {
+                position: relative;
+                overflow: hidden;
+                display: inline-flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                min-width: 158px;
+                max-width: 100%;
+                padding: 11px 16px 11px 18px;
+                border-radius: 999px;
+                background: rgba(16, 12, 28, 0.54);
+                backdrop-filter: blur(20px) saturate(1.25);
+                -webkit-backdrop-filter: blur(20px) saturate(1.25);
+                border: 1px solid rgba(255, 255, 255, 0.11);
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+                color: rgba(248, 245, 255, 0.92);
+                font-family: inherit;
+                font-size: 0.92em;
+                font-weight: 500;
+                line-height: 1.3;
+                cursor: pointer;
+                outline: none;
+                text-align: left;
+                transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.2s ease;
+            }
+            .af-gs-trigger:hover {
+                background: rgba(24, 18, 42, 0.66);
+                border-color: rgba(216, 180, 254, 0.24);
+                color: #ffffff;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+            }
+            .af-gs-trigger:focus-visible {
+                border-color: rgba(216, 180, 254, 0.38);
+                box-shadow: 0 0 0 2px rgba(157, 92, 255, 0.16), 0 6px 20px rgba(0, 0, 0, 0.30);
+            }
+            .af-gs-wrap.has-value .af-gs-trigger {
+                background: rgba(124, 58, 237, 0.14);
+                border-color: rgba(192, 132, 252, 0.30);
+                color: #ffffff;
+            }
+            .af-gs-wrap.open .af-gs-trigger {
+                background: rgba(26, 18, 48, 0.74);
+                border-color: rgba(216, 180, 254, 0.38);
+                color: #ffffff;
+                box-shadow: 0 0 0 2px rgba(157, 92, 255, 0.14), 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            }
+            .af-gs-wrap.af-gs-compact .af-gs-trigger {
+                min-width: 144px;
+                padding: 6px 12px 6px 14px;
+                font-size: 0.84em;
+            }
+            .af-gs-label {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                min-width: 0;
+            }
+            .af-gs-chevron {
+                width: 14px;
+                height: 14px;
+                flex-shrink: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: rgba(216, 206, 238, 0.62);
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+            }
+            .af-gs-wrap.open .af-gs-chevron {
+                transform: rotate(180deg);
+                color: rgba(233, 213, 255, 0.94);
+            }
+            .af-gs-menu {
+                position: fixed;
+                z-index: 100017;
+                min-width: 184px;
+                max-width: min(320px, calc(100vw - 24px));
+                max-height: 290px;
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding: 5px;
+                border-radius: 16px;
+                background: rgba(14, 10, 26, 0.82);
+                backdrop-filter: blur(26px) saturate(1.3);
+                -webkit-backdrop-filter: blur(26px) saturate(1.3);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform-origin: top center;
+                transform: translateY(-6px) scale(0.97);
+                transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+            }
+            .af-gs-menu.flip-up {
+                transform-origin: bottom center;
+                transform: translateY(6px) scale(0.97);
+            }
+            .af-gs-menu.open {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transform: translateY(0) scale(1);
+            }
+            .af-gs-option {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 8px 12px;
+                margin: 1px 0;
+                border-radius: 11px;
+                border: 1px solid transparent;
+                background: transparent;
+                color: rgba(236, 232, 248, 0.80);
+                font-family: inherit;
+                font-size: 0.90em;
+                font-weight: 500;
+                text-align: left;
+                cursor: pointer;
+                outline: none;
+                transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+            }
+            .af-gs-option:hover,
+            .af-gs-option:focus-visible {
+                background: rgba(255, 255, 255, 0.07);
+                color: #ffffff;
+            }
+            .af-gs-option.selected {
+                background: rgba(139, 92, 246, 0.20);
+                border-color: rgba(192, 132, 252, 0.24);
+                color: #ffffff;
+                font-weight: 600;
+            }
+            .af-gs-option.disabled {
+                opacity: 0.42;
+                pointer-events: none;
+            }
+            .af-gs-opt-text {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                min-width: 0;
+            }
+            .af-gs-check {
+                width: 14px;
+                height: 14px;
+                flex-shrink: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: #d8b4fe;
+                opacity: 0;
+                transform: scale(0.75);
+                transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .af-gs-option.selected .af-gs-check {
+                opacity: 1;
+                transform: scale(1);
+            }
+            @media (max-width: 640px) {
+                .filters .af-gs-wrap,
+                .library-toolbar .af-gs-wrap {
+                    flex: 1 1 150px;
+                }
+                .filters .af-gs-trigger,
+                .library-toolbar .af-gs-trigger {
+                    width: 100%;
+                }
+            }
         `;
         document.head.appendChild(style);
     }
@@ -1095,7 +1291,262 @@
         }
 
         mountNavbarSearchButton(openSearch);
-        window.addEventListener('amethyst:pageload', () => mountNavbarSearchButton(openSearch));
+
+        // ==================== 1.5. Стеклянные выпадающие списки (<select>) ====================
+        let glassSelectMenu = document.getElementById('afGlassSelectMenu');
+        if (!glassSelectMenu) {
+            glassSelectMenu = document.createElement('div');
+            glassSelectMenu.id = 'afGlassSelectMenu';
+            glassSelectMenu.className = 'af-gs-menu';
+            glassSelectMenu.setAttribute('role', 'listbox');
+            document.body.appendChild(glassSelectMenu);
+        }
+
+        let activeGlassSelect = null; // { select, wrap, trigger, sync }
+
+        function isGlassSelectOpen() {
+            return Boolean(activeGlassSelect && glassSelectMenu.classList.contains('open'));
+        }
+
+        function closeGlassSelect(restoreFocus = false) {
+            if (!activeGlassSelect) {
+                glassSelectMenu.classList.remove('open', 'flip-up');
+                return;
+            }
+            const prevTrigger = activeGlassSelect.trigger;
+            activeGlassSelect.wrap.classList.remove('open');
+            activeGlassSelect.trigger.setAttribute('aria-expanded', 'false');
+            activeGlassSelect = null;
+            glassSelectMenu.classList.remove('open', 'flip-up');
+            if (restoreFocus && prevTrigger && document.contains(prevTrigger)) {
+                prevTrigger.focus({ preventScroll: true });
+            }
+        }
+
+        function positionGlassSelectMenu(trigger) {
+            const rect = trigger.getBoundingClientRect();
+            const minWidth = Math.max(rect.width, 188);
+            glassSelectMenu.style.minWidth = `${Math.round(minWidth)}px`;
+
+            const menuHeight = Math.min(glassSelectMenu.scrollHeight || 220, 290);
+            const menuWidth = Math.max(minWidth, glassSelectMenu.offsetWidth || minWidth);
+            const spaceBelow = window.innerHeight - rect.bottom - 12;
+            const spaceAbove = rect.top - 12;
+            const flipUp = spaceBelow < menuHeight && spaceAbove > spaceBelow;
+
+            let top = flipUp
+                ? Math.max(10, rect.top - menuHeight - 8)
+                : Math.min(window.innerHeight - menuHeight - 10, rect.bottom + 8);
+            let left = rect.left;
+            if (left + menuWidth > window.innerWidth - 12) {
+                left = Math.max(12, window.innerWidth - menuWidth - 12);
+            }
+            if (left < 12) left = 12;
+
+            glassSelectMenu.classList.toggle('flip-up', flipUp);
+            glassSelectMenu.style.top = `${Math.round(top)}px`;
+            glassSelectMenu.style.left = `${Math.round(left)}px`;
+        }
+
+        function renderGlassSelectOptions(entry) {
+            const { select, sync } = entry;
+            const options = Array.from(select.options || []);
+            glassSelectMenu.innerHTML = '';
+
+            options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'af-gs-option';
+                btn.setAttribute('role', 'option');
+                const isSelected = idx === select.selectedIndex;
+                if (isSelected) btn.classList.add('selected');
+                if (opt.disabled) btn.classList.add('disabled');
+                btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                btn.dataset.optIndex = String(idx);
+                btn.innerHTML = `<span class="af-gs-opt-text">${esc(opt.textContent || '')}</span><span class="af-gs-check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (opt.disabled) return;
+                    const changed = select.selectedIndex !== idx || select.value !== opt.value;
+                    closeGlassSelect(true);
+                    select.selectedIndex = idx;
+                    select.value = opt.value;
+                    sync();
+                    if (changed) {
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+                glassSelectMenu.appendChild(btn);
+            });
+        }
+
+        function openGlassSelect(entry) {
+            if (activeGlassSelect && activeGlassSelect.select === entry.select && glassSelectMenu.classList.contains('open')) {
+                closeGlassSelect(false);
+                return;
+            }
+            closeGlassSelect(false);
+            activeGlassSelect = entry;
+            renderGlassSelectOptions(entry);
+            entry.wrap.classList.add('open');
+            entry.trigger.setAttribute('aria-expanded', 'true');
+            positionGlassSelectMenu(entry.trigger);
+            requestAnimationFrame(() => {
+                if (activeGlassSelect !== entry) return;
+                positionGlassSelectMenu(entry.trigger);
+                glassSelectMenu.classList.add('open');
+                const selBtn = glassSelectMenu.querySelector('.af-gs-option.selected');
+                if (selBtn) selBtn.scrollIntoView({ block: 'nearest' });
+            });
+        }
+
+        function enhanceSelect(select) {
+            if (!select || select.dataset.afGlassBound === '1') return;
+            select.dataset.afGlassBound = '1';
+            select.classList.add('af-native-select-hidden');
+            select.tabIndex = -1;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'af-gs-wrap';
+            if (select.classList.contains('bulk-playlist-select')) {
+                wrap.classList.add('af-gs-compact');
+            }
+
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'af-gs-trigger';
+            trigger.setAttribute('aria-haspopup', 'listbox');
+            trigger.setAttribute('aria-expanded', 'false');
+            const ariaLabel = select.getAttribute('aria-label');
+            if (ariaLabel) trigger.setAttribute('aria-label', ariaLabel);
+
+            const labelSpan = document.createElement('span');
+            labelSpan.className = 'af-gs-label';
+            const chevronSpan = document.createElement('span');
+            chevronSpan.className = 'af-gs-chevron';
+            chevronSpan.setAttribute('aria-hidden', 'true');
+            chevronSpan.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+            trigger.appendChild(labelSpan);
+            trigger.appendChild(chevronSpan);
+            wrap.appendChild(trigger);
+            select.insertAdjacentElement('afterend', wrap);
+
+            function sync() {
+                const opt = select.options[select.selectedIndex] || select.options[0];
+                labelSpan.textContent = opt ? opt.textContent : '';
+                const isFilterSelect = select.classList.contains('filter-select');
+                wrap.classList.toggle('has-value', Boolean(isFilterSelect && select.value));
+                wrap.style.display = select.style.display === 'none' ? 'none' : '';
+                trigger.disabled = Boolean(select.disabled);
+                if (activeGlassSelect && activeGlassSelect.select === select && glassSelectMenu.classList.contains('open')) {
+                    renderGlassSelectOptions(entry);
+                    positionGlassSelectMenu(trigger);
+                }
+            }
+
+            const entry = { select, wrap, trigger, sync };
+
+            // Синхронизация при программном select.value = '' (например, resetFilters())
+            const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+            if (valDesc && valDesc.get && valDesc.set) {
+                Object.defineProperty(select, 'value', {
+                    configurable: true,
+                    get() { return valDesc.get.call(this); },
+                    set(v) {
+                        valDesc.set.call(this, v);
+                        sync();
+                    }
+                });
+            }
+            const idxDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+            if (idxDesc && idxDesc.get && idxDesc.set) {
+                Object.defineProperty(select, 'selectedIndex', {
+                    configurable: true,
+                    get() { return idxDesc.get.call(this); },
+                    set(v) {
+                        idxDesc.set.call(this, v);
+                        sync();
+                    }
+                });
+            }
+
+            select.addEventListener('change', sync);
+
+            // Отслеживаем динамическое обновление <option> и style.display (loadArtists / updateBulkBarUI)
+            const obs = new MutationObserver(() => sync());
+            obs.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'disabled'] });
+
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openGlassSelect(entry);
+            });
+
+            trigger.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (!isGlassSelectOpen() || activeGlassSelect.select !== select) {
+                        openGlassSelect(entry);
+                    }
+                    const items = Array.from(glassSelectMenu.querySelectorAll('.af-gs-option:not(.disabled)'));
+                    const current = glassSelectMenu.querySelector('.af-gs-option.selected') || items[0];
+                    if (current) current.focus();
+                }
+            });
+
+            sync();
+        }
+
+        function mountGlassSelects() {
+            document.querySelectorAll('select.filter-select, select.library-sort, select.bulk-playlist-select').forEach(enhanceSelect);
+        }
+
+        glassSelectMenu.addEventListener('keydown', (e) => {
+            const items = Array.from(glassSelectMenu.querySelectorAll('.af-gs-option:not(.disabled)'));
+            if (!items.length) return;
+            const curIdx = items.indexOf(document.activeElement);
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                items[(curIdx + 1) % items.length].focus();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                items[(curIdx - 1 + items.length) % items.length].focus();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                items[0].focus();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                items[items.length - 1].focus();
+            } else if (e.key === 'Tab') {
+                closeGlassSelect(false);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!isGlassSelectOpen()) return;
+            if (glassSelectMenu.contains(e.target)) return;
+            if (activeGlassSelect && activeGlassSelect.wrap.contains(e.target)) return;
+            closeGlassSelect(false);
+        });
+
+        window.addEventListener('scroll', (e) => {
+            if (!isGlassSelectOpen()) return;
+            if (e.target && (e.target === glassSelectMenu || glassSelectMenu.contains(e.target))) return;
+            closeGlassSelect(false);
+        }, true);
+
+        window.addEventListener('resize', () => {
+            if (isGlassSelectOpen() && activeGlassSelect) {
+                positionGlassSelectMenu(activeGlassSelect.trigger);
+            }
+        });
+
+        mountGlassSelects();
+        window.addEventListener('amethyst:pageload', () => {
+            mountNavbarSearchButton(openSearch);
+            closeGlassSelect(false);
+            mountGlassSelects();
+        });
 
         async function runGlobalSearch(q) {
             if (!q) {
@@ -1998,7 +2449,8 @@
                 if (searchModal.classList.contains('open')) closeSearch();
                 else openSearch();
             } else if (e.key === 'Escape') {
-                if (searchModal.classList.contains('open')) closeSearch();
+                if (isGlassSelectOpen()) closeGlassSelect(true);
+                else if (searchModal.classList.contains('open')) closeSearch();
                 else if (sleepPopover.classList.contains('open')) closeSleepPopover();
                 else if (focusOverlay.classList.contains('open')) closeFocus();
             }
