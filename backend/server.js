@@ -114,6 +114,7 @@ function serializeUserTrack(row) {
         is_favorite: Boolean(row.is_favorite),
         lyrics: row.lyrics || '',
         last_played_at: row.last_played_at || null,
+        play_count: Number(row.play_count) || 0,
         created_at: row.created_at
     };
 }
@@ -1023,8 +1024,33 @@ app.post('/api/user-tracks/import-yt', async (req, res, next) => {
 
 app.get('/api/user-tracks', async (req, res, next) => {
     try {
-        const tracks = await db.allAsync('SELECT * FROM user_tracks ORDER BY created_at DESC, id DESC');
+        const tracks = await db.allAsync(`
+            SELECT * FROM user_tracks
+            ORDER BY CASE WHEN position IS NULL THEN 0 ELSE 1 END, position ASC, created_at DESC, id DESC
+        `);
         res.json(tracks.map(serializeUserTrack));
+    } catch (err) {
+        next(err);
+    }
+});
+
+app.put('/api/user-tracks/reorder', async (req, res, next) => {
+    try {
+        const rawIds = Array.isArray(req.body?.trackIds) ? req.body.trackIds : [];
+        const ids = Array.from(new Set(rawIds.map(v => parsePositiveInt(String(v))).filter(Boolean)));
+        if (!ids.length) return res.status(400).json({ error: 'Список треков пуст' });
+
+        await db.runAsync('BEGIN TRANSACTION');
+        try {
+            for (let i = 0; i < ids.length; i++) {
+                await db.runAsync('UPDATE user_tracks SET position = ? WHERE id = ?', [i, ids[i]]);
+            }
+            await db.runAsync('COMMIT');
+        } catch (txErr) {
+            await db.runAsync('ROLLBACK').catch(() => {});
+            throw txErr;
+        }
+        res.json({ message: 'Порядок треков сохранён', count: ids.length });
     } catch (err) {
         next(err);
     }
@@ -1195,14 +1221,233 @@ app.post('/api/user-tracks/:id/cover', uploadCover.single('cover'), async (req, 
     }
 });
 
-// Отметка времени последнего прослушивания трека (для блока «Недавно прослушанные»)
+// Отметка времени последнего прослушивания и счётчика play_count
 app.post('/api/user-tracks/:id/play', async (req, res, next) => {
     try {
         const trackId = parsePositiveInt(req.params.id);
         if (!trackId) return res.status(400).json({ error: 'Некорректный ID трека' });
 
-        await db.runAsync('UPDATE user_tracks SET last_played_at = CURRENT_TIMESTAMP WHERE id = ?', [trackId]);
-        res.json({ ok: true });
+        await db.runAsync(
+            'UPDATE user_tracks SET last_played_at = CURRENT_TIMESTAMP, play_count = COALESCE(play_count, 0) + 1 WHERE id = ?',
+            [trackId]
+        );
+        const row = await db.getAsync('SELECT play_count, last_played_at FROM user_tracks WHERE id = ?', [trackId]);
+        res.json({ ok: true, play_count: row ? Number(row.play_count) || 0 : 0, last_played_at: row ? row.last_played_at : null });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Глобальный поиск по всему порталу (Ctrl+K): артисты, альбомы, треки каталога, личные треки, плейлисты
+app.get('/api/search', async (req, res, next) => {
+    try {
+        const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+        if (!q) {
+            return res.json({ artists: [], albums: [], catalogTracks: [], userTracks: [], playlists: [] });
+        }
+        const like = `%${q.toLowerCase()}%`;
+
+        const [artists, albums, catalogTracks, userTracks, playlists] = await Promise.all([
+            db.allAsync(
+                `SELECT id, name, genre, image, country FROM artists
+                 WHERE LOWER(name) LIKE ? OR LOWER(COALESCE(genre, '')) LIKE ? OR LOWER(COALESCE(country, '')) LIKE ?
+                 ORDER BY name ASC LIMIT 6`,
+                [like, like, like]
+            ),
+            db.allAsync(
+                `SELECT al.id, al.title, al.year, al.cover, al.artist_id, ar.name AS artist_name
+                 FROM albums al
+                 LEFT JOIN artists ar ON ar.id = al.artist_id
+                 WHERE LOWER(al.title) LIKE ? OR LOWER(COALESCE(ar.name, '')) LIKE ?
+                 ORDER BY al.year DESC LIMIT 6`,
+                [like, like]
+            ),
+            db.allAsync(
+                `SELECT t.id, t.title, t.duration, al.id AS album_id, al.title AS album_title, al.cover AS album_cover, ar.id AS artist_id, ar.name AS artist_name
+                 FROM tracks t
+                 JOIN albums al ON al.id = t.album_id
+                 JOIN artists ar ON ar.id = al.artist_id
+                 WHERE LOWER(t.title) LIKE ? OR LOWER(ar.name) LIKE ?
+                 LIMIT 8`,
+                [like, like]
+            ),
+            db.allAsync(
+                `SELECT * FROM user_tracks
+                 WHERE LOWER(COALESCE(title, '')) LIKE ? OR LOWER(COALESCE(artist, '')) LIKE ? OR LOWER(COALESCE(album, '')) LIKE ?
+                 ORDER BY COALESCE(play_count, 0) DESC, created_at DESC LIMIT 8`,
+                [like, like, like]
+            ),
+            db.allAsync(
+                `SELECT id, name, description FROM playlists
+                 WHERE LOWER(name) LIKE ? OR LOWER(COALESCE(description, '')) LIKE ?
+                 ORDER BY created_at DESC LIMIT 5`,
+                [like, like]
+            )
+        ]);
+
+        res.json({
+            artists,
+            albums,
+            catalogTracks,
+            userTracks: userTracks.map(serializeUserTrack),
+            playlists
+        });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Автопоиск текста песни (приоритет — синхронизированные .lrc с ближайшей длительностью)
+app.get('/api/lyrics/search', async (req, res, next) => {
+    try {
+        const artist = typeof req.query.artist === 'string' ? req.query.artist.trim() : '';
+        const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+        const targetDur = Number(req.query.duration) > 0 ? Math.round(Number(req.query.duration)) : 0;
+        const trackId = req.query.trackId ? parsePositiveInt(String(req.query.trackId)) : null;
+        const force = req.query.force === '1' || req.query.force === 'true';
+
+        // Если это трек из медиатеки и поиск не принудительный — сначала проверяем сохранённый текст в БД
+        if (trackId && !force) {
+            const row = await db.getAsync('SELECT title, artist, duration, lyrics FROM user_tracks WHERE id = ?', [trackId]);
+            if (row && typeof row.lyrics === 'string' && row.lyrics.trim()) {
+                const savedLyrics = row.lyrics.trim();
+                const isSynced = /\[\d{1,2}:\d{2}/.test(savedLyrics);
+                return res.json({
+                    syncedLyrics: isSynced ? savedLyrics : '',
+                    plainLyrics: isSynced ? '' : savedLyrics,
+                    lyrics: savedLyrics,
+                    trackName: row.title || title,
+                    artistName: row.artist || artist,
+                    duration: Number(row.duration) || targetDur,
+                    fromDb: true
+                });
+            }
+        }
+
+        if (!title) return res.status(400).json({ error: 'Укажите название трека' });
+
+        const cleanTitle = title.replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim() || title;
+        const cleanArtist = artist && artist !== DEFAULT_ARTIST ? artist : '';
+
+        let match = null;
+        if (cleanArtist) {
+            let directUrl = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(cleanArtist)}&track_name=${encodeURIComponent(cleanTitle)}`;
+            if (targetDur > 0) directUrl += `&duration=${targetDur}`;
+            const direct = await fetchJsonWithTimeout(directUrl, 6000);
+            if (direct && direct.syncedLyrics) {
+                match = direct;
+            } else if (direct && direct.plainLyrics) {
+                match = direct;
+            }
+        }
+
+        // Если прямой запрос не дал синхронизированного текста — ищем через /api/search и выбираем лучший по длительности
+        if (!match || !match.syncedLyrics) {
+            const q = cleanArtist ? `${cleanArtist} ${cleanTitle}` : cleanTitle;
+            const list = await fetchJsonWithTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, 6000);
+            if (Array.isArray(list) && list.length > 0) {
+                const normTitle = normalizeForMatch(cleanTitle);
+                const normArtist = normalizeForMatch(cleanArtist);
+
+                const scoreItem = (item) => {
+                    if (!item || (!item.syncedLyrics && !item.plainLyrics)) return -1;
+                    let score = item.syncedLyrics ? 1000 : 100;
+                    const itTitle = normalizeForMatch(item.trackName || '');
+                    const itArtist = normalizeForMatch(item.artistName || '');
+                    if (itTitle === normTitle) score += 200;
+                    else if (itTitle && normTitle && (itTitle.includes(normTitle) || normTitle.includes(itTitle))) score += 80;
+                    if (normArtist && artistsMatch(itArtist, normArtist)) score += 150;
+                    if (targetDur > 0 && Number(item.duration) > 0) {
+                        const diff = Math.abs(Number(item.duration) - targetDur);
+                        score += Math.max(0, 120 - diff * 4);
+                    }
+                    return score;
+                };
+
+                const sorted = list
+                    .map(item => ({ item, score: scoreItem(item) }))
+                    .filter(x => x.score >= 0)
+                    .sort((a, b) => b.score - a.score);
+
+                if (sorted.length > 0) {
+                    const best = sorted[0].item;
+                    if (!match || (!match.syncedLyrics && best.syncedLyrics) || (targetDur > 0 && best.syncedLyrics)) {
+                        match = best;
+                    }
+                }
+            }
+        }
+
+        if (!match) {
+            return res.status(404).json({ error: 'Текст песни не найден' });
+        }
+
+        res.json({
+            syncedLyrics: match.syncedLyrics || '',
+            plainLyrics: match.plainLyrics || '',
+            lyrics: match.syncedLyrics || match.plainLyrics || '',
+            trackName: match.trackName || title,
+            artistName: match.artistName || artist,
+            duration: Number(match.duration) || 0
+        });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Массовые действия с выбранными треками (удалить, в избранное, в плейлист)
+app.post('/api/user-tracks/bulk', async (req, res, next) => {
+    try {
+        const action = typeof req.body?.action === 'string' ? req.body.action : '';
+        const rawIds = Array.isArray(req.body?.ids) ? req.body.ids : [];
+        const ids = Array.from(new Set(rawIds.map(v => parsePositiveInt(String(v))).filter(Boolean)));
+        if (!ids.length) return res.status(400).json({ error: 'Не выбраны треки' });
+
+        const placeholders = ids.map(() => '?').join(',');
+
+        if (action === 'favorite' || action === 'unfavorite') {
+            const val = action === 'favorite' ? 1 : 0;
+            await db.runAsync(`UPDATE user_tracks SET is_favorite = ? WHERE id IN (${placeholders})`, [val, ...ids]);
+            return res.json({
+                message: val ? `Добавлено в избранное: ${ids.length}` : `Убрано из избранного: ${ids.length}`,
+                count: ids.length
+            });
+        }
+
+        if (action === 'delete') {
+            const rows = await db.allAsync(`SELECT * FROM user_tracks WHERE id IN (${placeholders})`, ids);
+            for (const tr of rows) {
+                safeUnlink(getTrackDiskPath(tr));
+                if (tr.cover && tr.cover.startsWith('cover-')) {
+                    safeUnlink(resolveUploadPath(tr.cover));
+                }
+            }
+            await db.runAsync(`DELETE FROM user_tracks WHERE id IN (${placeholders})`, ids);
+            return res.json({ message: `Удалено треков: ${rows.length}`, deleted: rows.length });
+        }
+
+        if (action === 'add_to_playlist') {
+            const playlistId = parsePositiveInt(String(req.body?.playlistId || ''));
+            if (!playlistId) return res.status(400).json({ error: 'Выберите плейлист' });
+            const pl = await db.getAsync('SELECT id FROM playlists WHERE id = ?', [playlistId]);
+            if (!pl) return res.status(404).json({ error: 'Плейлист не найден' });
+
+            const maxPosRow = await db.getAsync(
+                'SELECT COALESCE(MAX(position), -1) AS maxPos FROM playlist_tracks WHERE playlist_id = ?',
+                [playlistId]
+            );
+            let pos = (maxPosRow ? Number(maxPosRow.maxPos) : -1) + 1;
+            for (const trackId of ids) {
+                await db.runAsync(
+                    'INSERT OR IGNORE INTO playlist_tracks (playlist_id, track_id, position) VALUES (?, ?, ?)',
+                    [playlistId, trackId, pos++]
+                );
+            }
+            const hydrated = await getHydratedPlaylist(playlistId);
+            return res.json({ message: `Добавлено в плейлист: ${ids.length}`, playlist: hydrated });
+        }
+
+        return res.status(400).json({ error: 'Неизвестное массовое действие' });
     } catch (err) {
         next(err);
     }
@@ -1427,6 +1672,32 @@ app.delete('/api/playlists/:id/tracks/:trackId', async (req, res, next) => {
 
         const hydrated = await getHydratedPlaylist(playlistId);
         res.json({ message: 'Трек удалён из плейлиста', playlist: hydrated });
+    } catch (err) {
+        next(err);
+    }
+});
+
+app.put('/api/playlists/:id/reorder', async (req, res, next) => {
+    try {
+        const playlistId = parsePositiveInt(req.params.id);
+        if (!playlistId) return res.status(400).json({ error: 'Некорректный ID плейлиста' });
+
+        const existing = await db.getAsync('SELECT id FROM playlists WHERE id = ?', [playlistId]);
+        if (!existing) return res.status(404).json({ error: 'Плейлист не найден' });
+
+        const rawIds = Array.isArray(req.body?.trackIds) ? req.body.trackIds : [];
+        const ids = Array.from(new Set(rawIds.map(v => parsePositiveInt(String(v))).filter(Boolean)));
+        if (!ids.length) return res.status(400).json({ error: 'Список треков пуст' });
+
+        for (let i = 0; i < ids.length; i++) {
+            await db.runAsync(
+                'UPDATE playlist_tracks SET position = ? WHERE playlist_id = ? AND track_id = ?',
+                [i, playlistId, ids[i]]
+            );
+        }
+
+        const hydrated = await getHydratedPlaylist(playlistId);
+        res.json({ message: 'Порядок треков обновлён', playlist: hydrated });
     } catch (err) {
         next(err);
     }

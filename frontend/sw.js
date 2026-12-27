@@ -7,6 +7,7 @@ const SHELL_ASSETS = [
     '/artists.html',
     '/styles.css',
     '/player.js',
+    '/features.js',
     '/manifest.json'
 ];
 

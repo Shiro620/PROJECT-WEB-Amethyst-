@@ -91,6 +91,8 @@ db.init = async () => {
             is_favorite INTEGER DEFAULT 0,
             lyrics TEXT,
             last_played_at DATETIME,
+            play_count INTEGER DEFAULT 0,
+            position INTEGER,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     `);
@@ -138,6 +140,12 @@ db.init = async () => {
     }
     if (!cols.some(c => c.name === 'last_played_at')) {
         await db.runAsync('ALTER TABLE user_tracks ADD COLUMN last_played_at DATETIME');
+    }
+    if (!cols.some(c => c.name === 'play_count')) {
+        await db.runAsync('ALTER TABLE user_tracks ADD COLUMN play_count INTEGER DEFAULT 0');
+    }
+    if (!cols.some(c => c.name === 'position')) {
+        await db.runAsync('ALTER TABLE user_tracks ADD COLUMN position INTEGER');
     }
     await db.runAsync('CREATE INDEX IF NOT EXISTS idx_user_tracks_last_played ON user_tracks(last_played_at DESC)');
 };

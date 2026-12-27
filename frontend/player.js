@@ -25,6 +25,14 @@
     };
 
     const playerStyles = `
+        :root {
+            --amethyst-dock-c1: rgba(139, 92, 246, 0.24);
+            --amethyst-dock-c2: rgba(236, 72, 153, 0.14);
+            --amethyst-dock-border: rgba(216, 180, 254, 0.22);
+            --amethyst-dock-sheen: rgba(216, 180, 254, 0.56);
+            --amethyst-dock-glow: rgba(139, 92, 246, 0.24);
+        }
+
         body {
             padding-bottom: 116px !important;
         }
@@ -37,29 +45,29 @@
             max-width: 1240px;
             margin: 0 auto;
             height: 82px;
-            background: rgba(14, 11, 24, 0.86);
-            backdrop-filter: blur(30px) saturate(1.5);
-            -webkit-backdrop-filter: blur(30px) saturate(1.5);
-            border: 1px solid rgba(255, 255, 255, 0.11);
+            background: linear-gradient(125deg, var(--amethyst-dock-c1) 0%, rgba(15, 11, 26, 0.80) 48%, var(--amethyst-dock-c2) 100%);
+            backdrop-filter: blur(32px) saturate(1.85);
+            -webkit-backdrop-filter: blur(32px) saturate(1.85);
+            border: 1px solid var(--amethyst-dock-border);
             border-radius: 22px;
-            box-shadow: 0 22px 56px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+            box-shadow: 0 22px 56px rgba(0, 0, 0, 0.72), 0 0 38px var(--amethyst-dock-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
             z-index: 99999;
             display: flex;
             align-items: center;
             font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
             color: #f8f7ff;
             user-select: none;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.55s ease, box-shadow 0.55s ease;
         }
 
         .amethyst-bottom-player::before {
             content: '';
             position: absolute;
             top: -1px;
-            left: 18%;
-            right: 18%;
+            left: 14%;
+            right: 14%;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.42), transparent);
+            background: linear-gradient(90deg, transparent, var(--amethyst-dock-sheen), rgba(255, 255, 255, 0.48), var(--amethyst-dock-sheen), transparent);
             pointer-events: none;
         }
 
@@ -80,6 +88,7 @@
         }
 
         .bbp-cover {
+            position: relative;
             width: 50px;
             height: 50px;
             border-radius: 11px;
@@ -91,8 +100,72 @@
             color: #c084fc;
             flex-shrink: 0;
             overflow: hidden;
+            cursor: pointer;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-            transition: box-shadow 0.3s ease;
+            transition: box-shadow 0.3s ease, transform 0.2s ease;
+        }
+
+        .bbp-cover:hover {
+            transform: scale(1.04);
+        }
+
+        .bbp-cover::after {
+            content: '⤢';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(9, 7, 18, 0.58);
+            color: #fff;
+            font-size: 1.05em;
+            opacity: 0;
+            transition: opacity 0.18s ease;
+            pointer-events: none;
+        }
+
+        .bbp-cover:hover::after {
+            opacity: 1;
+        }
+
+        .bbp-title {
+            font-size: 0.92em;
+            font-weight: 600;
+            color: #f5f3ff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+            cursor: pointer;
+            transition: color 0.16s ease;
+        }
+
+        .bbp-title:hover {
+            color: #d8b4fe;
+        }
+
+        .bbp-sleep-btn {
+            position: relative;
+        }
+
+        .bbp-sleep-btn.active {
+            color: #c084fc;
+            background: rgba(157, 92, 255, 0.18);
+        }
+
+        .bbp-sleep-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #c084fc;
+            display: none;
+        }
+
+        .bbp-sleep-btn.active .bbp-sleep-dot {
+            display: block;
         }
 
         .bbp-cover.playing {
@@ -113,16 +186,6 @@
         .bbp-meta {
             min-width: 0;
             flex: 1;
-        }
-
-        .bbp-title {
-            font-size: 0.92em;
-            font-weight: 600;
-            color: #f5f3ff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            line-height: 1.3;
         }
 
         .bbp-artist-row {
@@ -255,6 +318,36 @@
             touch-action: none;
         }
 
+        .bbp-hover-time {
+            position: absolute;
+            bottom: calc(100% + 9px);
+            left: 0;
+            transform: translateX(-50%) translateY(4px) scale(0.94);
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: rgba(18, 12, 34, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(216, 180, 254, 0.3);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+            color: #f8f7ff;
+            font-size: 0.72em;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 5;
+        }
+
+        .bbp-progress-wrap.hovering .bbp-hover-time,
+        .bbp-progress-wrap.dragging .bbp-hover-time {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
         .bbp-progress-track {
             width: 100%;
             height: 4px;
@@ -305,8 +398,9 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 10px;
+            gap: 8px;
             min-width: 0;
+            margin-left: auto;
         }
 
         .bbp-volume-wrap {
@@ -355,8 +449,10 @@
         .bbp-queue-toggle {
             color: #ddd6fe;
             text-decoration: none;
-            padding: 7px 12px;
-            border-radius: 999px;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.09);
             font-size: 0.8em;
@@ -365,9 +461,9 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
             transition: all 0.2s ease;
-            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .bbp-link-btn:hover,
@@ -392,16 +488,29 @@
             width: 360px;
             max-width: calc(100vw - 24px);
             max-height: 400px;
-            background: rgba(17, 13, 27, 0.94);
-            backdrop-filter: blur(26px) saturate(1.4);
-            -webkit-backdrop-filter: blur(26px) saturate(1.4);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 18px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            background: linear-gradient(155deg, var(--amethyst-dock-c1) 0%, rgba(16, 12, 28, 0.86) 46%, var(--amethyst-dock-c2) 100%);
+            backdrop-filter: blur(30px) saturate(1.8);
+            -webkit-backdrop-filter: blur(30px) saturate(1.8);
+            border: 1px solid var(--amethyst-dock-border);
+            border-radius: 20px;
+            box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78), 0 0 36px var(--amethyst-dock-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
             z-index: 100000;
             display: none;
             flex-direction: column;
             overflow: hidden;
+            transition: border-color 0.55s ease, box-shadow 0.55s ease;
+        }
+
+        .bbp-queue-popover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 14%;
+            right: 14%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--amethyst-dock-sheen), rgba(255, 255, 255, 0.42), var(--amethyst-dock-sheen), transparent);
+            pointer-events: none;
+            z-index: 2;
         }
 
         .bbp-queue-popover.open {
@@ -511,6 +620,15 @@
 
         .bbp-queue-item:hover {
             background: rgba(255, 255, 255, 0.06);
+        }
+
+        .bbp-queue-item.dragging {
+            opacity: 0.45;
+        }
+
+        .bbp-queue-item.drag-over-top {
+            border-top-color: #c084fc;
+            box-shadow: inset 0 2px 0 #c084fc;
         }
 
         .bbp-queue-item.active {
@@ -644,6 +762,46 @@
             .bbp-source-badge {
                 display: none !important;
             }
+        }
+
+        .amethyst-key-hud {
+            position: fixed;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px) scale(0.94);
+            z-index: 100020;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--amethyst-dock-c1), rgba(20, 12, 38, 0.86), var(--amethyst-dock-c2));
+            backdrop-filter: blur(22px) saturate(1.7);
+            -webkit-backdrop-filter: blur(22px) saturate(1.7);
+            border: 1px solid var(--amethyst-dock-border);
+            box-shadow: 0 14px 36px rgba(8, 3, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            font-size: 0.86em;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .amethyst-key-hud.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        .amethyst-key-hud-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #e9d5ff;
         }
     `;
 
@@ -830,7 +988,8 @@
             cover: t.cover,
             url: t.url || null,
             filename: t.filename || null,
-            duration: t.duration || 0
+            duration: t.duration || 0,
+            is_favorite: Boolean(t.is_favorite)
         };
     }
 
@@ -995,6 +1154,7 @@
             const active = currentTrack && isSameTrack(item, currentTrack);
             row.className = `bbp-queue-item${active ? ' active' : ''}`;
             row.setAttribute('data-q-index', String(idx));
+            row.setAttribute('draggable', 'true');
 
             const num = document.createElement('span');
             num.className = 'bbp-queue-num';
@@ -1080,6 +1240,98 @@
         return true;
     }
 
+    const dockTintCache = new Map();
+    let lastDockTintCover = null;
+    let dockTintSeq = 0;
+
+    function applyDockTintVars(tint) {
+        const rootStyle = document.documentElement.style;
+        if (!tint) {
+            rootStyle.removeProperty('--amethyst-dock-c1');
+            rootStyle.removeProperty('--amethyst-dock-c2');
+            rootStyle.removeProperty('--amethyst-dock-border');
+            rootStyle.removeProperty('--amethyst-dock-sheen');
+            rootStyle.removeProperty('--amethyst-dock-glow');
+            return;
+        }
+        const { r1, g1, b1, r2, g2, b2 } = tint;
+        rootStyle.setProperty('--amethyst-dock-c1', `rgba(${r1}, ${g1}, ${b1}, 0.30)`);
+        rootStyle.setProperty('--amethyst-dock-c2', `rgba(${r2}, ${g2}, ${b2}, 0.22)`);
+        rootStyle.setProperty('--amethyst-dock-border', `rgba(${Math.min(255, r1 + 65)}, ${Math.min(255, g1 + 65)}, ${Math.min(255, b1 + 65)}, 0.34)`);
+        rootStyle.setProperty('--amethyst-dock-sheen', `rgba(${Math.min(255, r1 + 80)}, ${Math.min(255, g1 + 80)}, ${Math.min(255, b1 + 80)}, 0.65)`);
+        rootStyle.setProperty('--amethyst-dock-glow', `rgba(${r1}, ${g1}, ${b1}, 0.26)`);
+    }
+
+    function updateDockGlassTint(coverUrl) {
+        const key = coverUrl || '';
+        if (key === lastDockTintCover) return;
+        lastDockTintCover = key;
+        const seq = ++dockTintSeq;
+
+        if (!key) {
+            applyDockTintVars(null);
+            return;
+        }
+        if (dockTintCache.has(key)) {
+            applyDockTintVars(dockTintCache.get(key));
+            return;
+        }
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            if (seq !== dockTintSeq) return;
+            try {
+                const c = document.createElement('canvas');
+                c.width = 12;
+                c.height = 12;
+                const ctx = c.getContext('2d');
+                ctx.drawImage(img, 0, 0, 12, 12);
+                const d = ctx.getImageData(0, 0, 12, 12).data;
+
+                let r1 = 0, g1 = 0, b1 = 0, n1 = 0;
+                let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
+                const half = d.length / 2;
+                for (let i = 0; i < d.length; i += 4) {
+                    const mx = Math.max(d[i], d[i + 1], d[i + 2]);
+                    const mn = Math.min(d[i], d[i + 1], d[i + 2]);
+                    if (mx > 40 && (mx - mn) > 16) {
+                        if (i < half) {
+                            r1 += d[i]; g1 += d[i + 1]; b1 += d[i + 2]; n1++;
+                        } else {
+                            r2 += d[i]; g2 += d[i + 1]; b2 += d[i + 2]; n2++;
+                        }
+                    }
+                }
+                if (n1 + n2 < 6) {
+                    dockTintCache.set(key, null);
+                    applyDockTintVars(null);
+                    return;
+                }
+                const lift = (v, n) => Math.min(255, Math.round((v / n) * 1.16));
+                const cr1 = n1 >= 3 ? lift(r1, n1) : lift(r2, n2);
+                const cg1 = n1 >= 3 ? lift(g1, n1) : lift(g2, n2);
+                const cb1 = n1 >= 3 ? lift(b1, n1) : lift(b2, n2);
+                const cr2 = n2 >= 3 ? lift(r2, n2) : Math.min(255, Math.round(cr1 * 0.72 + 70));
+                const cg2 = n2 >= 3 ? lift(g2, n2) : Math.min(255, Math.round(cg1 * 0.72 + 45));
+                const cb2 = n2 >= 3 ? lift(b2, n2) : Math.min(255, Math.round(cb1 * 0.72 + 95));
+
+                const tint = { r1: cr1, g1: cg1, b1: cb1, r2: cr2, g2: cg2, b2: cb2 };
+                dockTintCache.set(key, tint);
+                applyDockTintVars(tint);
+            } catch (e) {
+                dockTintCache.set(key, null);
+                applyDockTintVars(null);
+            }
+        };
+        img.onerror = () => {
+            if (seq !== dockTintSeq) return;
+            dockTintCache.set(key, null);
+            applyDockTintVars(null);
+        };
+        img.src = key;
+    }
+
     function updateTrackUI(track) {
         if (!dom.titleEl || !dom.artistEl) return;
         if (!track) {
@@ -1090,6 +1342,7 @@
                 dom.sourceBadge.classList.remove('show');
             }
             renderCover(dom.coverEl, '');
+            updateDockGlassTint('');
             updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
             updateProgressUI();
@@ -1114,6 +1367,7 @@
             }
         }
         renderCover(dom.coverEl, track.cover);
+        updateDockGlassTint(getCoverUrl(track.cover));
         updatePlayButtonIcon();
         updateProgressUI();
         updateMediaSession(track);
@@ -1156,9 +1410,125 @@
         }
     }
 
+    let keyHudTimer = null;
+    function showKeyHud(iconHtml, label) {
+        let hud = document.getElementById('amethystKeyHud');
+        if (!hud) {
+            hud = document.createElement('div');
+            hud.id = 'amethystKeyHud';
+            hud.className = 'amethyst-key-hud';
+            document.body.appendChild(hud);
+        }
+        hud.innerHTML = `${iconHtml ? `<span class="amethyst-key-hud-icon">${iconHtml}</span>` : ''}<span></span>`;
+        hud.lastElementChild.textContent = label;
+        hud.classList.add('show');
+        if (keyHudTimer) clearTimeout(keyHudTimer);
+        keyHudTimer = setTimeout(() => {
+            hud.classList.remove('show');
+        }, 1100);
+    }
+
+    let volumeFadeRaf = 0;
+    let volumeFadeTimer = 0;
+    let volumeFadeSeq = 0;
+    let isFadingOutToPause = false;
+
+    function getTargetVolume() {
+        return isMuted ? 0 : Math.max(0, Math.min(1, volumeState));
+    }
+
+    function stopFadeTimers() {
+        volumeFadeSeq++;
+        if (volumeFadeRaf) {
+            cancelAnimationFrame(volumeFadeRaf);
+            volumeFadeRaf = 0;
+        }
+        if (volumeFadeTimer) {
+            clearTimeout(volumeFadeTimer);
+            volumeFadeTimer = 0;
+        }
+    }
+
+    function cancelVolumeFade() {
+        stopFadeTimers();
+        isFadingOutToPause = false;
+    }
+
     function applyAudioVolume() {
+        const wasFadingOut = isFadingOutToPause;
+        cancelVolumeFade();
         if (!audio) return;
-        audio.volume = isMuted ? 0 : Math.max(0, Math.min(1, volumeState));
+        if (wasFadingOut && !audio.paused) audio.pause();
+        audio.volume = getTargetVolume();
+    }
+
+    // Мягкое изменение громкости (fade in / fade out без щелчков)
+    function fadeAudioVolume(toVol, durationMs, onDone) {
+        stopFadeTimers();
+        const seq = volumeFadeSeq;
+        if (!audio) {
+            if (onDone) onDone();
+            return;
+        }
+        const end = Math.max(0, Math.min(1, Number(toVol) || 0));
+        const start = Number.isFinite(audio.volume) ? audio.volume : getTargetVolume();
+        if (durationMs <= 0 || document.hidden || Math.abs(end - start) < 0.005) {
+            audio.volume = end;
+            if (onDone) onDone();
+            return;
+        }
+        const startTime = performance.now();
+        const finish = () => {
+            if (seq !== volumeFadeSeq) return;
+            if (volumeFadeRaf) { cancelAnimationFrame(volumeFadeRaf); volumeFadeRaf = 0; }
+            if (volumeFadeTimer) { clearTimeout(volumeFadeTimer); volumeFadeTimer = 0; }
+            if (audio) audio.volume = end;
+            if (onDone) onDone();
+        };
+        function tick(now) {
+            if (seq !== volumeFadeSeq) return;
+            const p = Math.min(1, (now - startTime) / durationMs);
+            // Логарифмически естественная кривая для слуха: плавный спад при затухании и мягкая атака при появлении
+            const eased = end < start ? (1 - Math.pow(1 - p, 2)) : (p * p);
+            if (audio) audio.volume = Math.max(0, Math.min(1, start + (end - start) * eased));
+            if (p < 1) {
+                volumeFadeRaf = requestAnimationFrame(tick);
+            } else {
+                finish();
+            }
+        }
+        volumeFadeRaf = requestAnimationFrame(tick);
+        volumeFadeTimer = setTimeout(finish, durationMs + 70);
+    }
+
+    function fadeOutAndPause(durationMs = 175) {
+        if (!audio || audio.paused) {
+            cancelVolumeFade();
+            return;
+        }
+        if (isFadingOutToPause) return;
+        isFadingOutToPause = true;
+        isPlayingState = false;
+        updatePlayButtonIcon();
+        if (dom.coverEl) dom.coverEl.classList.remove('playing');
+        renderQueueList();
+        emit('amethyst:statechange');
+
+        fadeAudioVolume(0, durationMs, () => {
+            isFadingOutToPause = false;
+            if (audio && !audio.paused) audio.pause();
+            if (audio) audio.volume = getTargetVolume();
+        });
+    }
+
+    function fadeOutAsync(durationMs = 110) {
+        return new Promise((resolve) => {
+            if (!audio || audio.paused || document.hidden || audio.volume <= 0.015) {
+                resolve();
+                return;
+            }
+            fadeAudioVolume(0, durationMs, resolve);
+        });
     }
 
     function loadTrackAudio(track, seekSec = 0) {
@@ -1181,9 +1551,9 @@
         <div id="amethystBottomPlayer" class="amethyst-bottom-player">
             <div class="bbp-container">
                 <div class="bbp-track-box">
-                    <div class="bbp-cover" id="bbpCover">${ICONS.note}</div>
+                    <div class="bbp-cover" id="bbpCover" title="Развернуть трек">${ICONS.note}</div>
                     <div class="bbp-meta">
-                        <div class="bbp-title" id="bbpTitle">Выберите трек</div>
+                        <div class="bbp-title" id="bbpTitle" title="Развернуть трек">Выберите трек</div>
                         <div class="bbp-artist-row">
                             <div class="bbp-artist" id="bbpArtist">Amethyst Music</div>
                             <span class="bbp-source-badge" id="bbpSourceBadge"></span>
@@ -1201,7 +1571,8 @@
                     </div>
                     <div class="bbp-progress-row">
                         <span class="bbp-time" id="bbpCurrentTime">0:00</span>
-                        <div class="bbp-progress-wrap" id="bbpProgressWrap" title="Перемотка">
+                        <div class="bbp-progress-wrap" id="bbpProgressWrap">
+                            <div class="bbp-hover-time" id="bbpHoverTime">0:00</div>
                             <div class="bbp-progress-track">
                                 <div class="bbp-progress-fill" id="bbpProgressFill">
                                     <div class="bbp-progress-handle"></div>
@@ -1217,11 +1588,15 @@
                         <button type="button" class="bbp-btn" id="bbpVolIcon" title="Звук (M)" aria-label="Громкость">${ICONS.volumeHigh}</button>
                         <input type="range" class="bbp-vol-slider" id="bbpVolSlider" min="0" max="1" step="0.01" value="0.7" title="Громкость" aria-label="Громкость">
                     </div>
-                    <button type="button" class="bbp-queue-toggle" id="bbpQueueBtn" title="Очередь воспроизведения">
-                        ${ICONS.queue} <span>Очередь</span> <span class="bbp-queue-count" id="bbpQueueCount"></span>
+                    <button type="button" class="bbp-btn bbp-sleep-btn" id="bbpSleepBtn" title="Таймер сна" aria-label="Таймер сна">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        <span class="bbp-sleep-dot"></span>
                     </button>
-                    <a href="music.html" class="bbp-link-btn" title="Перейти в библиотеку">
-                        ${ICONS.library} <span>Медиатека</span>
+                    <button type="button" class="bbp-queue-toggle" id="bbpQueueBtn" title="Очередь воспроизведения" aria-label="Очередь воспроизведения">
+                        ${ICONS.queue}
+                    </button>
+                    <a href="music.html" class="bbp-link-btn" title="Перейти в медиатеку" aria-label="Медиатека">
+                        ${ICONS.library}
                     </a>
                 </div>
             </div>
@@ -1231,7 +1606,7 @@
     const queuePopoverHtml = `
         <div id="bbpQueuePopover" class="bbp-queue-popover" role="dialog" aria-label="Очередь воспроизведения">
             <div class="bbp-queue-head">
-                <span>Очередь воспроизведения</span>
+                <span>Очередь <span class="bbp-queue-count" id="bbpQueueCount"></span></span>
                 <div class="bbp-queue-head-actions">
                     <button type="button" class="bbp-queue-clear" id="bbpQueueClear" title="Очистить очередь">Очистить</button>
                     <button type="button" class="bbp-queue-close" id="bbpQueueClose" aria-label="Закрыть очередь">×</button>
@@ -1248,6 +1623,7 @@
         dom = {
             progressWrap: document.getElementById('bbpProgressWrap'),
             progressFill: document.getElementById('bbpProgressFill'),
+            hoverTimeEl: document.getElementById('bbpHoverTime'),
             coverEl: document.getElementById('bbpCover'),
             titleEl: document.getElementById('bbpTitle'),
             artistEl: document.getElementById('bbpArtist'),
@@ -1287,6 +1663,15 @@
         });
 
         audio.addEventListener('ended', () => {
+            if (sleepMode === 'track') {
+                clearSleepTimer(false);
+                isPlayingState = false;
+                updatePlayButtonIcon();
+                if (dom.coverEl) dom.coverEl.classList.remove('playing');
+                showToast('Таймер сна: воспроизведение остановлено', 'info');
+                emit('amethyst:statechange');
+                return;
+            }
             if (repeatMode === 'one') {
                 audio.currentTime = 0;
                 audio.play().catch(() => {});
@@ -1338,6 +1723,20 @@
             return Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
         }
 
+        function updateHoverTooltip(e, ratio) {
+            if (!dom.hoverTimeEl) return;
+            const dur = getDurationSeconds();
+            if (!(dur > 0)) {
+                dom.progressWrap.classList.remove('hovering');
+                return;
+            }
+            const rect = dom.progressWrap.getBoundingClientRect();
+            const px = Math.max(20, Math.min(rect.width - 20, ratio * rect.width));
+            dom.hoverTimeEl.style.left = `${px}px`;
+            dom.hoverTimeEl.textContent = formatTime(ratio * dur);
+            dom.progressWrap.classList.add('hovering');
+        }
+
         function previewSeek(ratio) {
             const dur = getDurationSeconds();
             dom.progressFill.style.width = `${ratio * 100}%`;
@@ -1351,18 +1750,27 @@
             isDragging = true;
             dom.progressWrap.classList.add('dragging');
             try { dom.progressWrap.setPointerCapture(e.pointerId); } catch (err) {}
-            previewSeek(calcRatioFromEvent(e));
+            const ratio = calcRatioFromEvent(e);
+            updateHoverTooltip(e, ratio);
+            previewSeek(ratio);
         });
 
         dom.progressWrap.addEventListener('pointermove', (e) => {
+            const ratio = calcRatioFromEvent(e);
+            updateHoverTooltip(e, ratio);
             if (!isDragging) return;
-            previewSeek(calcRatioFromEvent(e));
+            previewSeek(ratio);
+        });
+
+        dom.progressWrap.addEventListener('pointerleave', () => {
+            if (!isDragging) dom.progressWrap.classList.remove('hovering');
         });
 
         function finishSeek(e, shouldCommit) {
             if (!isDragging) return;
             isDragging = false;
             dom.progressWrap.classList.remove('dragging');
+            dom.progressWrap.classList.remove('hovering');
             try { dom.progressWrap.releasePointerCapture(e.pointerId); } catch (err) {}
             if (shouldCommit) {
                 playerAPI.seek(calcRatioFromEvent(e));
@@ -1414,6 +1822,48 @@
             if (currentTrack) updateTrackUI(currentTrack);
         });
 
+        // Перетаскивание треков в очереди (Drag & Drop)
+        let draggedQueueIdx = -1;
+        dom.queueList.addEventListener('dragstart', (e) => {
+            const row = e.target.closest('.bbp-queue-item[data-q-index]');
+            if (!row) return;
+            draggedQueueIdx = Number(row.getAttribute('data-q-index'));
+            row.classList.add('dragging');
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(draggedQueueIdx));
+            }
+        });
+        dom.queueList.addEventListener('dragover', (e) => {
+            if (draggedQueueIdx < 0) return;
+            e.preventDefault();
+            const row = e.target.closest('.bbp-queue-item[data-q-index]');
+            dom.queueList.querySelectorAll('.drag-over-top').forEach(el => el.classList.remove('drag-over-top'));
+            if (row && Number(row.getAttribute('data-q-index')) !== draggedQueueIdx) {
+                row.classList.add('drag-over-top');
+            }
+        });
+        dom.queueList.addEventListener('drop', (e) => {
+            if (draggedQueueIdx < 0) return;
+            e.preventDefault();
+            const row = e.target.closest('.bbp-queue-item[data-q-index]');
+            dom.queueList.querySelectorAll('.drag-over-top, .dragging').forEach(el => el.classList.remove('drag-over-top', 'dragging'));
+            if (row) {
+                const targetIdx = Number(row.getAttribute('data-q-index'));
+                playerAPI.reorderQueue(draggedQueueIdx, targetIdx);
+            }
+            draggedQueueIdx = -1;
+        });
+        dom.queueList.addEventListener('dragend', () => {
+            draggedQueueIdx = -1;
+            dom.queueList.querySelectorAll('.drag-over-top, .dragging').forEach(el => el.classList.remove('drag-over-top', 'dragging'));
+        });
+
+        const sleepBtn = document.getElementById('bbpSleepBtn');
+        if (sleepBtn) sleepBtn.addEventListener('click', (e) => { e.stopPropagation(); sleepBtn.blur(); window.dispatchEvent(new CustomEvent('amethyst:togglesleep')); });
+        if (dom.coverEl) dom.coverEl.addEventListener('click', () => window.dispatchEvent(new CustomEvent('amethyst:openfocus')));
+        if (dom.titleEl) dom.titleEl.addEventListener('click', () => window.dispatchEvent(new CustomEvent('amethyst:openfocus')));
+
         dom.queueList.addEventListener('click', (e) => {
             const removeBtn = e.target.closest('.bbp-queue-remove[data-q-remove]');
             if (removeBtn) {
@@ -1444,11 +1894,21 @@
             if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) {
                 return;
             }
+            const searchModal = document.getElementById('amethystSearchModal');
+            if (searchModal && searchModal.classList.contains('open')) {
+                return;
+            }
 
             if (e.code === 'Space') {
                 if (target && target.closest && target.closest('button, a, [role="button"]')) return;
                 e.preventDefault();
                 playerAPI.togglePlay();
+            } else if (e.code === 'KeyF' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+                e.preventDefault();
+                window.dispatchEvent(new CustomEvent('amethyst:togglefocus'));
+            } else if (e.code === 'KeyL' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+                e.preventDefault();
+                window.dispatchEvent(new CustomEvent('amethyst:togglelike'));
             } else if (e.code === 'ArrowRight' && (e.shiftKey || e.ctrlKey) && !e.altKey) {
                 e.preventDefault();
                 playerAPI.next();
@@ -1458,22 +1918,36 @@
             } else if (e.code === 'ArrowRight' && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
                 e.preventDefault();
                 const dur = getDurationSeconds();
-                if (dur > 0) playerAPI.seekToTime(Math.min(dur, getCurrentSeconds() + 5));
+                if (dur > 0) {
+                    const nextSec = Math.min(dur, getCurrentSeconds() + 5);
+                    playerAPI.seekToTime(nextSec);
+                    showKeyHud(ICONS.next, `+5 сек · ${formatTime(nextSec)}`);
+                }
             } else if (e.code === 'ArrowLeft' && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
                 e.preventDefault();
                 const dur = getDurationSeconds();
-                if (dur > 0) playerAPI.seekToTime(Math.max(0, getCurrentSeconds() - 5));
-            } else if (e.code === 'ArrowUp' && !e.altKey && !e.metaKey) {
+                if (dur > 0) {
+                    const prevSec = Math.max(0, getCurrentSeconds() - 5);
+                    playerAPI.seekToTime(prevSec);
+                    showKeyHud(ICONS.prev, `−5 сек · ${formatTime(prevSec)}`);
+                }
+            } else if (e.code === 'ArrowUp' && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
                 e.preventDefault();
                 const base = isMuted ? 0 : volumeState;
-                playerAPI.setVolume(Math.min(1, base + 0.05));
-            } else if (e.code === 'ArrowDown' && !e.altKey && !e.metaKey) {
+                const nextVol = Math.min(1, Math.round((base + 0.05) * 100) / 100);
+                playerAPI.setVolume(nextVol);
+                showKeyHud(nextVol > 0.5 ? ICONS.volumeHigh : ICONS.volumeLow, `Громкость ${Math.round(nextVol * 100)}%`);
+            } else if (e.code === 'ArrowDown' && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
                 e.preventDefault();
                 const base = isMuted ? 0 : volumeState;
-                playerAPI.setVolume(Math.max(0, base - 0.05));
-            } else if ((e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+                const nextVol = Math.max(0, Math.round((base - 0.05) * 100) / 100);
+                playerAPI.setVolume(nextVol);
+                showKeyHud(nextVol <= 0.001 ? ICONS.volumeMute : (nextVol > 0.5 ? ICONS.volumeHigh : ICONS.volumeLow), nextVol <= 0.001 ? 'Без звука' : `Громкость ${Math.round(nextVol * 100)}%`);
+            } else if (e.code === 'KeyM' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
                 e.preventDefault();
                 playerAPI.toggleMute();
+                const pct = Math.round(volumeState * 100);
+                showKeyHud(isMuted ? ICONS.volumeMute : (volumeState > 0.5 ? ICONS.volumeHigh : ICONS.volumeLow), isMuted ? 'Без звука' : `Громкость ${pct}%`);
             } else if (e.key === 'Escape' && dom.queuePopover.classList.contains('open')) {
                 setQueueOpen(false);
             }
@@ -1576,6 +2050,28 @@
         return nextIdx;
     }
 
+    // ==================== Таймер сна ====================
+    let sleepMode = 'off'; // 'off' | 'track' | 'minutes'
+    let sleepEndAt = 0;
+    let sleepTimerId = null;
+
+    function updateSleepBtnUI() {
+        const btn = document.getElementById('bbpSleepBtn');
+        if (btn) btn.classList.toggle('active', sleepMode !== 'off');
+    }
+
+    function clearSleepTimer(notify = false) {
+        if (sleepTimerId) {
+            clearInterval(sleepTimerId);
+            sleepTimerId = null;
+        }
+        sleepMode = 'off';
+        sleepEndAt = 0;
+        updateSleepBtnUI();
+        if (notify) showToast('Таймер сна отключён', 'info');
+        emit('amethyst:statechange');
+    }
+
     let originalQueue = [];
 
     function shuffleList(items, pinTrack = null) {
@@ -1628,7 +2124,7 @@
             }
 
             if (!currentTrack.url && !currentTrack.filename && currentTrack.previewEndpoint) {
-                audio.pause();
+                fadeOutAndPause(120);
                 isPlayingState = false;
                 isLoadingPreview = true;
                 pendingSeekTime = 0;
@@ -1670,22 +2166,47 @@
             isLoadingPreview = false;
             pendingSeekTime = 0;
             const fileUrl = getTrackUrl(currentTrack);
-            audio.setAttribute('data-src', fileUrl);
-            audio.src = fileUrl;
-            audio.currentTime = 0;
-            applyAudioVolume();
+            const wasPlayingPrev = Boolean(audio && !audio.paused && audio.src);
 
             updateTrackUI(currentTrack);
             saveState();
             emit('amethyst:trackchange');
             emit('amethyst:statechange');
 
-            // Фиксируем время прослушивания трека для блока «Недавно прослушанные»
+            // Фиксируем время прослушивания и play_count
             if (currentTrack && currentTrack.id && !isCatalogLikeTrack(currentTrack)) {
-                fetch(`/api/user-tracks/${currentTrack.id}/play`, { method: 'POST' }).catch(() => {});
+                const playedId = currentTrack.id;
+                fetch(`/api/user-tracks/${playedId}/play`, { method: 'POST' })
+                    .then(r => (r.ok ? r.json() : null))
+                    .then(d => {
+                        if (d && typeof d.play_count === 'number') {
+                            if (currentTrack && Number(currentTrack.id) === Number(playedId)) {
+                                currentTrack.play_count = d.play_count;
+                                currentTrack.last_played_at = d.last_played_at;
+                            }
+                            window.dispatchEvent(new CustomEvent('amethyst:trackplay', { detail: { id: playedId, play_count: d.play_count, last_played_at: d.last_played_at } }));
+                        }
+                    })
+                    .catch(() => {});
             }
 
-            audio.play().catch(err => {
+            if (wasPlayingPrev) {
+                await fadeOutAsync(110);
+                if (mySeq !== playRequestSeq) return;
+            }
+
+            cancelVolumeFade();
+            audio.setAttribute('data-src', fileUrl);
+            audio.src = fileUrl;
+            audio.currentTime = 0;
+            const targetVol = getTargetVolume();
+            audio.volume = (!document.hidden && targetVol > 0) ? 0 : targetVol;
+
+            audio.play().then(() => {
+                if (mySeq !== playRequestSeq) return;
+                fadeAudioVolume(getTargetVolume(), 200);
+            }).catch(err => {
+                if (audio) audio.volume = getTargetVolume();
                 if (err && err.name === 'NotAllowedError') {
                     console.warn('Автовоспроизведение заблокировано браузером до клика:', err);
                 }
@@ -1709,25 +2230,43 @@
             if (!audio.getAttribute('data-src') && currentTrack) {
                 loadTrackAudio(currentTrack, pendingSeekTime);
             }
+            if (isFadingOutToPause) {
+                cancelVolumeFade();
+                isPlayingState = true;
+                updatePlayButtonIcon();
+                if (dom.coverEl) dom.coverEl.classList.add('playing');
+                renderQueueList();
+                emit('amethyst:play');
+                emit('amethyst:statechange');
+                fadeAudioVolume(getTargetVolume(), 160);
+                return;
+            }
             if (audio.paused) {
-                applyAudioVolume();
-                audio.play().catch(err => {
+                cancelVolumeFade();
+                const targetVol = getTargetVolume();
+                audio.volume = (!document.hidden && targetVol > 0) ? 0 : targetVol;
+                audio.play().then(() => {
+                    fadeAudioVolume(getTargetVolume(), 180);
+                }).catch(err => {
+                    if (audio) audio.volume = getTargetVolume();
                     console.warn('Не удалось запустить воспроизведение:', err);
                 });
             } else {
-                audio.pause();
+                fadeOutAndPause(175);
             }
         },
 
         pause: function () {
-            if (audio && !audio.paused) audio.pause();
+            if (audio && !audio.paused) fadeOutAndPause(180);
         },
 
         stop: function () {
             if (!audio) return;
             playRequestSeq++;
+            cancelVolumeFade();
             isLoadingPreview = false;
             audio.pause();
+            audio.volume = getTargetVolume();
             audio.removeAttribute('src');
             audio.removeAttribute('data-src');
             audio.load();
@@ -1932,6 +2471,75 @@
             showToast('Очередь очищена', 'info');
         },
 
+        playNext: function (track) {
+            if (!track) return;
+            const existingIdx = queue.findIndex(t => isSameTrack(t, track));
+            if (existingIdx !== -1 && existingIdx !== currentIndex) {
+                queue.splice(existingIdx, 1);
+                if (existingIdx < currentIndex) currentIndex--;
+            }
+            const insertAt = currentIndex >= 0 ? Math.min(queue.length, currentIndex + 1) : 0;
+            if (existingIdx !== currentIndex || existingIdx === -1) {
+                queue.splice(insertAt, 0, track);
+            }
+            if (originalQueue.length > 0 && !originalQueue.some(t => isSameTrack(t, track))) {
+                originalQueue.push(track);
+            }
+            renderQueueList();
+            saveState();
+            emit('amethyst:statechange');
+            showToast(`Следующим: ${track.title || 'Трек'}`, 'success');
+        },
+
+        reorderQueue: function (fromIdx, toIdx) {
+            if (!Number.isInteger(fromIdx) || !Number.isInteger(toIdx)) return;
+            if (fromIdx < 0 || fromIdx >= queue.length || toIdx < 0 || toIdx >= queue.length || fromIdx === toIdx) return;
+            const [moved] = queue.splice(fromIdx, 1);
+            queue.splice(toIdx, 0, moved);
+            if (currentTrack) {
+                currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
+            }
+            if (!isShuffle) originalQueue = queue.slice();
+            renderQueueList();
+            saveState();
+            emit('amethyst:statechange');
+        },
+
+        getSleepTimer: () => ({
+            mode: sleepMode,
+            remainingMs: sleepMode === 'minutes' ? Math.max(0, sleepEndAt - Date.now()) : 0
+        }),
+        setSleepTimer: function (modeOrMinutes) {
+            clearSleepTimer(false);
+            if (!modeOrMinutes || modeOrMinutes === 'off' || modeOrMinutes === 0) {
+                showToast('Таймер сна выключен', 'info');
+                emit('amethyst:statechange');
+                return;
+            }
+            if (modeOrMinutes === 'track') {
+                sleepMode = 'track';
+                updateSleepBtnUI();
+                showToast('Остановится в конце текущего трека', 'info');
+                emit('amethyst:statechange');
+                return;
+            }
+            const mins = Math.max(1, Math.min(240, Number(modeOrMinutes) || 0));
+            sleepMode = 'minutes';
+            sleepEndAt = Date.now() + mins * 60 * 1000;
+            updateSleepBtnUI();
+            sleepTimerId = setInterval(() => {
+                if (Date.now() >= sleepEndAt) {
+                    clearSleepTimer(false);
+                    if (audio && !audio.paused) audio.pause();
+                    showToast('Таймер сна: воспроизведение остановлено', 'info');
+                } else {
+                    emit('amethyst:sleeptick');
+                }
+            }, 1000);
+            showToast(`Таймер сна: ${mins} мин.`, 'info');
+            emit('amethyst:statechange');
+        },
+
         syncTracks: function (tracks) {
             const list = Array.isArray(tracks) ? tracks.slice() : [];
 
@@ -1980,6 +2588,7 @@
         getCoverUrl,
         formatTime,
         showToast,
+        showKeyHud,
         initNavbar,
         observeReveals,
         getPageSignal: () => pageAbortController.signal,
@@ -2010,7 +2619,7 @@
 
     function markInitialPageStyles() {
         document.head.querySelectorAll('style').forEach(st => {
-            if (st.id !== 'amethystPlayerStyles') {
+            if (st.id !== 'amethystPlayerStyles' && st.id !== 'amethystFeaturesStyles') {
                 st.setAttribute('data-amethyst-page-style', '1');
             }
         });
@@ -2053,8 +2662,16 @@
                 document.head.appendChild(clone);
             });
 
-            // Сохраняем постоянные узлы плеера и тостов, заменяем только контент страницы
-            const keepIds = new Set(['amethystBottomPlayer', 'bbpQueuePopover', 'amethystToast']);
+            // Сохраняем постоянные узлы плеера, глобальных модалок и тостов, заменяем только контент страницы
+            const keepIds = new Set([
+                'amethystBottomPlayer',
+                'bbpQueuePopover',
+                'amethystToast',
+                'amethystSearchModal',
+                'amethystFocusOverlay',
+                'amethystSleepPopover',
+                'amethystKeyHud'
+            ]);
             const anchor = document.getElementById('amethystBottomPlayer');
             Array.from(document.body.children).forEach(child => {
                 if (!keepIds.has(child.id)) {
@@ -2086,6 +2703,7 @@
             window.scrollTo(0, 0);
             initNavbar();
             observeReveals(document);
+            window.dispatchEvent(new CustomEvent('amethyst:pageload'));
 
             for (const code of inlineScripts) {
                 try {
