@@ -56,7 +56,7 @@
         const style = document.createElement('style');
         style.id = 'amethystFeaturesStyles';
         style.textContent = `
-            /* Кнопка глобального поиска в верхней шапке (только иконка) */
+            /* Кнопка глобального поиска в верхней шапке (аметистовое стекло) */
             .af-nav-search-btn {
                 display: inline-flex;
                 align-items: center;
@@ -65,23 +65,30 @@
                 height: 36px;
                 padding: 0;
                 border-radius: 50%;
-                background: rgba(255, 255, 255, 0.06);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                color: #b5adc9;
+                background: linear-gradient(145deg, rgba(216, 180, 254, 0.22), rgba(139, 92, 246, 0.16));
+                border: 1px solid rgba(233, 213, 255, 0.34);
+                box-shadow: 0 4px 14px rgba(168, 85, 247, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.34);
+                color: #f5f3ff;
                 cursor: pointer;
-                transition: all 0.2s ease;
-                margin-left: auto;
-                margin-right: 12px;
+                transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.18s ease;
+                order: 3;
+                margin-left: 10px;
+                margin-right: 0;
                 flex-shrink: 0;
             }
             .af-nav-search-btn:hover {
                 color: #fff;
-                background: rgba(157, 92, 255, 0.2);
-                border-color: rgba(192, 132, 252, 0.45);
-                transform: scale(1.05);
+                background: linear-gradient(145deg, rgba(216, 180, 254, 0.38), rgba(139, 92, 246, 0.28));
+                border-color: rgba(243, 232, 255, 0.58);
+                box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+                transform: scale(1.06);
             }
             @media (max-width: 768px) {
-                .af-nav-search-btn { margin-right: 8px; }
+                .af-nav-search-btn {
+                    order: 2;
+                    margin-left: auto;
+                    margin-right: 8px;
+                }
             }
 
             /* Global Search Modal (Ctrl+K) */

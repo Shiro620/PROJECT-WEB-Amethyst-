@@ -1329,20 +1329,37 @@ app.get('/api/lyrics/search', async (req, res, next) => {
         const cleanTitle = title.replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim() || title;
         const cleanArtist = artist && artist !== DEFAULT_ARTIST ? artist : '';
 
+        const getMaxLrcTimestamp = (lrc) => {
+            if (!lrc || typeof lrc !== 'string') return 0;
+            let maxT = 0;
+            const re = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;
+            let m;
+            while ((m = re.exec(lrc)) !== null) {
+                const sec = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseInt(m[3].padEnd(3, '0').slice(0, 3), 10) / 1000 : 0);
+                if (sec > maxT) maxT = sec;
+            }
+            return maxT;
+        };
+        const lrcFitsDuration = (lrc, dur) => {
+            if (!(dur > 0) || !lrc) return true;
+            const maxT = getMaxLrcTimestamp(lrc);
+            return maxT <= dur + 8;
+        };
+
         let match = null;
         if (cleanArtist) {
             let directUrl = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(cleanArtist)}&track_name=${encodeURIComponent(cleanTitle)}`;
             if (targetDur > 0) directUrl += `&duration=${targetDur}`;
             const direct = await fetchJsonWithTimeout(directUrl, 6000);
-            if (direct && direct.syncedLyrics) {
+            if (direct && direct.syncedLyrics && lrcFitsDuration(direct.syncedLyrics, targetDur)) {
                 match = direct;
             } else if (direct && direct.plainLyrics) {
                 match = direct;
             }
         }
 
-        // Если прямой запрос не дал синхронизированного текста — ищем через /api/search и выбираем лучший по длительности
-        if (!match || !match.syncedLyrics) {
+        // Если прямой запрос не дал подходящего синхронизированного текста — ищем через /api/search и проверяем реальные таймкоды
+        if (!match || !match.syncedLyrics || !lrcFitsDuration(match.syncedLyrics, targetDur)) {
             const q = cleanArtist ? `${cleanArtist} ${cleanTitle}` : cleanTitle;
             const list = await fetchJsonWithTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, 6000);
             if (Array.isArray(list) && list.length > 0) {
@@ -1361,6 +1378,14 @@ app.get('/api/lyrics/search', async (req, res, next) => {
                         const diff = Math.abs(Number(item.duration) - targetDur);
                         score += Math.max(0, 120 - diff * 4);
                     }
+                    if (targetDur > 0 && item.syncedLyrics) {
+                        const maxT = getMaxLrcTimestamp(item.syncedLyrics);
+                        if (maxT > targetDur + 8) {
+                            score -= 600;
+                        } else if (maxT > 0 && maxT >= targetDur * 0.55) {
+                            score += 90;
+                        }
+                    }
                     return score;
                 };
 
@@ -1371,7 +1396,12 @@ app.get('/api/lyrics/search', async (req, res, next) => {
 
                 if (sorted.length > 0) {
                     const best = sorted[0].item;
-                    if (!match || (!match.syncedLyrics && best.syncedLyrics) || (targetDur > 0 && best.syncedLyrics)) {
+                    if (
+                        !match ||
+                        (!match.syncedLyrics && best.syncedLyrics) ||
+                        (match.syncedLyrics && !lrcFitsDuration(match.syncedLyrics, targetDur)) ||
+                        (targetDur > 0 && best.syncedLyrics && lrcFitsDuration(best.syncedLyrics, targetDur))
+                    ) {
                         match = best;
                     }
                 }

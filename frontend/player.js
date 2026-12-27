@@ -26,11 +26,11 @@
 
     const playerStyles = `
         :root {
-            --amethyst-dock-c1: rgba(139, 92, 246, 0.24);
-            --amethyst-dock-c2: rgba(236, 72, 153, 0.14);
-            --amethyst-dock-border: rgba(216, 180, 254, 0.22);
-            --amethyst-dock-sheen: rgba(216, 180, 254, 0.56);
-            --amethyst-dock-glow: rgba(139, 92, 246, 0.24);
+            --amethyst-dock-c1: rgba(139, 92, 246, 0.26);
+            --amethyst-dock-c2: rgba(192, 132, 252, 0.20);
+            --amethyst-dock-border: rgba(216, 180, 254, 0.30);
+            --amethyst-dock-sheen: rgba(192, 132, 252, 0.72);
+            --amethyst-dock-glow: rgba(168, 85, 247, 0.30);
         }
 
         body {
@@ -67,7 +67,7 @@
             left: 14%;
             right: 14%;
             height: 1px;
-            background: linear-gradient(90deg, transparent, var(--amethyst-dock-sheen), rgba(255, 255, 255, 0.48), var(--amethyst-dock-sheen), transparent);
+            background: linear-gradient(90deg, transparent, var(--amethyst-dock-sheen), rgba(243, 232, 255, 0.65), var(--amethyst-dock-sheen), transparent);
             pointer-events: none;
         }
 
@@ -247,44 +247,95 @@
         }
 
         .bbp-btn {
-            background: none;
-            border: none;
-            color: #b6aec9;
+            position: relative;
+            background: transparent;
+            border: 1px solid transparent;
+            color: rgba(255, 255, 255, 0.88);
             cursor: pointer;
-            padding: 6px;
+            padding: 0;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.24s ease, background 0.24s ease, box-shadow 0.28s ease;
-            width: 32px;
-            height: 32px;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease;
+            width: 34px;
+            height: 34px;
         }
 
         .bbp-btn:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.08);
-            transform: scale(1.06);
+            color: #ffffff;
+            background: rgba(192, 132, 252, 0.18);
+            border-color: rgba(216, 180, 254, 0.34);
+            box-shadow: 0 6px 18px rgba(10, 4, 28, 0.24), 0 0 18px rgba(168, 85, 247, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+            transform: scale(1.08);
+        }
+
+        .bbp-btn:active {
+            transform: scale(0.92);
+        }
+
+        .bbp-btn-extra {
+            color: rgba(255, 255, 255, 0.78);
         }
 
         .bbp-btn.active {
-            color: #c084fc;
-            background: rgba(157, 92, 255, 0.16);
+            color: #f3e8ff;
+            background: linear-gradient(135deg, rgba(192, 132, 252, 0.32), rgba(139, 92, 246, 0.16));
+            border-color: rgba(216, 180, 254, 0.42);
+            box-shadow: 0 4px 16px rgba(10, 4, 28, 0.18), 0 0 16px rgba(168, 85, 247, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        }
+
+        .bbp-btn-extra.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            width: 3.5px;
+            height: 3.5px;
+            border-radius: 50%;
+            background: #e9d5ff;
+            transform: translateX(-50%);
+            box-shadow: 0 0 8px rgba(192, 132, 252, 0.95);
         }
 
         .bbp-btn-play {
-            width: 38px;
-            height: 38px;
-            background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%);
-            color: #fff;
-            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            width: 40px;
+            height: 40px;
+            color: #ffffff;
+            background: linear-gradient(145deg, rgba(216, 180, 254, 0.42) 0%, rgba(139, 92, 246, 0.30) 50%, rgba(192, 132, 252, 0.40) 100%);
+            backdrop-filter: blur(20px) saturate(2);
+            -webkit-backdrop-filter: blur(20px) saturate(2);
+            border: 1px solid rgba(233, 213, 255, 0.55);
+            box-shadow: 0 8px 24px rgba(10, 4, 28, 0.34), 0 0 22px rgba(168, 85, 247, 0.55), 0 0 42px rgba(139, 92, 246, 0.25), inset 0 1.5px 1px rgba(255, 255, 255, 0.65), inset 0 -2px 5px rgba(192, 132, 252, 0.25);
+        }
+
+        .bbp-btn-play svg {
+            filter: drop-shadow(0 0 5px rgba(233, 213, 255, 0.8));
         }
 
         .bbp-btn-play:hover {
             transform: scale(1.07);
             color: #fff;
-            background: linear-gradient(135deg, #8b5cf6 0%, #d8b4fe 100%);
-            box-shadow: 0 6px 22px rgba(192, 132, 252, 0.6);
+            background: linear-gradient(145deg, rgba(216, 180, 254, 0.55) 0%, rgba(139, 92, 246, 0.40) 50%, rgba(192, 132, 252, 0.52) 100%);
+            border-color: rgba(243, 232, 255, 0.72);
+            box-shadow: 0 10px 28px rgba(10, 4, 28, 0.38), 0 0 28px rgba(168, 85, 247, 0.72), 0 0 54px rgba(139, 92, 246, 0.36), inset 0 1.5px 1px rgba(255, 255, 255, 0.78);
+        }
+
+        .bbp-btn-play:active {
+            transform: scale(0.94);
+        }
+
+        .bbp-btn-play.is-playing {
+            animation: bbpAmethystPulse 2.8s ease-in-out infinite;
+        }
+
+        .bbp-btn-play.is-playing:hover {
+            animation: none;
+        }
+
+        @keyframes bbpAmethystPulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(10, 4, 28, 0.34), 0 0 18px rgba(168, 85, 247, 0.45), 0 0 36px rgba(139, 92, 246, 0.22), inset 0 1.5px 1px rgba(255, 255, 255, 0.65), inset 0 -2px 5px rgba(192, 132, 252, 0.25); }
+            50% { box-shadow: 0 8px 24px rgba(10, 4, 28, 0.34), 0 0 30px rgba(192, 132, 252, 0.75), 0 0 56px rgba(139, 92, 246, 0.42), inset 0 1.5px 1px rgba(255, 255, 255, 0.7), inset 0 -2px 5px rgba(192, 132, 252, 0.35); }
         }
 
         .bbp-progress-row {
@@ -447,14 +498,15 @@
 
         .bbp-link-btn,
         .bbp-queue-toggle {
-            color: #ddd6fe;
+            color: #f5f3ff;
             text-decoration: none;
             width: 36px;
             height: 36px;
             padding: 0;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.09);
+            background: linear-gradient(145deg, rgba(216, 180, 254, 0.20), rgba(139, 92, 246, 0.14));
+            border: 1px solid rgba(233, 213, 255, 0.30);
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.20), inset 0 1px 1px rgba(255, 255, 255, 0.32);
             font-size: 0.8em;
             font-weight: 500;
             font-family: inherit;
@@ -469,8 +521,9 @@
         .bbp-link-btn:hover,
         .bbp-queue-toggle:hover,
         .bbp-queue-toggle.active {
-            background: rgba(157, 92, 255, 0.22);
-            border-color: rgba(192, 132, 252, 0.45);
+            background: linear-gradient(145deg, rgba(216, 180, 254, 0.38), rgba(139, 92, 246, 0.28));
+            border-color: rgba(243, 232, 255, 0.58);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
             color: #fff;
         }
 
@@ -1083,6 +1136,7 @@
 
     function updatePlayButtonIcon() {
         if (!dom.playBtn) return;
+        dom.playBtn.classList.toggle('is-playing', Boolean(isPlayingState));
         if (isLoadingPreview) {
             dom.playBtn.innerHTML = ICONS.spinner;
         } else {
@@ -1240,98 +1294,6 @@
         return true;
     }
 
-    const dockTintCache = new Map();
-    let lastDockTintCover = null;
-    let dockTintSeq = 0;
-
-    function applyDockTintVars(tint) {
-        const rootStyle = document.documentElement.style;
-        if (!tint) {
-            rootStyle.removeProperty('--amethyst-dock-c1');
-            rootStyle.removeProperty('--amethyst-dock-c2');
-            rootStyle.removeProperty('--amethyst-dock-border');
-            rootStyle.removeProperty('--amethyst-dock-sheen');
-            rootStyle.removeProperty('--amethyst-dock-glow');
-            return;
-        }
-        const { r1, g1, b1, r2, g2, b2 } = tint;
-        rootStyle.setProperty('--amethyst-dock-c1', `rgba(${r1}, ${g1}, ${b1}, 0.30)`);
-        rootStyle.setProperty('--amethyst-dock-c2', `rgba(${r2}, ${g2}, ${b2}, 0.22)`);
-        rootStyle.setProperty('--amethyst-dock-border', `rgba(${Math.min(255, r1 + 65)}, ${Math.min(255, g1 + 65)}, ${Math.min(255, b1 + 65)}, 0.34)`);
-        rootStyle.setProperty('--amethyst-dock-sheen', `rgba(${Math.min(255, r1 + 80)}, ${Math.min(255, g1 + 80)}, ${Math.min(255, b1 + 80)}, 0.65)`);
-        rootStyle.setProperty('--amethyst-dock-glow', `rgba(${r1}, ${g1}, ${b1}, 0.26)`);
-    }
-
-    function updateDockGlassTint(coverUrl) {
-        const key = coverUrl || '';
-        if (key === lastDockTintCover) return;
-        lastDockTintCover = key;
-        const seq = ++dockTintSeq;
-
-        if (!key) {
-            applyDockTintVars(null);
-            return;
-        }
-        if (dockTintCache.has(key)) {
-            applyDockTintVars(dockTintCache.get(key));
-            return;
-        }
-
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-            if (seq !== dockTintSeq) return;
-            try {
-                const c = document.createElement('canvas');
-                c.width = 12;
-                c.height = 12;
-                const ctx = c.getContext('2d');
-                ctx.drawImage(img, 0, 0, 12, 12);
-                const d = ctx.getImageData(0, 0, 12, 12).data;
-
-                let r1 = 0, g1 = 0, b1 = 0, n1 = 0;
-                let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
-                const half = d.length / 2;
-                for (let i = 0; i < d.length; i += 4) {
-                    const mx = Math.max(d[i], d[i + 1], d[i + 2]);
-                    const mn = Math.min(d[i], d[i + 1], d[i + 2]);
-                    if (mx > 40 && (mx - mn) > 16) {
-                        if (i < half) {
-                            r1 += d[i]; g1 += d[i + 1]; b1 += d[i + 2]; n1++;
-                        } else {
-                            r2 += d[i]; g2 += d[i + 1]; b2 += d[i + 2]; n2++;
-                        }
-                    }
-                }
-                if (n1 + n2 < 6) {
-                    dockTintCache.set(key, null);
-                    applyDockTintVars(null);
-                    return;
-                }
-                const lift = (v, n) => Math.min(255, Math.round((v / n) * 1.16));
-                const cr1 = n1 >= 3 ? lift(r1, n1) : lift(r2, n2);
-                const cg1 = n1 >= 3 ? lift(g1, n1) : lift(g2, n2);
-                const cb1 = n1 >= 3 ? lift(b1, n1) : lift(b2, n2);
-                const cr2 = n2 >= 3 ? lift(r2, n2) : Math.min(255, Math.round(cr1 * 0.72 + 70));
-                const cg2 = n2 >= 3 ? lift(g2, n2) : Math.min(255, Math.round(cg1 * 0.72 + 45));
-                const cb2 = n2 >= 3 ? lift(b2, n2) : Math.min(255, Math.round(cb1 * 0.72 + 95));
-
-                const tint = { r1: cr1, g1: cg1, b1: cb1, r2: cr2, g2: cg2, b2: cb2 };
-                dockTintCache.set(key, tint);
-                applyDockTintVars(tint);
-            } catch (e) {
-                dockTintCache.set(key, null);
-                applyDockTintVars(null);
-            }
-        };
-        img.onerror = () => {
-            if (seq !== dockTintSeq) return;
-            dockTintCache.set(key, null);
-            applyDockTintVars(null);
-        };
-        img.src = key;
-    }
-
     function updateTrackUI(track) {
         if (!dom.titleEl || !dom.artistEl) return;
         if (!track) {
@@ -1342,7 +1304,6 @@
                 dom.sourceBadge.classList.remove('show');
             }
             renderCover(dom.coverEl, '');
-            updateDockGlassTint('');
             updatePlayButtonIcon();
             if (dom.coverEl) dom.coverEl.classList.remove('playing');
             updateProgressUI();
@@ -1367,7 +1328,6 @@
             }
         }
         renderCover(dom.coverEl, track.cover);
-        updateDockGlassTint(getCoverUrl(track.cover));
         updatePlayButtonIcon();
         updateProgressUI();
         updateMediaSession(track);

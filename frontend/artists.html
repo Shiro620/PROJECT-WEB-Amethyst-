@@ -276,18 +276,33 @@
             position: relative;
             overflow: hidden;
             border-radius: var(--radius-xl);
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: var(--shadow-elevated);
+            background: linear-gradient(145deg, var(--art-c1, rgba(139, 92, 246, 0.24)) 0%, rgba(16, 12, 28, 0.78) 48%, var(--art-c2, rgba(236, 72, 153, 0.16)) 100%);
+            backdrop-filter: blur(34px) saturate(1.85);
+            -webkit-backdrop-filter: blur(34px) saturate(1.85);
+            border: 1px solid var(--art-border, rgba(216, 180, 254, 0.26));
+            box-shadow: 0 28px 72px rgba(0, 0, 0, 0.62), 0 0 46px var(--art-glow, rgba(139, 92, 246, 0.22)), inset 0 1px 0 rgba(255, 255, 255, 0.24);
             padding: 34px;
             margin-bottom: 38px;
+            transition: border-color 0.55s ease, box-shadow 0.55s ease;
+        }
+
+        .artist-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--art-sheen, rgba(216, 180, 254, 0.62)), rgba(255, 255, 255, 0.48), var(--art-sheen, rgba(216, 180, 254, 0.62)), transparent);
+            pointer-events: none;
+            z-index: 2;
         }
 
         .artist-hero::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(135deg, rgba(12, 9, 22, 0.65) 0%, rgba(16, 12, 28, 0.82) 100%);
+            background: linear-gradient(135deg, rgba(14, 10, 26, 0.28) 0%, rgba(14, 10, 26, 0.68) 100%);
             z-index: 0;
             pointer-events: none;
         }
@@ -297,8 +312,8 @@
             inset: -30px;
             background-size: cover;
             background-position: center;
-            filter: blur(60px) saturate(1.4);
-            opacity: 0.36;
+            filter: blur(60px) saturate(1.75);
+            opacity: 0.48;
             z-index: 0;
             pointer-events: none;
         }
@@ -355,18 +370,35 @@
             align-items: center;
             gap: 6px;
             padding: 5px 13px;
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 999px;
             font-size: 0.85em;
             color: var(--text-soft);
         }
 
+        .meta-tag.in-lib-tag {
+            background: rgba(52, 211, 153, 0.14);
+            border-color: rgba(52, 211, 153, 0.32);
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+
         .artist-detail-bio {
             line-height: 1.75;
-            color: var(--text-secondary);
+            color: rgba(240, 236, 252, 0.86);
             font-size: 0.98em;
             max-width: 70ch;
+        }
+
+        .artist-hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
         }
 
         /* Discography (Square Apple Music style) */
@@ -921,7 +953,8 @@
                 height: 190px;
             }
 
-            .artist-detail-meta {
+            .artist-detail-meta,
+            .artist-hero-actions {
                 justify-content: center;
             }
 
@@ -1267,11 +1300,31 @@
             renderArtists(filtered);
         }
 
+        let currentArtistQueue = [];
+        let activeArtistToken = 0;
+
+        function getArtistLibraryTracks(artistName, userTracks) {
+            const normTarget = normalizeForMatch(artistName || '');
+            if (!normTarget || !Array.isArray(userTracks)) return [];
+            const unknownNorm = normalizeForMatch('Неизвестный исполнитель');
+            return userTracks.filter(t => {
+                const rawArtist = String(t.artist || '');
+                const normUser = normalizeForMatch(rawArtist);
+                if (!normUser || normUser === unknownNorm) return false;
+                if (normUser === normTarget) return true;
+                const parts = rawArtist.split(/\s*(?:,|&|feat\.?|ft\.?|×|\bx\b|\bх\b)\s*/i);
+                if (parts.some(p => normalizeForMatch(p) === normTarget)) return true;
+                return normTarget.length >= 4 && normUser.includes(normTarget);
+            });
+        }
+
         async function showArtistDetail(id, pushHistory = true) {
             const listView = document.getElementById('artistsListView');
             const detailView = document.getElementById('artistDetailView');
             const detailContent = document.getElementById('artistDetailContent');
             const filtersEl = document.querySelector('.filters');
+            const myArtistToken = ++activeArtistToken;
+            currentArtistQueue = [];
 
             if (pushHistory) {
                 const url = new URL(window.location.href);
@@ -1286,16 +1339,25 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             try {
-                const response = await fetch(`/api/artists/${id}`);
+                const [response, tracksRes] = await Promise.all([
+                    fetch(`/api/artists/${id}`),
+                    fetch('/api/user-tracks').catch(() => null)
+                ]);
+                if (myArtistToken !== activeArtistToken) return;
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const artist = await response.json();
+                const userTracks = tracksRes && tracksRes.ok ? await tracksRes.json() : [];
+
+                currentArtistQueue = getArtistLibraryTracks(artist.name, userTracks);
+                const totalCatalogTracks = (artist.albums || []).reduce((sum, a) => sum + (Number(a.trackCount) || 0), 0);
 
                 const genreKey = (artist.genre || '').toLowerCase();
                 const genreDisplay = genreNames[genreKey] || artist.genre || '';
                 const imageUrl = getImageSrc(artist.image || artist.photo);
+                const shuffleIcon = window.AmethystPlayer && window.AmethystPlayer.icons ? window.AmethystPlayer.icons.shuffle : '';
 
                 detailContent.innerHTML = `
-                    <div class="artist-hero">
+                    <div class="artist-hero" id="artistHeroCard">
                         ${imageUrl ? `<div class="artist-hero-bg" style="background-image: url('${escapeHtml(imageUrl)}')"></div>` : ''}
                         <div class="artist-detail-header">
                             ${imageUrl
@@ -1308,8 +1370,18 @@
                                     ${genreDisplay ? `<span class="meta-tag">${escapeHtml(genreDisplay)}</span>` : ''}
                                     ${artist.country ? `<span class="meta-tag">${escapeHtml(artist.country)}</span>` : ''}
                                     ${artist.yearsActive ? `<span class="meta-tag">${escapeHtml(artist.yearsActive)}</span>` : ''}
+                                    ${currentArtistQueue.length > 0
+                                        ? `<span class="meta-tag in-lib-tag" id="artistLibCountTag">В медиатеке: ${currentArtistQueue.length}${totalCatalogTracks > 0 ? ` / ${totalCatalogTracks}` : ''}</span>`
+                                        : (totalCatalogTracks > 0 ? `<span class="meta-tag">В каталоге: ${totalCatalogTracks} треков</span>` : '')
+                                    }
                                 </div>
                                 <p class="artist-detail-bio">${escapeHtml(artist.bio || 'Биография отсутствует.')}</p>
+                                ${currentArtistQueue.length > 0 ? `
+                                    <div class="artist-hero-actions">
+                                        <button type="button" class="btn btn-primary" id="playArtistAllBtn">${PLAY_SM_ICON} Слушать все треки (${currentArtistQueue.length})</button>
+                                        <button type="button" class="album-shuffle-btn" id="shuffleArtistAllBtn" title="Слушать вперемешку" aria-label="Слушать треки артиста вперемешку">${shuffleIcon}</button>
+                                    </div>
+                                ` : ''}
                             </div>
                         </div>
                     </div>
@@ -1341,6 +1413,7 @@
                         </div>
                     ` : '<p style="color: var(--text-muted); text-align: center; padding: 20px;">Альбомы не найдены</p>'}
                 `;
+                applyArtistHeroGlassTint(imageUrl);
                 if (window.AmethystPlayer && window.AmethystPlayer.observeReveals) {
                     window.AmethystPlayer.observeReveals(detailContent);
                 }
@@ -1680,41 +1753,39 @@
 
         const albumTintCache = new Map();
         let albumTintSeq = 0;
+        let artistTintSeq = 0;
 
-        function setAlbumModalTintVars(tint) {
-            const box = document.querySelector('#albumModal .modal');
-            if (!box) return;
+        function applyTintVarsToElement(el, prefix, tint) {
+            if (!el) return;
             if (!tint) {
-                box.style.removeProperty('--alb-c1');
-                box.style.removeProperty('--alb-c2');
-                box.style.removeProperty('--alb-border');
-                box.style.removeProperty('--alb-sheen');
-                box.style.removeProperty('--alb-glow');
+                el.style.removeProperty(`--${prefix}-c1`);
+                el.style.removeProperty(`--${prefix}-c2`);
+                el.style.removeProperty(`--${prefix}-border`);
+                el.style.removeProperty(`--${prefix}-sheen`);
+                el.style.removeProperty(`--${prefix}-glow`);
                 return;
             }
             const { r1, g1, b1, r2, g2, b2 } = tint;
-            box.style.setProperty('--alb-c1', `rgba(${r1}, ${g1}, ${b1}, 0.34)`);
-            box.style.setProperty('--alb-c2', `rgba(${r2}, ${g2}, ${b2}, 0.24)`);
-            box.style.setProperty('--alb-border', `rgba(${Math.min(255, r1 + 65)}, ${Math.min(255, g1 + 65)}, ${Math.min(255, b1 + 65)}, 0.36)`);
-            box.style.setProperty('--alb-sheen', `rgba(${Math.min(255, r1 + 85)}, ${Math.min(255, g1 + 85)}, ${Math.min(255, b1 + 85)}, 0.68)`);
-            box.style.setProperty('--alb-glow', `rgba(${r1}, ${g1}, ${b1}, 0.28)`);
+            el.style.setProperty(`--${prefix}-c1`, `rgba(${r1}, ${g1}, ${b1}, 0.34)`);
+            el.style.setProperty(`--${prefix}-c2`, `rgba(${r2}, ${g2}, ${b2}, 0.24)`);
+            el.style.setProperty(`--${prefix}-border`, `rgba(${Math.min(255, r1 + 65)}, ${Math.min(255, g1 + 65)}, ${Math.min(255, b1 + 65)}, 0.36)`);
+            el.style.setProperty(`--${prefix}-sheen`, `rgba(${Math.min(255, r1 + 85)}, ${Math.min(255, g1 + 85)}, ${Math.min(255, b1 + 85)}, 0.68)`);
+            el.style.setProperty(`--${prefix}-glow`, `rgba(${r1}, ${g1}, ${b1}, 0.28)`);
         }
 
-        function applyAlbumModalGlassTint(coverUrl) {
+        function extractImageGlassTint(coverUrl, onDone) {
             const key = coverUrl || '';
-            const seq = ++albumTintSeq;
             if (!key) {
-                setAlbumModalTintVars(null);
+                onDone(null);
                 return;
             }
             if (albumTintCache.has(key)) {
-                setAlbumModalTintVars(albumTintCache.get(key));
+                onDone(albumTintCache.get(key));
                 return;
             }
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => {
-                if (seq !== albumTintSeq) return;
                 try {
                     const c = document.createElement('canvas');
                     c.width = 12;
@@ -1735,7 +1806,7 @@
                     }
                     if (n1 + n2 < 6) {
                         albumTintCache.set(key, null);
-                        setAlbumModalTintVars(null);
+                        onDone(null);
                         return;
                     }
                     const lift = (v, n) => Math.min(255, Math.round((v / n) * 1.16));
@@ -1747,18 +1818,33 @@
                     const cb2 = n2 >= 3 ? lift(b2, n2) : Math.min(255, Math.round(cb1 * 0.72 + 95));
                     const tint = { r1: cr1, g1: cg1, b1: cb1, r2: cr2, g2: cg2, b2: cb2 };
                     albumTintCache.set(key, tint);
-                    setAlbumModalTintVars(tint);
+                    onDone(tint);
                 } catch (e) {
                     albumTintCache.set(key, null);
-                    setAlbumModalTintVars(null);
+                    onDone(null);
                 }
             };
             img.onerror = () => {
-                if (seq !== albumTintSeq) return;
                 albumTintCache.set(key, null);
-                setAlbumModalTintVars(null);
+                onDone(null);
             };
             img.src = key;
+        }
+
+        function applyAlbumModalGlassTint(coverUrl) {
+            const seq = ++albumTintSeq;
+            extractImageGlassTint(coverUrl, (tint) => {
+                if (seq !== albumTintSeq) return;
+                applyTintVarsToElement(document.querySelector('#albumModal .modal'), 'alb', tint);
+            });
+        }
+
+        function applyArtistHeroGlassTint(coverUrl) {
+            const seq = ++artistTintSeq;
+            extractImageGlassTint(coverUrl, (tint) => {
+                if (seq !== artistTintSeq) return;
+                applyTintVarsToElement(document.getElementById('artistHeroCard'), 'art', tint);
+            });
         }
 
         function closeAlbumModal() {
@@ -1798,6 +1884,21 @@
         });
 
         document.getElementById('artistDetailContent').addEventListener('click', (e) => {
+            if (e.target.closest('#playArtistAllBtn')) {
+                if (currentArtistQueue.length > 0 && window.AmethystPlayer) {
+                    window.AmethystPlayer.setShuffle(false);
+                    window.AmethystPlayer.playTrack(currentArtistQueue[0], currentArtistQueue);
+                }
+                return;
+            }
+            if (e.target.closest('#shuffleArtistAllBtn')) {
+                if (currentArtistQueue.length > 0 && window.AmethystPlayer) {
+                    window.AmethystPlayer.setShuffle(true);
+                    const idx = Math.floor(Math.random() * currentArtistQueue.length);
+                    window.AmethystPlayer.playTrack(currentArtistQueue[idx], currentArtistQueue);
+                }
+                return;
+            }
             const card = e.target.closest('.album-card[data-album-id]');
             if (card) showAlbumModal(Number(card.getAttribute('data-album-id')));
         });
