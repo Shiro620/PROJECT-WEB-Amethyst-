@@ -715,13 +715,49 @@ async function downloadCoverFromUrl(thumbUrl) {
     }
 }
 
-async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
+function parseCatalogDurationSec(raw) {
+    if (typeof raw === 'number' && Number.isFinite(raw)) return Math.round(raw);
+    if (typeof raw !== 'string') return 0;
+    const parts = raw.trim().split(':').map(Number);
+    if (parts.some(n => !Number.isFinite(n) || n < 0)) return 0;
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    return 0;
+}
+
+function isTruncatedPreviewDownload(dl, expectedDurationSec = 0) {
+    const info = (dl && dl.info) || {};
+    const extractor = String(info.extractor || info.extractor_key || '').toLowerCase();
+    const formatId = String(info.format_id || '').toLowerCase();
+    const duration = Math.round(Number(dl.actualDuration || info.duration || 0));
+    const size = Number(dl.size || 0);
+
+    // SoundCloud Go+ отдаёт 30-сек MP3 превью (~476 КБ) с format_id *preview*
+    if (extractor.includes('soundcloud')) {
+        if (formatId.includes('preview')) return true;
+        if (duration >= 28 && duration <= 32 && size > 0 && size < 540000) return true;
+    }
+
+    // Если в каталоге трек длиннее минуты, а скачался 30-секундный фрагмент — это превью/обрывок
+    if (expectedDurationSec >= 60 && duration > 0 && duration <= 35 && duration < expectedDurationSec * 0.45) {
+        return true;
+    }
+
+    return false;
+}
+
+async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false, options = {}) {
     const runner = await resolveYtDlpRunner({ autoInstall: true });
     if (!runner) {
         const err = new Error('Утилита yt-dlp не найдена и не удалось установить её автоматически. Установите вручную: pip install yt-dlp');
         err.status = 503;
         throw err;
     }
+
+    const expectedDurationSec = Math.max(0, Number(options.expectedDurationSec) || 0);
+    const minDurationSec = !isDirectUrl && expectedDurationSec >= 60
+        ? Math.min(45, Math.max(36, Math.floor(expectedDurationSec * 0.35)))
+        : 0;
 
     const filePrefix = `yt-${Date.now()}-${Math.round(Math.random() * 1e9)}`;
     const outTemplate = path.join(UPLOADS_DIR, `${filePrefix}.%(ext)s`);
@@ -736,7 +772,10 @@ async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
         '-o', outTemplate
     ];
     if (!isDirectUrl) {
-        args.push('--match-filter', 'duration < 1200');
+        const filterExpr = minDurationSec > 0
+            ? `duration >= ${minDurationSec} & duration < 1200`
+            : 'duration < 1200';
+        args.push('--match-filter', filterExpr);
     }
     args.push(targetSpec);
 
@@ -776,6 +815,14 @@ async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
         }
 
         const stat = await fs.promises.stat(savedPath);
+        let actualDuration = Math.round(Number(info.duration) || 0);
+        try {
+            const parsed = await mm.parseFile(savedPath);
+            if (parsed.format && parsed.format.duration) {
+                actualDuration = Math.round(parsed.format.duration);
+            }
+        } catch (e) {}
+
         const extMimeMap = {
             '.m4a': 'audio/mp4',
             '.mp3': 'audio/mpeg',
@@ -787,13 +834,21 @@ async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
             '.wav': 'audio/wav'
         };
 
-        return {
+        const result = {
             filepath: savedPath,
             filename: path.basename(savedPath),
             size: stat.size,
             mimetype: extMimeMap[ext] || 'audio/mp4',
+            actualDuration,
             info
         };
+
+        if (!isDirectUrl && isTruncatedPreviewDownload(result, expectedDurationSec)) {
+            safeUnlink(savedPath);
+            throw new Error('Источник вернул только 30-секундное превью вместо полной версии трека.');
+        }
+
+        return result;
     } catch (err) {
         // Чистим временные/недокачанные файлы при ошибке
         try {
@@ -817,12 +872,12 @@ async function downloadAudioWithYtDlp(targetSpec, isDirectUrl = false) {
     }
 }
 
-async function downloadAudioWithFallback(candidates) {
+async function downloadAudioWithFallback(candidates, options = {}) {
     let lastErr = null;
     for (const spec of candidates) {
         if (!spec || !spec.target) continue;
         try {
-            return await downloadAudioWithYtDlp(spec.target, Boolean(spec.isDirectUrl));
+            return await downloadAudioWithYtDlp(spec.target, Boolean(spec.isDirectUrl), options);
         } catch (err) {
             lastErr = err;
             // Если утилита вообще не установлена — дальше пробовать бессмысленно
@@ -880,14 +935,16 @@ app.post('/api/tracks/:id/download', async (req, res, next) => {
             const cleanTitle = (track.title || '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim() || track.title;
             const baseQ = `${track.artist_name} - ${cleanTitle}`.trim();
             const plainQ = `${track.artist_name} ${cleanTitle}`.trim();
-            // Каскад источников: YouTube (audio) → SoundCloud (обходит SafeSearch/18+ цензуру YouTube) → обычный YouTube
+            const expectedDurationSec = parseCatalogDurationSec(track.duration);
+            // Каскад источников: сначала полные версии YouTube (audio / обычный / Topic), и только потом SoundCloud (с отсевом 30-сек Go+ превью)
             const dl = await downloadAudioWithFallback([
                 { target: `ytsearch1:${baseQ} audio`, isDirectUrl: false },
-                { target: `scsearch1:${plainQ}`, isDirectUrl: false },
-                { target: `ytsearch1:${plainQ}`, isDirectUrl: false }
-            ]);
+                { target: `ytsearch1:${plainQ}`, isDirectUrl: false },
+                { target: `ytsearch1:${baseQ} topic`, isDirectUrl: false },
+                { target: `scsearch1:${plainQ}`, isDirectUrl: false }
+            ], { expectedDurationSec });
 
-            let duration = Math.round(Number(dl.info.duration) || 0);
+            let duration = dl.actualDuration || Math.round(Number(dl.info.duration) || 0);
             try {
                 const parsed = await mm.parseFile(dl.filepath);
                 if (parsed.format && parsed.format.duration) {
@@ -957,6 +1014,7 @@ app.post('/api/user-tracks/import-yt', async (req, res, next) => {
         const dl = isUrl
             ? await downloadAudioWithYtDlp(rawQuery, true)
             : await downloadAudioWithFallback([
+                { target: `ytsearch1:${rawQuery} audio`, isDirectUrl: false },
                 { target: `ytsearch1:${rawQuery}`, isDirectUrl: false },
                 { target: `scsearch1:${rawQuery}`, isDirectUrl: false }
             ]);

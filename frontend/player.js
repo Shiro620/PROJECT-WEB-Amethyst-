@@ -585,7 +585,39 @@
         .bbp-queue-head-actions {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+        }
+
+        .bbp-queue-xfade {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            color: rgba(226, 218, 245, 0.76);
+            font-size: 0.76em;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+            font-variant-numeric: tabular-nums;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .bbp-queue-xfade:hover {
+            background: rgba(168, 85, 247, 0.16);
+            border-color: rgba(216, 180, 254, 0.30);
+            color: #fff;
+        }
+
+        .bbp-queue-xfade.active {
+            background: rgba(139, 92, 246, 0.22);
+            border-color: rgba(216, 180, 254, 0.34);
+            color: #f3e8ff;
         }
 
         .bbp-queue-clear {
@@ -1093,6 +1125,19 @@
     // ==================== Состояние аудио-движка ====================
 
     let audio = null;
+    let standbyAudio = null;
+    const CROSSFADE_STEPS = [0, 3, 5, 8];
+    let crossfadeSec = 3;
+    let isCrossfading = false;
+    let crossfadeTimerId = null;
+    let crossfadeOutAudio = null;
+    let crossfadeTriggeredKey = '';
+    let preloadedKey = '';
+    let lastManualSeekAt = 0;
+    const previewPrefetchInFlight = new Set();
+    const silenceBoundsCache = new Map(); // url -> { startSec, endSec, duration }
+    const silenceAnalyzeInFlight = new Set();
+    let silenceAudioCtx = null;
     let queue = [];
     let currentIndex = -1;
     let currentTrack = null;
@@ -1167,6 +1212,7 @@
             isMuted,
             isShuffle,
             repeatMode,
+            crossfadeSec,
             queueSource: isCatalogQueue ? 'catalog' : 'user',
             queue: isCatalogQueue ? queue.slice(0, 100).map(serializeTrackForStorage) : undefined
         };
@@ -1206,6 +1252,7 @@
             isLoading: isLoadingPreview,
             isShuffle,
             repeatMode,
+            crossfadeSec,
             volume: isMuted ? 0 : volumeState,
             rawVolume: volumeState,
             isMuted,
@@ -1525,6 +1572,12 @@
         cancelVolumeFade();
         if (!audio) return;
         if (wasFadingOut && !audio.paused) audio.pause();
+        if (isCrossfading) {
+            const target = getTargetVolume();
+            if (audio.volume > target) audio.volume = target;
+            if (crossfadeOutAudio && crossfadeOutAudio.volume > target) crossfadeOutAudio.volume = target;
+            return;
+        }
         audio.volume = getTargetVolume();
     }
 
@@ -1568,6 +1621,7 @@
     }
 
     function fadeOutAndPause(durationMs = 175) {
+        stopCrossfade(true);
         if (!audio || audio.paused) {
             cancelVolumeFade();
             return;
@@ -1597,6 +1651,290 @@
         });
     }
 
+    function updateCrossfadeBtnUI() {
+        if (!dom.queueXfade) return;
+        const enabled = crossfadeSec > 0;
+        dom.queueXfade.classList.toggle('active', enabled);
+        const lbl = dom.queueXfade.querySelector('.bbp-xfade-val');
+        if (lbl) lbl.textContent = enabled ? `${crossfadeSec}с` : 'Выкл';
+        dom.queueXfade.title = enabled
+            ? `Кроссфейд между треками: ${crossfadeSec} сек (нажмите для смены)`
+            : 'Кроссфейд выключен (нажмите, чтобы включить)';
+    }
+
+    function getUpcomingTrackInfo() {
+        if (sleepMode === 'track' || repeatMode === 'one' || !queue || queue.length === 0) return null;
+        if (currentIndex >= 0 && currentIndex + 1 < queue.length) {
+            return { index: currentIndex + 1, track: queue[currentIndex + 1] };
+        }
+        if (repeatMode === 'all' && queue.length > 0 && !isShuffle) {
+            return { index: 0, track: queue[0] };
+        }
+        return null;
+    }
+
+    function clearPreloadedStandby() {
+        if (isCrossfading || !standbyAudio) return;
+        preloadedKey = '';
+        if (standbyAudio.getAttribute('data-src')) {
+            try { standbyAudio.pause(); } catch (e) {}
+            standbyAudio.volume = 0;
+            standbyAudio.removeAttribute('src');
+            standbyAudio.removeAttribute('data-src');
+            try { standbyAudio.load(); } catch (e) {}
+        }
+    }
+
+    function stopCrossfade(stopOutgoing = true) {
+        if (crossfadeTimerId) {
+            clearInterval(crossfadeTimerId);
+            crossfadeTimerId = null;
+        }
+        if (crossfadeOutAudio) {
+            if (stopOutgoing) {
+                try { crossfadeOutAudio.pause(); } catch (e) {}
+                crossfadeOutAudio.volume = 0;
+                crossfadeOutAudio.removeAttribute('src');
+                crossfadeOutAudio.removeAttribute('data-src');
+                try { crossfadeOutAudio.load(); } catch (e) {}
+            }
+            crossfadeOutAudio = null;
+        }
+        isCrossfading = false;
+    }
+
+    function getSilenceBounds(url) {
+        return url ? (silenceBoundsCache.get(url) || null) : null;
+    }
+
+    // Определяем реальное начало и конец звучания для локальных треков (/uploads/),
+    // чтобы не ждать 3–6 секунд пустой тишины в аутро/интро перед переходом
+    function analyzeTrackSilence(url) {
+        if (!url || !url.startsWith('/uploads/')) return;
+        if (silenceBoundsCache.has(url) || silenceAnalyzeInFlight.has(url)) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        silenceAnalyzeInFlight.add(url);
+        fetch(url)
+            .then(res => {
+                if (!res.ok) throw new Error('fetch failed');
+                const len = Number(res.headers.get('content-length') || 0);
+                if (len > 22 * 1024 * 1024) throw new Error('too large');
+                return res.arrayBuffer();
+            })
+            .then(buf => {
+                if (!silenceAudioCtx) silenceAudioCtx = new AudioCtx();
+                return silenceAudioCtx.decodeAudioData(buf);
+            })
+            .then(audioBuf => {
+                const dur = audioBuf.duration;
+                if (!Number.isFinite(dur) || dur < 15) return;
+                const sr = audioBuf.sampleRate;
+                const data = audioBuf.getChannelData(0);
+                const win = Math.max(256, Math.floor(sr * 0.05)); // 50ms окно
+
+                const windowRms = (offset) => {
+                    const end = Math.min(data.length, offset + win);
+                    let sum = 0;
+                    const step = 4;
+                    let count = 0;
+                    for (let i = offset; i < end; i += step) {
+                        const s = data[i];
+                        sum += s * s;
+                        count++;
+                    }
+                    return count > 0 ? Math.sqrt(sum / count) : 0;
+                };
+
+                // 1. Обрезаем только полную цифровую тишину в самом начале (< -46 dB, максимум 4.5с)
+                const maxStartSamples = Math.min(data.length, Math.floor(sr * 4.5));
+                let startSec = 0;
+                for (let pos = 0; pos < maxStartSamples; pos += win) {
+                    if (windowRms(pos) > 0.005) {
+                        startSec = Math.max(0, (pos / sr) - 0.08);
+                        break;
+                    }
+                }
+
+                // 2. Ищем, где реально заканчивается слышимый звук в конце трека (< -35 dB, до 14с от конца)
+                const minEndSamples = Math.max(0, data.length - Math.floor(sr * 14));
+                let endSec = dur;
+                for (let pos = Math.max(0, data.length - win); pos >= minEndSamples; pos -= win) {
+                    if (windowRms(pos) > 0.018) {
+                        endSec = Math.min(dur, ((pos + win) / sr) + 0.15);
+                        break;
+                    }
+                }
+                if (endSec <= startSec + 10) endSec = dur;
+
+                if (silenceBoundsCache.size >= 60) {
+                    const firstKey = silenceBoundsCache.keys().next().value;
+                    if (firstKey) silenceBoundsCache.delete(firstKey);
+                }
+                silenceBoundsCache.set(url, { startSec, endSec, duration: dur });
+            })
+            .catch(() => {})
+            .finally(() => {
+                silenceAnalyzeInFlight.delete(url);
+            });
+    }
+
+    function preloadNextTrack(force = false) {
+        if (isCrossfading || !standbyAudio || !currentTrack) return;
+        const upcoming = getUpcomingTrackInfo();
+        if (!upcoming || !upcoming.track) return;
+
+        const nextTrack = upcoming.track;
+        const upKey = getTrackKey(nextTrack, upcoming.index);
+
+        // Если следующий трек — превью из каталога, заранее резолвим его URL
+        if (!nextTrack.url && !nextTrack.filename && nextTrack.previewEndpoint) {
+            const ep = nextTrack.previewEndpoint;
+            if (previewPrefetchInFlight.has(ep)) return;
+            previewPrefetchInFlight.add(ep);
+            fetch(ep)
+                .then(r => (r.ok ? r.json() : null))
+                .then(data => {
+                    if (data && data.url) {
+                        nextTrack.url = data.url;
+                        nextTrack.source = data.source || 'preview';
+                        if (data.duration && !nextTrack.duration) nextTrack.duration = data.duration;
+                        preloadNextTrack(true);
+                    }
+                })
+                .catch(() => {})
+                .finally(() => previewPrefetchInFlight.delete(ep));
+            return;
+        }
+
+        const url = getTrackUrl(nextTrack);
+        if (!url) return;
+        analyzeTrackSilence(url);
+        if (!force && preloadedKey === upKey && standbyAudio.getAttribute('data-src') === url) return;
+
+        preloadedKey = upKey;
+        try { standbyAudio.pause(); } catch (e) {}
+        standbyAudio.preload = 'auto';
+        standbyAudio.volume = 0;
+        standbyAudio.setAttribute('data-src', url);
+        standbyAudio.src = url;
+        try { standbyAudio.load(); } catch (e) {}
+    }
+
+    function recordTrackPlay(track) {
+        if (!track || !track.id || isCatalogLikeTrack(track)) return;
+        const playedId = track.id;
+        fetch(`/api/user-tracks/${playedId}/play`, { method: 'POST' })
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => {
+                if (d && typeof d.play_count === 'number') {
+                    if (currentTrack && Number(currentTrack.id) === Number(playedId)) {
+                        currentTrack.play_count = d.play_count;
+                        currentTrack.last_played_at = d.last_played_at;
+                    }
+                    window.dispatchEvent(new CustomEvent('amethyst:trackplay', {
+                        detail: { id: playedId, play_count: d.play_count, last_played_at: d.last_played_at }
+                    }));
+                }
+            })
+            .catch(() => {});
+    }
+
+    function startCrossfadeToUpcoming(upcoming) {
+        if (!upcoming || !upcoming.track || isCrossfading || !audio || !standbyAudio) return false;
+        const fileUrl = getTrackUrl(upcoming.track);
+        if (!fileUrl) return false;
+
+        const mySeq = ++playRequestSeq;
+        cancelVolumeFade();
+        isCrossfading = true;
+
+        const outAudio = audio;
+        const inAudio = standbyAudio;
+
+        if (inAudio.getAttribute('data-src') !== fileUrl) {
+            inAudio.preload = 'auto';
+            inAudio.setAttribute('data-src', fileUrl);
+            inAudio.src = fileUrl;
+        }
+        const nextBounds = getSilenceBounds(fileUrl);
+        const startOffset = (nextBounds && nextBounds.startSec > 0.08) ? nextBounds.startSec : 0;
+        try { inAudio.currentTime = startOffset; } catch (e) {}
+        const initTarget = getTargetVolume();
+        inAudio.volume = Math.max(0, Math.min(1, initTarget * 0.16));
+
+        // Переключаем активную деку на новый трек
+        audio = inAudio;
+        standbyAudio = outAudio;
+        crossfadeOutAudio = outAudio;
+        preloadedKey = '';
+
+        currentIndex = upcoming.index;
+        currentTrack = upcoming.track;
+        shufflePlayedIds.add(getTrackKey(currentTrack, currentIndex));
+        isLoadingPreview = false;
+        pendingSeekTime = 0;
+        crossfadeTriggeredKey = '';
+
+        updateTrackUI(currentTrack);
+        saveState();
+        emit('amethyst:trackchange');
+        emit('amethyst:statechange');
+        recordTrackPlay(currentTrack);
+        analyzeTrackSilence(fileUrl);
+
+        const outUrl = outAudio.getAttribute('data-src') || '';
+        const outBounds = getSilenceBounds(outUrl);
+        const outEffectiveEnd = (outBounds && outBounds.endSec > 10 && Number.isFinite(outAudio.duration) && outBounds.endSec < outAudio.duration)
+            ? outBounds.endSec
+            : (Number.isFinite(outAudio.duration) && outAudio.duration > 0 ? outAudio.duration : crossfadeSec);
+        const outRem = Math.max(0.45, outEffectiveEnd - outAudio.currentTime);
+        const fadeMs = Math.max(600, Math.min(crossfadeSec * 1000, outRem * 1000));
+        const startOutVol = Number.isFinite(outAudio.volume) ? outAudio.volume : getTargetVolume();
+
+        inAudio.play().then(() => {
+            if (mySeq !== playRequestSeq || !isCrossfading) return;
+            if (startOffset > 0.08 && inAudio.currentTime < startOffset - 0.1) {
+                try { inAudio.currentTime = startOffset; } catch (e) {}
+            }
+            const startTime = performance.now();
+            crossfadeTimerId = setInterval(() => {
+                if (mySeq !== playRequestSeq || !isCrossfading) {
+                    if (crossfadeTimerId) { clearInterval(crossfadeTimerId); crossfadeTimerId = null; }
+                    return;
+                }
+                const p = Math.min(1, (performance.now() - startTime) / fadeMs);
+                const target = getTargetVolume();
+                // Входящий трек быстро набирает полную громкость в первые 42% перехода (без «ямы» тишины),
+                // а уходящий мягко растворяется под ним по косинусной кривой
+                const inProgress = Math.min(1, p / 0.42);
+                const inScale = 0.16 + 0.84 * Math.sin(inProgress * Math.PI * 0.5);
+                const outScale = Math.cos(p * Math.PI * 0.5);
+                outAudio.volume = Math.max(0, Math.min(1, Math.min(startOutVol, target) * outScale));
+                inAudio.volume = Math.max(0, Math.min(1, target * inScale));
+
+                if (p >= 1 || outAudio.ended || outAudio.paused) {
+                    clearInterval(crossfadeTimerId);
+                    crossfadeTimerId = null;
+                    try { outAudio.pause(); } catch (e) {}
+                    outAudio.volume = 0;
+                    outAudio.removeAttribute('src');
+                    outAudio.removeAttribute('data-src');
+                    try { outAudio.load(); } catch (e) {}
+                    inAudio.volume = getTargetVolume();
+                    crossfadeOutAudio = null;
+                    isCrossfading = false;
+                }
+            }, 35);
+        }).catch(() => {
+            stopCrossfade(true);
+            if (audio) audio.volume = getTargetVolume();
+        });
+
+        return true;
+    }
+
     function loadTrackAudio(track, seekSec = 0) {
         if (!audio || !track) return;
         const url = getTrackUrl(track);
@@ -1609,6 +1947,7 @@
             audio.currentTime = Math.min(pendingSeekTime, audio.duration);
             pendingSeekTime = 0;
         }
+        analyzeTrackSilence(url);
     }
 
     // ==================== DOM парящего мини-плеера и очереди ====================
@@ -1674,6 +2013,10 @@
             <div class="bbp-queue-head">
                 <span>Очередь <span class="bbp-queue-count" id="bbpQueueCount"></span></span>
                 <div class="bbp-queue-head-actions">
+                    <button type="button" class="bbp-queue-xfade" id="bbpCrossfadeBtn" title="Кроссфейд между треками" aria-label="Кроссфейд">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4c3 0 5 10 8 10h8"/><path d="M2 17h4c3 0 5-10 8-10h8"/></svg>
+                        <span class="bbp-xfade-val">3с</span>
+                    </button>
                     <button type="button" class="bbp-queue-clear" id="bbpQueueClear" title="Очистить очередь">Очистить</button>
                     <button type="button" class="bbp-queue-close" id="bbpQueueClose" aria-label="Закрыть очередь">×</button>
                 </div>
@@ -1685,6 +2028,8 @@
     function initPlayerLogic() {
         audio = new Audio();
         audio.preload = 'metadata';
+        standbyAudio = new Audio();
+        standbyAudio.preload = 'auto';
 
         dom = {
             progressWrap: document.getElementById('bbpProgressWrap'),
@@ -1706,82 +2051,142 @@
             queueBtn: document.getElementById('bbpQueueBtn'),
             queueCount: document.getElementById('bbpQueueCount'),
             queuePopover: document.getElementById('bbpQueuePopover'),
+            queueXfade: document.getElementById('bbpCrossfadeBtn'),
             queueClear: document.getElementById('bbpQueueClear'),
             queueClose: document.getElementById('bbpQueueClose'),
             queueList: document.getElementById('bbpQueueList')
         };
 
-        audio.addEventListener('loadedmetadata', () => {
-            if (pendingSeekTime > 0 && Number.isFinite(audio.duration) && audio.duration > 0) {
-                audio.currentTime = Math.min(pendingSeekTime, Math.max(0, audio.duration - 0.25));
-                pendingSeekTime = 0;
-            }
-            updateProgressUI();
-            emit('amethyst:timeupdate');
-            emit('amethyst:statechange');
-        });
-
-        audio.addEventListener('timeupdate', () => {
-            if (!isDragging) {
+        function attachDeckListeners(deck) {
+            deck.addEventListener('loadedmetadata', () => {
+                if (deck !== audio) return;
+                if (pendingSeekTime > 0 && Number.isFinite(deck.duration) && deck.duration > 0) {
+                    deck.currentTime = Math.min(pendingSeekTime, Math.max(0, deck.duration - 0.25));
+                    pendingSeekTime = 0;
+                }
                 updateProgressUI();
                 emit('amethyst:timeupdate');
-            }
-        });
+                emit('amethyst:statechange');
+            });
 
-        audio.addEventListener('ended', () => {
-            if (sleepMode === 'track') {
-                clearSleepTimer(false);
+            deck.addEventListener('timeupdate', () => {
+                if (deck !== audio) return;
+                if (!isDragging) {
+                    updateProgressUI();
+                    emit('amethyst:timeupdate');
+                }
+                const dur = deck.duration;
+                if (Number.isFinite(dur) && dur > 0 && isPlayingState && !deck.paused && !isDragging && !isFadingOutToPause) {
+                    const curUrl = deck.getAttribute('data-src') || '';
+                    const bounds = getSilenceBounds(curUrl);
+                    const effectiveEnd = (bounds && bounds.endSec > 10 && bounds.endSec < dur) ? bounds.endSec : dur;
+                    const effectiveRemaining = effectiveEnd - deck.currentTime;
+                    const sinceSeek = Date.now() - lastManualSeekAt;
+
+                    // Предзагружаем и анализируем следующий трек за ~18 секунд до реального конца звучания
+                    if (effectiveRemaining <= Math.max(18, crossfadeSec + 12)) {
+                        preloadNextTrack(false);
+                    }
+
+                    const runKey = `${getTrackKey(currentTrack, currentIndex)}:${playRequestSeq}`;
+                    if (
+                        crossfadeSec > 0 &&
+                        !isCrossfading &&
+                        dur >= Math.max(20, crossfadeSec * 2 + 4) &&
+                        effectiveRemaining <= crossfadeSec &&
+                        effectiveRemaining > -3 &&
+                        sinceSeek > 700
+                    ) {
+                        if (crossfadeTriggeredKey !== runKey) {
+                            const upcoming = getUpcomingTrackInfo();
+                            if (upcoming && upcoming.track && getTrackUrl(upcoming.track)) {
+                                crossfadeTriggeredKey = runKey;
+                                startCrossfadeToUpcoming(upcoming);
+                            }
+                        }
+                    } else if (
+                        crossfadeSec === 0 &&
+                        !isCrossfading &&
+                        sleepMode !== 'track' &&
+                        repeatMode !== 'one' &&
+                        (dur - effectiveEnd) >= 0.7 &&
+                        effectiveRemaining <= 0.15 &&
+                        sinceSeek > 1200
+                    ) {
+                        // Даже без кроссфейда не ждём 4–8 секунд пустой тишины в конце файла
+                        if (crossfadeTriggeredKey !== runKey) {
+                            const upcoming = getUpcomingTrackInfo();
+                            if (upcoming && upcoming.track) {
+                                crossfadeTriggeredKey = runKey;
+                                playerAPI._advanceOnEnd();
+                            }
+                        }
+                    }
+                }
+            });
+
+            deck.addEventListener('ended', () => {
+                if (deck !== audio) return;
+                if (sleepMode === 'track') {
+                    clearSleepTimer(false);
+                    isPlayingState = false;
+                    updatePlayButtonIcon();
+                    if (dom.coverEl) dom.coverEl.classList.remove('playing');
+                    showToast('Таймер сна: воспроизведение остановлено', 'info');
+                    emit('amethyst:statechange');
+                    return;
+                }
+                if (repeatMode === 'one') {
+                    deck.currentTime = 0;
+                    deck.play().catch(() => {});
+                    return;
+                }
+                playerAPI._advanceOnEnd();
+            });
+
+            deck.addEventListener('play', () => {
+                if (deck !== audio) return;
+                isPlayingState = true;
+                updatePlayButtonIcon();
+                if (dom.coverEl) dom.coverEl.classList.add('playing');
+                if ('mediaSession' in navigator) {
+                    try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+                }
+                renderQueueList();
+                emit('amethyst:play');
+                emit('amethyst:statechange');
+                window.dispatchEvent(new CustomEvent('burmalda:play', { detail: { track: currentTrack } }));
+            });
+
+            deck.addEventListener('pause', () => {
+                if (deck !== audio) return;
                 isPlayingState = false;
                 updatePlayButtonIcon();
                 if (dom.coverEl) dom.coverEl.classList.remove('playing');
-                showToast('Таймер сна: воспроизведение остановлено', 'info');
+                if ('mediaSession' in navigator) {
+                    try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+                }
+                saveState();
+                renderQueueList();
+                emit('amethyst:pause');
                 emit('amethyst:statechange');
-                return;
-            }
-            if (repeatMode === 'one') {
-                audio.currentTime = 0;
-                audio.play().catch(() => {});
-                return;
-            }
-            playerAPI._advanceOnEnd();
-        });
+                window.dispatchEvent(new CustomEvent('burmalda:pause', { detail: { track: currentTrack } }));
+            });
 
-        audio.addEventListener('play', () => {
-            isPlayingState = true;
-            updatePlayButtonIcon();
-            if (dom.coverEl) dom.coverEl.classList.add('playing');
-            if ('mediaSession' in navigator) {
-                try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
-            }
-            renderQueueList();
-            emit('amethyst:play');
-            emit('amethyst:statechange');
-            window.dispatchEvent(new CustomEvent('burmalda:play', { detail: { track: currentTrack } }));
-        });
+            deck.addEventListener('error', () => {
+                if (deck !== audio) return;
+                isPlayingState = false;
+                isLoadingPreview = false;
+                updatePlayButtonIcon();
+                if (dom.coverEl) dom.coverEl.classList.remove('playing');
+                showToast('Не удалось воспроизвести аудиофайл', 'error');
+                emit('amethyst:error');
+                emit('amethyst:statechange');
+            });
+        }
 
-        audio.addEventListener('pause', () => {
-            isPlayingState = false;
-            updatePlayButtonIcon();
-            if (dom.coverEl) dom.coverEl.classList.remove('playing');
-            if ('mediaSession' in navigator) {
-                try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
-            }
-            saveState();
-            renderQueueList();
-            emit('amethyst:pause');
-            emit('amethyst:statechange');
-            window.dispatchEvent(new CustomEvent('burmalda:pause', { detail: { track: currentTrack } }));
-        });
-
-        audio.addEventListener('error', () => {
-            isPlayingState = false;
-            isLoadingPreview = false;
-            updatePlayButtonIcon();
-            if (dom.coverEl) dom.coverEl.classList.remove('playing');
-            showToast('Не удалось воспроизвести аудиофайл', 'error');
-            emit('amethyst:error');
-            emit('amethyst:statechange');
-        });
+        attachDeckListeners(audio);
+        attachDeckListeners(standbyAudio);
 
         function calcRatioFromEvent(e) {
             const rect = dom.progressWrap.getBoundingClientRect();
@@ -1869,6 +2274,13 @@
         });
 
         dom.queueClose.addEventListener('click', () => setQueueOpen(false));
+        if (dom.queueXfade) {
+            dom.queueXfade.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dom.queueXfade.blur();
+                playerAPI.cycleCrossfade();
+            });
+        }
         if (dom.queueClear) {
             dom.queueClear.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -2040,6 +2452,9 @@
             if (saved.repeatMode === 'all' || saved.repeatMode === 'one' || saved.repeatMode === 'none') {
                 repeatMode = saved.repeatMode;
             }
+            if (typeof saved.crossfadeSec === 'number' && Number.isFinite(saved.crossfadeSec)) {
+                crossfadeSec = Math.max(0, Math.min(12, Math.round(saved.crossfadeSec)));
+            }
             if (saved.track && (saved.track.url || saved.track.filename || saved.track.previewEndpoint)) {
                 currentTrack = saved.track;
                 pendingSeekTime = typeof saved.time === 'number' && saved.time > 0 ? saved.time : 0;
@@ -2074,6 +2489,7 @@
         applyAudioVolume();
         updateVolumeUI();
         updateModeButtonsUI();
+        updateCrossfadeBtnUI();
         updateTrackUI(currentTrack);
         emit('amethyst:statechange');
 
@@ -2165,6 +2581,8 @@
         playTrack: async function (track, trackList = null, _internal = {}) {
             if (!audio || !track) return;
             const mySeq = ++playRequestSeq;
+            stopCrossfade(true);
+            crossfadeTriggeredKey = '';
 
             if (Array.isArray(trackList)) {
                 originalQueue = trackList.slice();
@@ -2240,21 +2658,7 @@
             emit('amethyst:statechange');
 
             // Фиксируем время прослушивания и play_count
-            if (currentTrack && currentTrack.id && !isCatalogLikeTrack(currentTrack)) {
-                const playedId = currentTrack.id;
-                fetch(`/api/user-tracks/${playedId}/play`, { method: 'POST' })
-                    .then(r => (r.ok ? r.json() : null))
-                    .then(d => {
-                        if (d && typeof d.play_count === 'number') {
-                            if (currentTrack && Number(currentTrack.id) === Number(playedId)) {
-                                currentTrack.play_count = d.play_count;
-                                currentTrack.last_played_at = d.last_played_at;
-                            }
-                            window.dispatchEvent(new CustomEvent('amethyst:trackplay', { detail: { id: playedId, play_count: d.play_count, last_played_at: d.last_played_at } }));
-                        }
-                    })
-                    .catch(() => {});
-            }
+            recordTrackPlay(currentTrack);
 
             if (wasPlayingPrev) {
                 await fadeOutAsync(110);
@@ -2262,15 +2666,38 @@
             }
 
             cancelVolumeFade();
-            audio.setAttribute('data-src', fileUrl);
-            audio.src = fileUrl;
-            audio.currentTime = 0;
+            analyzeTrackSilence(fileUrl);
+            const trackBounds = getSilenceBounds(fileUrl);
+            const autoStartOffset = (_internal.isAutoAdvance && trackBounds && trackBounds.startSec > 0.08)
+                ? trackBounds.startSec
+                : 0;
+
+            // Если следующий трек уже предзагружен в standbyAudio — мгновенно переключаем деки без задержки на буферизацию
+            if (standbyAudio && standbyAudio.getAttribute('data-src') === fileUrl && standbyAudio.readyState >= 2) {
+                const oldAudio = audio;
+                audio = standbyAudio;
+                standbyAudio = oldAudio;
+                preloadedKey = '';
+                try { oldAudio.pause(); } catch (e) {}
+                oldAudio.volume = 0;
+                oldAudio.removeAttribute('src');
+                oldAudio.removeAttribute('data-src');
+                try { oldAudio.load(); } catch (e) {}
+                try { audio.currentTime = autoStartOffset; } catch (e) {}
+            } else {
+                clearPreloadedStandby();
+                audio.setAttribute('data-src', fileUrl);
+                audio.src = fileUrl;
+                pendingSeekTime = autoStartOffset;
+                audio.currentTime = autoStartOffset;
+            }
             const targetVol = getTargetVolume();
-            audio.volume = (!document.hidden && targetVol > 0) ? 0 : targetVol;
+            const fadeInMs = _internal.isAutoAdvance ? 55 : 160;
+            audio.volume = (!document.hidden && targetVol > 0) ? (targetVol * 0.2) : targetVol;
 
             audio.play().then(() => {
                 if (mySeq !== playRequestSeq) return;
-                fadeAudioVolume(getTargetVolume(), 200);
+                fadeAudioVolume(getTargetVolume(), fadeInMs);
             }).catch(err => {
                 if (audio) audio.volume = getTargetVolume();
                 if (err && err.name === 'NotAllowedError') {
@@ -2329,6 +2756,9 @@
         stop: function () {
             if (!audio) return;
             playRequestSeq++;
+            stopCrossfade(true);
+            clearPreloadedStandby();
+            crossfadeTriggeredKey = '';
             cancelVolumeFade();
             isLoadingPreview = false;
             audio.pause();
@@ -2412,11 +2842,18 @@
         },
 
         seekToTime: function (sec) {
+            lastManualSeekAt = Date.now();
             const dur = getDurationSeconds();
             const target = Math.max(0, dur > 0 ? Math.min(sec, dur) : sec);
             if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
                 audio.currentTime = target;
                 pendingSeekTime = 0;
+                const curUrl = audio.getAttribute('data-src') || '';
+                const bounds = getSilenceBounds(curUrl);
+                const effEnd = (bounds && bounds.endSec > 10 && bounds.endSec < audio.duration) ? bounds.endSec : audio.duration;
+                if (effEnd - target > crossfadeSec + 1.0) {
+                    crossfadeTriggeredKey = '';
+                }
             } else {
                 pendingSeekTime = target;
             }
@@ -2475,6 +2912,7 @@
 
             currentIndex = currentTrack ? queue.findIndex(t => isSameTrack(t, currentTrack)) : -1;
             if (currentTrack) shufflePlayedIds.add(getTrackKey(currentTrack, currentIndex));
+            clearPreloadedStandby();
             updateModeButtonsUI();
             renderQueueList();
             saveState();
@@ -2499,12 +2937,32 @@
             return this.setRepeat(nextMode);
         },
 
+        getCrossfade: () => crossfadeSec,
+
+        setCrossfade: function (sec) {
+            const val = Math.max(0, Math.min(12, Math.round(Number(sec) || 0)));
+            crossfadeSec = val;
+            updateCrossfadeBtnUI();
+            saveState();
+            emit('amethyst:statechange');
+            return crossfadeSec;
+        },
+
+        cycleCrossfade: function () {
+            const idx = CROSSFADE_STEPS.indexOf(crossfadeSec);
+            const nextVal = CROSSFADE_STEPS[(idx + 1) % CROSSFADE_STEPS.length];
+            this.setCrossfade(nextVal);
+            showToast(nextVal > 0 ? `Кроссфейд между треками: ${nextVal} сек` : 'Кроссфейд выключен', 'info');
+            return nextVal;
+        },
+
         setQueue: function (tracks) {
             const list = Array.isArray(tracks) ? tracks.slice() : [];
             originalQueue = list.slice();
             queue = isShuffle ? shuffleList(originalQueue, currentTrack) : list;
             if (currentTrack) currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
             else currentIndex = -1;
+            clearPreloadedStandby();
             renderQueueList();
             emit('amethyst:statechange');
         },
@@ -2522,6 +2980,7 @@
             } else if (currentTrack) {
                 currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
             }
+            clearPreloadedStandby();
             renderQueueList();
             saveState();
             emit('amethyst:statechange');
@@ -2531,6 +2990,7 @@
             queue = [];
             originalQueue = [];
             currentIndex = -1;
+            clearPreloadedStandby();
             renderQueueList();
             saveState();
             emit('amethyst:statechange');
@@ -2551,6 +3011,7 @@
             if (originalQueue.length > 0 && !originalQueue.some(t => isSameTrack(t, track))) {
                 originalQueue.push(track);
             }
+            clearPreloadedStandby();
             renderQueueList();
             saveState();
             emit('amethyst:statechange');
@@ -2566,6 +3027,7 @@
                 currentIndex = queue.findIndex(t => isSameTrack(t, currentTrack));
             }
             if (!isShuffle) originalQueue = queue.slice();
+            clearPreloadedStandby();
             renderQueueList();
             saveState();
             emit('amethyst:statechange');

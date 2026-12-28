@@ -858,11 +858,11 @@
             width: 42px;
             height: 42px;
             border-radius: 50%;
-            border: 1px solid rgba(233, 213, 255, 0.36);
-            background: linear-gradient(145deg, rgba(216, 180, 254, 0.24) 0%, rgba(139, 92, 246, 0.16) 55%, rgba(192, 132, 252, 0.22) 100%);
-            backdrop-filter: blur(20px) saturate(1.85);
-            -webkit-backdrop-filter: blur(20px) saturate(1.85);
-            box-shadow: 0 6px 20px rgba(10, 4, 28, 0.26), 0 0 18px rgba(168, 85, 247, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.44);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(18px) saturate(1.3);
+            -webkit-backdrop-filter: blur(18px) saturate(1.3);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             color: #ffffff;
             display: inline-flex;
             align-items: center;
@@ -872,22 +872,125 @@
         }
 
         .album-shuffle-btn:hover {
-            transform: scale(1.07);
-            background: linear-gradient(145deg, rgba(216, 180, 254, 0.40) 0%, rgba(139, 92, 246, 0.28) 55%, rgba(192, 132, 252, 0.38) 100%);
-            border-color: rgba(243, 232, 255, 0.62);
-            box-shadow: 0 8px 24px rgba(10, 4, 28, 0.32), 0 0 26px rgba(168, 85, 247, 0.46), inset 0 1px 1px rgba(255, 255, 255, 0.58);
+            transform: scale(1.05);
+            background: rgba(168, 85, 247, 0.20);
+            border-color: rgba(216, 180, 254, 0.34);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18);
             color: #fff;
+        }
+
+        .album-downloaded-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.11);
+            border: 1px solid rgba(52, 211, 153, 0.24);
+            color: #a7f3d0;
+            font-size: 0.88em;
+            font-weight: 500;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .album-downloaded-pill svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .album-dl-progress {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(12, 9, 24, 0.56);
+            backdrop-filter: blur(18px) saturate(1.3);
+            -webkit-backdrop-filter: blur(18px) saturate(1.3);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            animation: fadeIn 0.25s var(--ease-out);
+        }
+
+        .album-dl-progress-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.83em;
+        }
+
+        .album-dl-progress-text {
+            color: rgba(243, 237, 255, 0.88);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+
+        .album-dl-progress-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .album-dl-progress-pct {
+            color: #d8b4fe;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .album-dl-cancel-btn {
+            background: rgba(244, 63, 94, 0.14);
+            border: 1px solid rgba(251, 113, 133, 0.26);
+            color: #fecdd3;
+            font-family: inherit;
+            font-size: 0.9em;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .album-dl-cancel-btn:hover:not(:disabled) {
+            background: rgba(244, 63, 94, 0.26);
+            border-color: rgba(253, 164, 175, 0.48);
+            color: #fff;
+        }
+
+        .album-dl-cancel-btn:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+
+        .album-dl-progress-bar {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.09);
+            overflow: hidden;
+        }
+
+        .album-dl-progress-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #7c3aed 0%, #a855f7 55%, #d8b4fe 100%);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+            transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .track-dl-btn {
             width: 32px;
             height: 32px;
             border-radius: 999px;
-            border: 1px solid rgba(233, 213, 255, 0.30);
-            background: linear-gradient(145deg, rgba(216, 180, 254, 0.20), rgba(139, 92, 246, 0.14));
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.30);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
             color: #e9d5ff;
             display: inline-flex;
             align-items: center;
@@ -899,9 +1002,8 @@
         }
 
         .track-dl-btn:hover:not(:disabled) {
-            background: linear-gradient(145deg, rgba(216, 180, 254, 0.38), rgba(139, 92, 246, 0.28));
-            border-color: rgba(243, 232, 255, 0.58);
-            box-shadow: 0 0 18px rgba(168, 85, 247, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+            background: rgba(168, 85, 247, 0.20);
+            border-color: rgba(216, 180, 254, 0.36);
             color: #fff;
             transform: translateY(-1px);
         }
@@ -1132,10 +1234,13 @@
 
         let allArtists = [];
         let currentAlbumQueue = [];
+        let currentAlbumId = null;
+        let currentAlbumTitle = '';
+        let currentArtistName = '';
+        let currentArtistTotalCatalog = 0;
         let activeModalToken = 0;
-        let albumBulkDownloading = false;
-        let albumBulkCancel = false;
-        const inFlightTrackDownloads = new Set();
+        const inFlightTrackDownloads = window.__amethystInFlightTracks || (window.__amethystInFlightTracks = new Set());
+        const activeAlbumJobs = window.__amethystAlbumJobs || (window.__amethystAlbumJobs = new Map());
 
         function escapeHtml(text) {
             if (text === null || text === undefined) return '';
@@ -1367,7 +1472,9 @@
                 const userTracks = tracksRes && tracksRes.ok ? await tracksRes.json() : [];
 
                 currentArtistQueue = getArtistLibraryTracks(artist.name, userTracks);
+                currentArtistName = artist.name || '';
                 const totalCatalogTracks = (artist.albums || []).reduce((sum, a) => sum + (Number(a.trackCount) || 0), 0);
+                currentArtistTotalCatalog = totalCatalogTracks;
 
                 const genreKey = (artist.genre || '').toLowerCase();
                 const genreDisplay = genreNames[genreKey] || artist.genre || '';
@@ -1525,8 +1632,7 @@
             const content = document.getElementById('albumModalContent');
             activeModalToken++;
             const myToken = activeModalToken;
-            albumBulkCancel = true;
-            albumBulkDownloading = false;
+            currentAlbumId = Number(albumId);
 
             content.innerHTML = '<div class="loading-text">Загрузка альбома...</div>';
             modal.classList.add('active');
@@ -1541,6 +1647,7 @@
                 if (!albumRes.ok) throw new Error(`HTTP ${albumRes.status}`);
                 const album = await albumRes.json();
                 const userTracks = tracksRes && tracksRes.ok ? await tracksRes.json() : [];
+                currentAlbumTitle = album.title || '';
 
                 const albumImage = getImageSrc(album.image || album.cover);
                 applyAlbumModalGlassTint(albumImage);
@@ -1567,6 +1674,7 @@
                 });
 
                 const missingCount = currentAlbumQueue.filter(q => q.source !== 'user').length;
+                const runningJob = activeAlbumJobs.get(Number(albumId)) || null;
 
                 content.innerHTML = `
                     <div class="modal-header-wrap">
@@ -1579,19 +1687,35 @@
                             <div class="modal-info">
                                 ${album.artist_name ? `<div class="album-modal-artist">${escapeHtml(album.artist_name)}</div>` : ''}
                                 <h2 id="albumModalTitle">${escapeHtml(album.title)}</h2>
-                                <div class="album-modal-meta-line">
+                                <div class="album-modal-meta-line" id="albumModalMetaLine">
                                     ${album.year ? `<span>${album.year}</span>` : ''}
                                     ${album.tracks ? `<span>${album.tracks.length} треков</span>` : ''}
                                     ${album.rating ? `<span class="album-rating-pill">★ ${escapeHtml(album.rating)}</span>` : ''}
+                                    ${currentAlbumQueue.length > 0 && missingCount === 0
+                                        ? `<span class="album-downloaded-pill" id="albumDownloadedPill">${CHECK_SM_ICON} В медиатеке</span>`
+                                        : ''
+                                    }
                                 </div>
                                 ${currentAlbumQueue.length > 0 ? `
-                                    <div class="album-modal-actions">
+                                    <div class="album-modal-actions" id="albumModalActions">
                                         <button type="button" class="btn btn-primary" id="playAlbumBtn">${PLAY_SM_ICON} Слушать альбом</button>
                                         <button type="button" class="album-shuffle-btn" id="shuffleAlbumBtn" title="Слушать вперемешку" aria-label="Слушать альбом вперемешку">${window.AmethystPlayer && window.AmethystPlayer.icons ? window.AmethystPlayer.icons.shuffle : ''}</button>
                                         ${missingCount > 0
-                                            ? `<button type="button" class="btn btn-secondary" id="downloadAlbumBtn" title="Скачать недостающие полные треки в медиатеку">${DL_SM_ICON} Скачать альбом (${missingCount})</button>`
+                                            ? `<button type="button" class="btn btn-secondary" id="downloadAlbumBtn" title="Скачать все недостающие треки альбома в медиатеку">${DL_SM_ICON} Скачать альбом (${missingCount})</button>`
                                             : ''
                                         }
+                                    </div>
+                                    <div class="album-dl-progress" id="albumDlProgress" style="display:${runningJob && runningJob.active ? 'block' : 'none'};">
+                                        <div class="album-dl-progress-head">
+                                            <span class="album-dl-progress-text" id="albumDlProgressText">Подготовка...</span>
+                                            <span class="album-dl-progress-right">
+                                                <span class="album-dl-progress-pct" id="albumDlProgressPct">0%</span>
+                                                <button type="button" class="album-dl-cancel-btn" id="albumDlCancelBtn">Отмена</button>
+                                            </span>
+                                        </div>
+                                        <div class="album-dl-progress-bar">
+                                            <div class="album-dl-progress-fill" id="albumDlProgressFill"></div>
+                                        </div>
                                     </div>
                                 ` : ''}
                             </div>
@@ -1609,16 +1733,17 @@
                                 ${album.tracks.map((track, idx) => {
                                     const qItem = currentAlbumQueue[idx];
                                     const isLocal = qItem && qItem.source === 'user';
+                                    const isBusy = !isLocal && inFlightTrackDownloads.has(Number(track.id));
                                     const num = Number(track.number) || (idx + 1);
                                     return `
-                                        <li data-queue-idx="${idx}" data-track-num="${num}" title="Нажмите для воспроизведения">
+                                        <li data-queue-idx="${idx}" data-track-id="${Number(track.id)}" data-track-num="${num}" title="Нажмите для воспроизведения">
                                             <span class="track-num-col">
                                                 <span class="track-num-text">${num}</span>
                                                 <span class="track-hover-play">${PLAY_SM_ICON}</span>
                                             </span>
                                             <span class="track-title">${escapeHtml(track.title)}</span>
                                             <span class="track-badge ${isLocal ? 'in-lib' : 'preview'}">${isLocal ? 'Полный трек' : 'Превью 30с'}</span>
-                                            <button type="button" class="track-dl-btn ${isLocal ? 'done' : ''}" data-dl-idx="${idx}" data-track-id="${track.id}" ${isLocal ? 'disabled title="Уже в медиатеке"' : 'title="Скачать полный трек в медиатеку"'} aria-label="${isLocal ? 'В медиатеке' : 'Скачать трек'}">${isLocal ? CHECK_SM_ICON : DL_SM_ICON}</button>
+                                            <button type="button" class="track-dl-btn ${isLocal ? 'done' : (isBusy ? 'loading' : '')}" data-dl-idx="${idx}" data-track-id="${track.id}" ${(isLocal || isBusy) ? 'disabled' : ''} title="${isLocal ? 'Уже в медиатеке' : (isBusy ? 'Скачивание...' : 'Скачать полный трек в медиатеку')}" aria-label="${isLocal ? 'В медиатеке' : 'Скачать трек'}">${isLocal ? CHECK_SM_ICON : (isBusy ? SPIN_SM_ICON : DL_SM_ICON)}</button>
                                             <span class="track-duration">${escapeHtml(track.duration || '')}</span>
                                         </li>
                                     `;
@@ -1628,6 +1753,10 @@
                     </div>
                 `;
 
+                if (runningJob && runningJob.active) {
+                    runningJob.onUpdate = () => syncAlbumJobUI(Number(albumId));
+                    syncAlbumJobUI(Number(albumId));
+                }
                 highlightModalPlayingTrack();
             } catch (err) {
                 console.error('Ошибка загрузки альбома:', err);
@@ -1640,130 +1769,242 @@
             }
         }
 
+        function syncArtistHeroAfterTrackDownload(downloadedTrack) {
+            if (!downloadedTrack || !currentArtistName) return;
+            const normArt = normalizeForMatch(currentArtistName);
+            const trArt = normalizeForMatch(downloadedTrack.artist || '');
+            if (!trArt || (!trArt.includes(normArt) && !normArt.includes(trArt))) return;
+            if (!currentArtistQueue.some(t => Number(t.id) === Number(downloadedTrack.id))) {
+                currentArtistQueue.push(downloadedTrack);
+            }
+            const tag = document.getElementById('artistLibCountTag');
+            if (tag) {
+                tag.textContent = `В медиатеке: ${currentArtistQueue.length}${currentArtistTotalCatalog > 0 ? ` / ${currentArtistTotalCatalog}` : ''}`;
+            }
+            const playAllBtn = document.getElementById('playArtistAllBtn');
+            if (playAllBtn) {
+                playAllBtn.innerHTML = `${PLAY_SM_ICON} Слушать все треки (${currentArtistQueue.length})`;
+            }
+        }
+
         function updateAlbumDownloadBtnUI() {
+            const metaLine = document.getElementById('albumModalMetaLine');
             const btn = document.getElementById('downloadAlbumBtn');
-            if (!btn || albumBulkDownloading) return;
+            const pill = document.getElementById('albumDownloadedPill');
+            const job = currentAlbumId ? activeAlbumJobs.get(currentAlbumId) : null;
             const remaining = currentAlbumQueue.filter(q => q.source !== 'user').length;
+
+            if (job && job.active) {
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = `${SPIN_SM_ICON} Скачивание (${job.processed}/${job.total})`;
+                }
+                return;
+            }
+
             if (remaining <= 0) {
-                btn.remove();
-            } else {
+                if (btn) btn.remove();
+                if (metaLine && !pill) {
+                    const span = document.createElement('span');
+                    span.className = 'album-downloaded-pill';
+                    span.id = 'albumDownloadedPill';
+                    span.innerHTML = `${CHECK_SM_ICON} В медиатеке`;
+                    metaLine.appendChild(span);
+                }
+            } else if (btn) {
+                btn.disabled = false;
                 btn.innerHTML = `${DL_SM_ICON} Скачать альбом (${remaining})`;
+            }
+        }
+
+        function syncAlbumJobUI(albumId) {
+            if (Number(albumId) !== Number(currentAlbumId)) return;
+            const job = activeAlbumJobs.get(Number(albumId));
+            const box = document.getElementById('albumDlProgress');
+            const textEl = document.getElementById('albumDlProgressText');
+            const pctEl = document.getElementById('albumDlProgressPct');
+            const fillEl = document.getElementById('albumDlProgressFill');
+            const cancelBtn = document.getElementById('albumDlCancelBtn');
+            if (!box) return;
+
+            if (!job || !job.active) {
+                box.style.display = 'none';
+                updateAlbumDownloadBtnUI();
+                return;
+            }
+
+            box.style.display = 'block';
+            const pct = job.total > 0 ? Math.min(100, Math.round((job.processed / job.total) * 100)) : 0;
+            if (fillEl) fillEl.style.width = `${pct}%`;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (textEl) {
+                if (job.cancelled) {
+                    textEl.textContent = `Останавливаю... (${job.done}/${job.total})`;
+                } else {
+                    const curName = job.currentTitle ? ` · ${job.currentTitle}` : '';
+                    textEl.textContent = `Скачивание ${job.processed} / ${job.total}${curName}`;
+                }
+            }
+            if (cancelBtn) {
+                cancelBtn.disabled = Boolean(job.cancelled);
+                cancelBtn.textContent = job.cancelled ? 'Отмена...' : 'Отмена';
+            }
+            updateAlbumDownloadBtnUI();
+        }
+
+        function applyTrackDownloadedToOpenModal(trackId, downloadedTrack) {
+            const idx = currentAlbumQueue.findIndex(q => Number(q.catalogTrackId) === Number(trackId));
+            if (idx !== -1 && downloadedTrack) {
+                currentAlbumQueue[idx] = {
+                    ...downloadedTrack,
+                    source: 'user',
+                    catalogTrackId: Number(trackId)
+                };
+            }
+            const li = document.querySelector(`#albumModalContent .tracklist li[data-track-id="${Number(trackId)}"]`);
+            if (li) {
+                const badge = li.querySelector('.track-badge');
+                const dlBtn = li.querySelector('.track-dl-btn');
+                if (badge) {
+                    badge.className = 'track-badge in-lib';
+                    badge.textContent = 'Полный трек';
+                }
+                if (dlBtn) {
+                    dlBtn.classList.remove('loading');
+                    dlBtn.classList.add('done');
+                    dlBtn.disabled = true;
+                    dlBtn.innerHTML = CHECK_SM_ICON;
+                    dlBtn.title = 'Уже в медиатеке';
+                }
+            }
+            syncArtistHeroAfterTrackDownload(downloadedTrack);
+            updateAlbumDownloadBtnUI();
+            highlightModalPlayingTrack();
+        }
+
+        async function downloadTrackByCatalogId(trackId, trackTitle, silent = false) {
+            const idNum = Number(trackId);
+            if (!idNum || inFlightTrackDownloads.has(idNum)) return false;
+
+            const setRowLoading = (loading) => {
+                const li = document.querySelector(`#albumModalContent .tracklist li[data-track-id="${idNum}"]`);
+                const dlBtn = li ? li.querySelector('.track-dl-btn') : null;
+                if (!dlBtn || dlBtn.classList.contains('done')) return;
+                dlBtn.disabled = loading;
+                dlBtn.classList.toggle('loading', loading);
+                dlBtn.innerHTML = loading ? SPIN_SM_ICON : DL_SM_ICON;
+                dlBtn.title = loading ? 'Скачивание...' : 'Повторить скачивание';
+            };
+
+            inFlightTrackDownloads.add(idNum);
+            setRowLoading(true);
+
+            try {
+                const res = await fetch(`/api/tracks/${idNum}/download`, { method: 'POST' });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || `Ошибка сервера (${res.status})`);
+
+                if (data.track) {
+                    applyTrackDownloadedToOpenModal(idNum, data.track);
+                }
+
+                if (!silent && window.AmethystPlayer && window.AmethystPlayer.showToast) {
+                    window.AmethystPlayer.showToast(data.message || `Трек «${trackTitle}» скачан`, 'success');
+                }
+                return true;
+            } catch (err) {
+                setRowLoading(false);
+                if (!silent && window.AmethystPlayer && window.AmethystPlayer.showToast) {
+                    window.AmethystPlayer.showToast(err.message || 'Не удалось скачать трек', 'error');
+                }
+                return false;
+            } finally {
+                inFlightTrackDownloads.delete(idNum);
             }
         }
 
         async function downloadCatalogTrack(idx, silent = false) {
             const item = currentAlbumQueue[idx];
             if (!item || item.source === 'user' || !item.catalogTrackId) return true;
-            const trackId = Number(item.catalogTrackId);
-            if (inFlightTrackDownloads.has(trackId)) return false;
+            return downloadTrackByCatalogId(item.catalogTrackId, item.title, silent);
+        }
 
-            const myToken = activeModalToken;
-            const li = document.querySelector(`#albumModalContent .tracklist li[data-queue-idx="${idx}"]`);
-            const dlBtn = li ? li.querySelector('.track-dl-btn') : null;
-            const badge = li ? li.querySelector('.track-badge') : null;
-
-            inFlightTrackDownloads.add(trackId);
-            if (dlBtn) {
-                dlBtn.disabled = true;
-                dlBtn.classList.add('loading');
-                dlBtn.innerHTML = SPIN_SM_ICON;
-                dlBtn.title = 'Скачивание...';
-            }
-
-            try {
-                const res = await fetch(`/api/tracks/${trackId}/download`, { method: 'POST' });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.error || `Ошибка сервера (${res.status})`);
-
-                if (myToken === activeModalToken && data.track) {
-                    currentAlbumQueue[idx] = {
-                        ...data.track,
-                        source: 'user',
-                        catalogTrackId: trackId
-                    };
-                    if (badge) {
-                        badge.className = 'track-badge in-lib';
-                        badge.textContent = 'Полный трек';
-                    }
-                    if (dlBtn) {
-                        dlBtn.classList.remove('loading');
-                        dlBtn.classList.add('done');
-                        dlBtn.disabled = true;
-                        dlBtn.innerHTML = CHECK_SM_ICON;
-                        dlBtn.title = 'Уже в медиатеке';
-                    }
-                    updateAlbumDownloadBtnUI();
-                    highlightModalPlayingTrack();
-                }
-
-                if (!silent && window.AmethystPlayer && window.AmethystPlayer.showToast) {
-                    window.AmethystPlayer.showToast(data.message || `Трек «${item.title}» скачан`, 'success');
-                }
-                return true;
-            } catch (err) {
-                if (myToken === activeModalToken && dlBtn) {
-                    dlBtn.classList.remove('loading');
-                    dlBtn.disabled = false;
-                    dlBtn.innerHTML = DL_SM_ICON;
-                    dlBtn.title = 'Повторить скачивание';
-                }
-                if (!silent && window.AmethystPlayer && window.AmethystPlayer.showToast) {
-                    window.AmethystPlayer.showToast(err.message || 'Не удалось скачать трек', 'error');
-                }
-                return false;
-            } finally {
-                inFlightTrackDownloads.delete(trackId);
-            }
+        function cancelCurrentAlbumDownload() {
+            const job = currentAlbumId ? activeAlbumJobs.get(currentAlbumId) : null;
+            if (!job || !job.active) return;
+            job.cancelled = true;
+            syncAlbumJobUI(currentAlbumId);
         }
 
         async function downloadCurrentAlbum() {
-            const btn = document.getElementById('downloadAlbumBtn');
-            if (!btn) return;
-            if (albumBulkDownloading) {
-                albumBulkCancel = true;
-                btn.disabled = true;
-                btn.innerHTML = `${SPIN_SM_ICON} Останавливаю...`;
+            const albumId = Number(currentAlbumId);
+            if (!albumId) return;
+            const existingJob = activeAlbumJobs.get(albumId);
+            if (existingJob && existingJob.active) {
+                cancelCurrentAlbumDownload();
                 return;
             }
 
-            const missingIndices = currentAlbumQueue
-                .map((q, idx) => (q.source !== 'user' ? idx : -1))
-                .filter(idx => idx >= 0);
-            if (!missingIndices.length) return;
+            const missingTracks = currentAlbumQueue
+                .filter(q => q.source !== 'user' && q.catalogTrackId)
+                .map(q => ({ trackId: Number(q.catalogTrackId), title: q.title || 'Трек' }));
+            if (!missingTracks.length) return;
 
-            const myToken = activeModalToken;
-            albumBulkDownloading = true;
-            albumBulkCancel = false;
-            let doneCount = 0;
-            let failCount = 0;
+            const albumTitle = currentAlbumTitle || 'Альбом';
+            const job = {
+                albumId,
+                albumTitle,
+                active: true,
+                cancelled: false,
+                total: missingTracks.length,
+                processed: 0,
+                done: 0,
+                fail: 0,
+                currentTitle: missingTracks[0].title,
+                onUpdate: () => syncAlbumJobUI(albumId)
+            };
+            activeAlbumJobs.set(albumId, job);
+            job.onUpdate();
+
+            let cursor = 0;
+            const CONCURRENCY = 2;
+
+            async function worker() {
+                while (cursor < missingTracks.length && !job.cancelled) {
+                    const item = missingTracks[cursor++];
+                    job.currentTitle = item.title;
+                    if (job.onUpdate) job.onUpdate();
+
+                    const ok = await downloadTrackByCatalogId(item.trackId, item.title, true);
+                    job.processed++;
+                    if (ok) job.done++;
+                    else job.fail++;
+                    if (job.onUpdate) job.onUpdate();
+                }
+            }
 
             try {
-                for (let i = 0; i < missingIndices.length; i++) {
-                    if (albumBulkCancel || myToken !== activeModalToken) break;
-                    const idx = missingIndices[i];
-                    btn.innerHTML = `${SPIN_SM_ICON} Остановить (${i + 1}/${missingIndices.length})`;
-                    const ok = await downloadCatalogTrack(idx, true);
-                    if (ok) doneCount++;
-                    else failCount++;
-                }
+                await Promise.all(Array.from({ length: Math.min(CONCURRENCY, missingTracks.length) }, () => worker()));
             } finally {
-                albumBulkDownloading = false;
-                const wasCancelled = albumBulkCancel;
-                albumBulkCancel = false;
-                if (myToken === activeModalToken) {
-                    btn.disabled = false;
-                    updateAlbumDownloadBtnUI();
+                job.active = false;
+                const wasCancelled = job.cancelled;
+                if (activeAlbumJobs.get(albumId) === job) {
+                    activeAlbumJobs.delete(albumId);
                 }
+                if (job.onUpdate) job.onUpdate();
+
                 if (window.AmethystPlayer && window.AmethystPlayer.showToast) {
                     if (wasCancelled) {
-                        window.AmethystPlayer.showToast(`Скачивание остановлено (добавлено: ${doneCount})`, 'info');
-                    } else if (doneCount > 0) {
+                        window.AmethystPlayer.showToast(`Скачивание «${albumTitle}» остановлено (добавлено: ${job.done})`, 'info');
+                    } else if (job.done > 0) {
                         window.AmethystPlayer.showToast(
-                            failCount ? `Скачано ${doneCount} из ${missingIndices.length} треков` : `Альбом скачан (${doneCount} треков)!`,
-                            failCount ? 'info' : 'success'
+                            job.fail
+                                ? `«${albumTitle}»: скачано ${job.done} из ${job.total} треков`
+                                : `Альбом «${albumTitle}» скачан (${job.done} треков)!`,
+                            job.fail ? 'info' : 'success'
                         );
-                    } else if (failCount > 0) {
-                        window.AmethystPlayer.showToast('Не удалось скачать треки альбома', 'error');
+                    } else if (job.fail > 0) {
+                        window.AmethystPlayer.showToast(`Не удалось скачать треки альбома «${albumTitle}»`, 'error');
                     }
                 }
             }
@@ -1868,8 +2109,8 @@
         function closeAlbumModal() {
             const modal = document.getElementById('albumModal');
             if (!modal.classList.contains('active')) return;
-            albumBulkCancel = true;
             activeModalToken++;
+            currentAlbumId = null;
             applyAlbumModalGlassTint('');
             modal.classList.remove('active');
             document.body.style.overflow = '';
@@ -1929,6 +2170,11 @@
         });
 
         document.getElementById('albumModalContent').addEventListener('click', (e) => {
+            if (e.target.closest('#albumDlCancelBtn')) {
+                cancelCurrentAlbumDownload();
+                return;
+            }
+
             const dlAlbumBtn = e.target.closest('#downloadAlbumBtn');
             if (dlAlbumBtn) {
                 downloadCurrentAlbum();
